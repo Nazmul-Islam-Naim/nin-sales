@@ -1,6 +1,6 @@
 # Data Dictionary: Wholesale Sales Management System
 
-উৎস: [docs/PRD.md](../PRD.md) (Draft 1)। Database: MySQL (shared hosting), engine InnoDB, charset utf8mb4।
+উৎস: [docs/PRD.md](../PRD.md) (Draft 3), ২৮টি spec ([MAP.md](MAP.md))। Database: MySQL (shared hosting), engine InnoDB, charset utf8mb4।
 
 ## সাধারণ নিয়ম
 
@@ -30,8 +30,11 @@
 | password | varchar(255) | no | no | — | — | hash |
 | is_super_admin | boolean | no | no | false | — | true হলে সব permission, মোছা বা সীমিত করা যাবে না |
 | language | enum(bn,en) | no | no | bn | — | UI ভাষা |
+| density | enum(comfort,compact) | no | no | comfort | — | ব্যক্তিগত পছন্দ: আরামদায়ক বা ঘন table (spec 002) |
 | is_active | boolean | no | no | true | — | |
 | last_login_at | datetime | yes | no | — | — | |
+| remember_token | varchar(100) | yes | no | — | — | Laravel standard |
+| must_change_password | boolean | no | no | false | — | Admin reset-এর পর true, প্রথম লগইনে বদলাতে বাধ্য (spec 004) |
 
 ### Role
 | field | type | nullable | unique | default | references | notes |
@@ -88,6 +91,7 @@ Seed করা, Admin বদলায় না।
 | credit_limit | decimal(14,2) | no | no | 0 | — | পার হলে শুধু warning |
 | opening_due | decimal(14,2) | no | no | 0 | — | Excel import থেকে; ঋণাত্মক = advance |
 | opening_date | date | yes | no | — | — | |
+| bin | varchar(20) | yes | no | — | — | ঐচ্ছিক, শুধু অঙ্ক ৯ থেকে ১৩; VAT registered mode-এ invoice-এ ছাপা (spec 024) |
 | is_active | boolean | no | no | true | — | |
 | deleted_at | datetime | yes | no | — | — | |
 
@@ -181,7 +185,7 @@ Unique: (`retailer_id`, `product_unit_id`)। যেকোনো বদল Audit
 | id | bigint | no | yes (pk) | — | — | |
 | product_id | bigint | no | no | — | Product.id | |
 | stock_lot_id | bigint | yes | no | — | StockLot.id | |
-| type | enum(opening,purchase,sale,sale_void,return_in,supplier_return,damage,adjustment) | no | no | — | — | |
+| type | enum(opening,purchase,sale,sale_void,return_in,supplier_return,damage,adjustment,purchase_void) | no | no | — | — | |
 | quantity | decimal(14,3) | no | no | — | — | সাইন সহ, ধনাত্মক = বাড়ল |
 | ref_type | varchar(40) | yes | no | — | — | invoice, purchase, credit_note, damage ইত্যাদি |
 | ref_id | bigint | yes | no | — | — | |
@@ -214,6 +218,8 @@ Insert-only। `updated_at` নেই।
 | unit_cost | decimal(14,4) | no | no | — | — | লোকসান হিসাবে profit-এ যায় |
 | reason | enum(broken,expired,lost,other) | no | no | — | — | |
 | note | varchar(255) | yes | no | — | — | |
+| credit_note_id | bigint | yes | no | — | CreditNote.id | ফেরত মাল ক্ষতিগ্রস্ত হলে (spec 014) |
+| voided_at | datetime | yes | no | — | — | Credit Note void হলে বাতিল চিহ্ন |
 | created_by | bigint | no | no | — | User.id | |
 
 ---
@@ -280,6 +286,7 @@ Insert-only। `updated_at` নেই।
 | status | enum(active,reversed) | no | no | active | — | |
 | reverse_reason | varchar(255) | yes | no | — | — | |
 | reversed_by | bigint | yes | no | — | User.id | |
+| reversed_at | datetime | yes | no | — | — |  |
 | note | varchar(255) | yes | no | — | — | |
 | created_by | bigint | no | no | — | User.id | |
 
@@ -294,6 +301,9 @@ Insert-only। `updated_at` নেই।
 | total | decimal(14,2) | no | no | — | — | supplier due কমায় |
 | status | enum(active,void) | no | no | active | — | |
 | reason | varchar(255) | yes | no | — | — | |
+| void_reason | varchar(255) | yes | no | — | — |  |
+| voided_by | bigint | yes | no | — | User.id |  |
+| voided_at | datetime | yes | no | — | — |  |
 | created_by | bigint | no | no | — | User.id | |
 
 ### SupplierReturnItem
@@ -317,7 +327,7 @@ POS ও সাধারণ order একই table। `source` দিয়ে আ
 | field | type | nullable | unique | default | references | notes |
 |---|---|---|---|---|---|---|
 | id | bigint | no | yes (pk) | — | — | |
-| invoice_no | varchar(30) | no | yes | — | — | ক্রমিক, ফাঁক নেই, VAT registered হলে fiscal year অনুযায়ী |
+| invoice_no | varchar(30) | no | yes | — | — | ক্রমিক, ফাঁক নেই। VAT registered হলে `INV-2026-2027-000123` (fiscal year জুলাই-জুন), নইলে `INV-000123` (spec 024) |
 | fiscal_year | varchar(9) | yes | no | — | — | 2026-2027 |
 | serial | int | no | no | — | — | fiscal year-এর ভিতরে ক্রম। Unique: (`fiscal_year`, `serial`) |
 | retailer_id | bigint | no | no | — | Retailer.id | |
@@ -339,6 +349,7 @@ POS ও সাধারণ order একই table। `source` দিয়ে আ
 | void_reason | varchar(255) | yes | no | — | — | |
 | voided_by | bigint | yes | no | — | User.id | |
 | voided_at | datetime | yes | no | — | — | |
+| print_count | int | no | no | 0 | — | পরের copy_no-র জন্য (spec 015) |
 | note | varchar(255) | yes | no | — | — | |
 | created_by | bigint | no | no | — | User.id | |
 
@@ -378,6 +389,7 @@ POS ও সাধারণ order একই table। `source` দিয়ে আ
 | reverse_reason | varchar(255) | yes | no | — | — | |
 | reversed_by | bigint | yes | no | — | User.id | |
 | reversed_at | datetime | yes | no | — | — | |
+| print_count | int | no | no | 0 | — | spec 015 |
 | note | varchar(255) | yes | no | — | — | |
 | created_by | bigint | no | no | — | User.id | |
 
@@ -396,6 +408,10 @@ Invoice-wise allocation নেই; retailer-এর মোট due কমে।
 | total | decimal(14,2) | no | no | — | — | retailer due কমায়, টাকা ফেরত নেই |
 | status | enum(active,void) | no | no | active | — | |
 | reason | varchar(255) | yes | no | — | — | |
+| void_reason | varchar(255) | yes | no | — | — |  |
+| voided_by | bigint | yes | no | — | User.id |  |
+| voided_at | datetime | yes | no | — | — |  |
+| print_count | int | no | no | 0 | — | spec 015 |
 | created_by | bigint | no | no | — | User.id | |
 
 ### CreditNoteItem
@@ -439,7 +455,8 @@ Invoice-wise allocation নেই; retailer-এর মোট due কমে।
 | courier_name | varchar(100) | yes | no | — | — | courier হলে |
 | tracking_no | varchar(60) | yes | no | — | — | |
 | courier_fee | decimal(14,2) | no | no | 0 | — | শুধু তথ্য। হিসাবে ধরতে "Expense হিসেবে যোগ করুন" বোতামে Expense তৈরি হয় (দুইবার গোনা এড়াতে) |
-| status | enum(pending,packed,on_the_way,delivered) | no | no | pending | — | |
+| status | enum(pending,packed,on_the_way,delivered,cancelled) | no | no | pending | — | |
+| cancel_reason | varchar(255) | yes | no | — | — | cancelled হলে আবশ্যক, চূড়ান্ত (spec 019) |
 | delivered_at | datetime | yes | no | — | — | |
 | note | varchar(255) | yes | no | — | — | |
 
@@ -476,6 +493,7 @@ Delivery role শুধু সেই Delivery দেখে যার `trip.drive
 | field | type | nullable | unique | default | references | notes |
 |---|---|---|---|---|---|---|
 | id | bigint | no | yes (pk) | — | — | |
+| entry_no | varchar(30) | no | yes | — | — | SAL-000001 (spec 022) |
 | staff_id | bigint | no | no | — | Staff.id | |
 | type | enum(salary,advance,bonus,deduction) | no | no | — | — | advance = অগ্রিম দেওয়া, deduction = বেতন থেকে কাটা (advance কর্তনসহ) |
 | for_month | char(7) | yes | no | — | — | 2026-12; advance-এও লেখা যায় |
@@ -483,6 +501,9 @@ Delivery role শুধু সেই Delivery দেখে যার `trip.drive
 | account_id | bigint | yes | no | cash account | Account.id | null = deduction (Cash নড়ে না) |
 | paid_on | date | no | no | — | — | |
 | status | enum(active,reversed) | no | no | active | — | |
+| reverse_reason | varchar(255) | yes | no | — | — |  |
+| reversed_by | bigint | yes | no | — | User.id |  |
+| reversed_at | datetime | yes | no | — | — |  |
 | note | varchar(255) | yes | no | — | — | |
 | created_by | bigint | no | no | — | User.id | |
 
@@ -520,7 +541,7 @@ Insert-only, মোছা যায় না। বর্তমান রেট
 | value | text | yes | no | — | — | |
 | updated_by | bigint | yes | no | — | User.id | |
 
-প্রয়োজনীয় key: `company_name`, `company_address`, `company_phone`, `logo_path`, `bin` (ঐচ্ছিক), `tax_mode` (off/registered/turnover, ডিফল্ট off), `turnover_tax_rate`, `prices_include_vat`, `invoice_footer`, `invoice_language` (bn/en), `currency_symbol`। `tax_mode`, `prices_include_vat`, `bin`-এর বদল AuditLog-এ।
+প্রয়োজনীয় key: `company_name`, `company_address`, `company_phone`, `logo_path`, `bin` (ঐচ্ছিক), `tax_mode` (off/registered/turnover, ডিফল্ট off), `turnover_tax_rate`, `prices_include_vat`, `invoice_footer`, `invoice_language` (bn/en), `currency_symbol`। `tax_mode`, `prices_include_vat`, `bin`-এর বদল AuditLog-এ। নতুন key (spec 025): `default_language`, `login_max_attempts` (৫), `login_lock_minutes` (১৫), `expiry_warning_days` (৩০), `old_date_warning_days` (৩০)। সব বদল `SettingService` দিয়ে, `settings.changed` লগসহ।
 
 ### PrinterProfile
 | field | type | nullable | unique | default | references | notes |
@@ -572,6 +593,8 @@ Seed: একটা Cash account (`is_default = true`), মোছা বা ন�
 | transfer_date | date | no | no | — | — | |
 | status | enum(active,void) | no | no | active | — | |
 | void_reason | varchar(255) | yes | no | — | — | |
+| voided_by | bigint | yes | no | — | User.id |  |
+| voided_at | datetime | yes | no | — | — |  |
 | note | varchar(255) | yes | no | — | — | |
 | created_by | bigint | no | no | — | User.id | |
 
@@ -600,6 +623,7 @@ Seed: একটা Cash account (`is_default = true`), মোছা বা ন�
 | status | enum(active,void) | no | no | active | — | |
 | void_reason | varchar(255) | yes | no | — | — | |
 | voided_by | bigint | yes | no | — | User.id | |
+| voided_at | datetime | yes | no | — | — |  |
 | created_by | bigint | no | no | — | User.id | |
 
 ### RecurringExpense
@@ -628,6 +652,8 @@ Dashboard-এ সতর্কতা: `day_of_month` পার হয়েছে
 | note | varchar(255) | yes | no | — | — | |
 | status | enum(active,void) | no | no | active | — | |
 | void_reason | varchar(255) | yes | no | — | — | |
+| voided_by | bigint | yes | no | — | User.id |  |
+| voided_at | datetime | yes | no | — | — |  |
 | created_by | bigint | no | no | — | User.id | |
 
 ### OwnerTransaction
@@ -642,6 +668,8 @@ Dashboard-এ সতর্কতা: `day_of_month` পার হয়েছে
 | note | varchar(255) | yes | no | — | — | |
 | status | enum(active,void) | no | no | active | — | |
 | void_reason | varchar(255) | yes | no | — | — | |
+| voided_by | bigint | yes | no | — | User.id |  |
+| voided_at | datetime | yes | no | — | — |  |
 | created_by | bigint | no | no | — | User.id | |
 
 Withdrawal profit-এর খরচ নয়।
@@ -702,6 +730,18 @@ Withdrawal profit-এর খরচ নয়।
 | user.created, user.deactivated, user.password_reset | account বদল | user |
 | role.updated | role বা permission বদল | role |
 | invoice.printed | print বা reprint (new_values-এ `copy_no`, `is_reprint`) | invoice |
+| user.updated, user.reactivated, user.password_changed | user-র তথ্য বদল, পুনরায় সক্রিয়, নিজের password বদল | user |
+| role.permissions_changed | role-এর permission সেট বদল (যোগ ও বাদ) | role |
+| credit_note.voided, supplier_return.voided | Credit Note বা Debit Note void | সংশ্লিষ্ট |
+| supplier_return.created | Debit Note তৈরি (average cost বদলায় বলে) | supplier_return |
+| delivery.cancelled, delivery.reopened | Delivery বাতিল বা Delivered থেকে ফেরানো | delivery |
+| income.created, income.voided, owner.voided | অন্য আয়ের entry ও void, owner টাকা void | সংশ্লিষ্ট |
+| recurring_expense.created | বারবার হওয়া খরচ তৈরি | recurring_expense |
+| salary.reversed | বেতন entry reverse | salary_payment |
+| vat.settings_changed | "দাম VAT-সহ", Turnover রেট, BIN বদল | setting |
+| settings.changed | যেকোনো সেটিং বদল (গোপন মানের শুধু নাম) | setting |
+| import.completed | Excel import সম্পন্ন (ধরন, মোট, সফল, ব্যর্থ) | import_log |
+| backup.downloaded | backup ফাইল নামানো | backup |
 
 **ধাপ ২ (পরে):** `report.viewed`, `report.exported`, retailer/supplier/product তথ্য বদল, delivery তথ্য বদল, settings বদল।
 
@@ -715,6 +755,7 @@ Login-এর পরিমাণ বেশি, ব্যর্থ চেষ্ট
 | identifier | varchar(150) | no | no | — | — | যে email বা phone দিয়ে চেষ্টা |
 | success | boolean | no | no | — | — | |
 | failure_reason | varchar(60) | yes | no | — | — | wrong_password, inactive, ইত্যাদি |
+| event | enum(login,logout,password_changed,password_reset) | no | no | login | — | logout ও password বদল ট্রেস করতে (spec 002, 004) |
 | ip_address | varchar(45) | yes | no | — | — | |
 | user_agent | varchar(255) | yes | no | — | — | |
 | created_at | datetime | no | no | now | — | |
@@ -731,8 +772,20 @@ Index: `user_id`, `ip_address`, `created_at`। `updated_at` নেই।
 | success_rows | int | no | no | 0 | — | |
 | failed_rows | int | no | no | 0 | — | |
 | error_file_path | varchar(255) | yes | no | — | — | ভুল সারির তালিকা |
+| file_path | varchar(255) | yes | no | — | — | upload করা ফাইল, private storage (spec 026) |
 | status | enum(previewed,completed,failed) | no | no | previewed | — | |
 | created_by | bigint | no | no | — | User.id | |
+
+### NumberCounter
+| field | type | nullable | unique | default | references | notes |
+|---|---|---|---|---|---|---|
+| id | bigint | no | yes (pk) | — | — |  |
+| name | varchar(40) | no | no | — | — | invoice, payment, credit_note, purchase ইত্যাদি |
+| fiscal_year | varchar(9) | no | no | '' | — | ফাঁকা স্ট্রিং = বছর-ভাগ নেই (NULL নয়, কারণ MySQL unique NULL-এ কাজ করে না) |
+| last_value | int | no | no | 0 | — | সারি lock করে বাড়ানো, ফাঁকহীন (spec 012) |
+
+Unique: (`name`, `fiscal_year`)। ফাঁকহীন নম্বরের উৎস। ব্যর্থ transaction নম্বর খরচ করে না।
+
 
 ---
 
@@ -753,3 +806,4 @@ Index: `user_id`, `ip_address`, `created_at`। `updated_at` নেই।
 - v2 (2026-12-10): PriceTier, TierPrice ও SpecialPrice বাদ। দাম = default wholesale, staff বদলালে log। ৩৭টি entity।
 - v3 (2026-12-10): স্থায়ী log ধাপ ১ যোগ: AuditLog-এর action তালিকা ও নতুন LoginLog। ৩৮টি entity।
 - v4 (2026-12-10): Accounts যোগ: Account, AccountTransfer, ExpenseCategory, Expense, RecurringExpense, OtherIncome, OwnerTransaction, CashCount। Payment, SupplierPayment, SalaryPayment-এ `account_id`। বেতনের নিয়ম পরিষ্কার। ৪৬টি entity।
+- v5 (2026-12-10): ২৮টি spec থেকে জমা বদল প্রয়োগ: `users.density`, `remember_token`, `must_change_password`; `login_logs.event`; `retailers.bin`; `stock_movements.type`-এ `purchase_void`; `print_count` (Invoice, Payment, CreditNote); void কলামের পরিবার সম্পূর্ণ (CreditNote, SupplierReturn, OtherIncome, OwnerTransaction, AccountTransfer, Expense, SupplierPayment, SalaryPayment); `damages.credit_note_id`, `voided_at`; `salary_payments.entry_no`; `deliveries.cancelled` ও `cancel_reason`; `import_logs.file_path`; নতুন NumberCounter; AuditLog action তালিকা সম্পূর্ণ; নতুন Setting key। ৪৭টি entity।

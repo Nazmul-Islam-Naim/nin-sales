@@ -24,7 +24,7 @@
 | # | স্ক্রিন | মূল উপাদান | Permission |
 |---|---|---|---|
 | C1 | Retailer তালিকা | নাম, ফোন, area, due, credit limit, over-limit চিহ্ন। Filter: area, due আছে, over-limit | `retailer.view` |
-| C2 | Retailer যোগ/বদল | দোকান, মালিক, ফোন, ঠিকানা, area, credit limit (limit বদল আলাদা permission, log-এ), opening due | `retailer.create/update`, `retailer.credit_limit` |
+| C2 | Retailer যোগ/বদল | দোকান, মালিক, ফোন, ঠিকানা, area, credit limit (limit বদল আলাদা permission, log-এ), opening due | `retailer.update`, `retailer.credit_limit` |
 | C3 | Retailer বিস্তারিত | তথ্য, বর্তমান due/advance, available credit, ledger (invoice, জমা, return তারিখ অনুযায়ী), "নতুন order", "টাকা জমা নিন", ledger print | `retailer.view` |
 | C4 | Area তালিকা (modal) | নাম যোগ/বদল | `retailer.update` |
 
@@ -33,7 +33,7 @@
 | # | স্ক্রিন | মূল উপাদান | Permission |
 |---|---|---|---|
 | D1 | Product তালিকা | ছবি, SKU, নাম, category, দাম, stock (base unit), low-stock চিহ্ন। Cost কলাম শুধু `product.view_cost` থাকলে | `product.view` |
-| D2 | Product যোগ/বদল | নাম বাংলা/English, SKU, barcode, category, brand, base unit, বড় unit ও পরিমাণ, প্রতি unit-এ MRP ও wholesale price, VAT category, min stock, expiry সুইচ, website সুইচ, ছবি। দাম বদল log-এ | `product.create/update` |
+| D2 | Product যোগ/বদল | নাম বাংলা/English, SKU, barcode, category, brand, base unit, বড় unit ও পরিমাণ, প্রতি unit-এ MRP ও wholesale price, VAT category, min stock, expiry সুইচ, website সুইচ, ছবি। দাম বদল log-এ | `product.update` |
 | D3 | Product বিস্তারিত | তথ্য, stock (expiry অনুযায়ী ভাগ), average cost (permission), movement ইতিহাস, দাম বদলের ইতিহাস | `product.view` |
 | D4 | Category ও Brand | তালিকা, যোগ/বদল, parent category | `product.update` |
 | D5 | Stock তালিকা | product, মোট stock, min stock, expiry-র কাছাকাছি lot। Filter: low stock, expiry সতর্কতা | `stock.view` |
@@ -46,12 +46,12 @@
 | # | স্ক্রিন | মূল উপাদান | Permission |
 |---|---|---|---|
 | E1 | Supplier তালিকা | নাম, ফোন, due | `supplier.view` |
-| E2 | Supplier যোগ/বদল | তথ্য, opening due | `supplier.create/update` |
+| E2 | Supplier যোগ/বদল | তথ্য, opening due | `supplier.update` |
 | E3 | Supplier বিস্তারিত | due, ledger (purchase, payment, return), "টাকা দিন" | `supplier.view` |
 | E4 | Purchase তালিকা | নম্বর, supplier, তারিখ, মোট, বাকি, status (active/void) | `purchase.view` |
 | E5 | Purchase Entry (নতুন) | supplier, তারিখ, supplier-এর invoice নম্বর, item সারি (product, unit, পরিমাণ, cost, expiry যদি লাগে), মোট, এখন পরিশোধ, বাকি | `purchase.create` |
 | E6 | Purchase বিস্তারিত | item, পরিশোধ, "Void করুন" (কারণসহ), "Return করুন" | `purchase.view`, `purchase.void` |
-| E7 | Supplier Return (Debit Note) | purchase বেছে item ও পরিমাণ, মোট | `supplier_return.create` |
+| E7 | Supplier Return (Debit Note) | purchase বেছে item ও পরিমাণ, মোট | `supplier_return.create`, `supplier_return.void` |
 | E8 | Supplier Payment | supplier, পরিমাণ (Cash), তারিখ, ঐচ্ছিক purchase। Reverse বোতাম | `supplier_payment.create/reverse` |
 
 ## চ. Sales (Order, POS, Invoice)
@@ -63,7 +63,7 @@
 | F3 | POS | বড় বোতাম ও দ্রুত layout: barcode scan/নাম search, retailer বেছে নেওয়া (বা "কাউন্টার ক্রেতা"), cart, discount, নগদ ও বাকি, "সংরক্ষণ ও Print" | `pos.use` |
 | F4 | Invoice বিস্তারিত | item, VAT, জমা, due আগে/পরে, delivery status, "Print (thermal/A4)", "PDF", "Void" (কারণসহ), "Return/Credit Note", "Delivery তৈরি"। Reprint-এ copy নম্বর | `invoice.view`, `invoice.void`, `invoice.print` |
 | F5 | Credit Note তালিকা ও যোগ | invoice বেছে item/পরিমাণ, প্রতি item "stock-এ ফিরবে / damage", বাড়তি অংশ advance হিসেবে দেখানো | `credit_note.create` |
-| F6 | Credit Note বিস্তারিত ও Print | | `credit_note.view` |
+| F6 | Credit Note বিস্তারিত ও Print | | `credit_note.view`, `credit_note.void` |
 
 ## ছ. Payment
 
@@ -78,7 +78,7 @@
 | # | স্ক্রিন | মূল উপাদান | Permission |
 |---|---|---|---|
 | H1 | Delivery তালিকা | invoice, retailer, ঠিকানা, method, status। Delivery role শুধু নিজের trip-এরগুলো দেখে, দাম দেখে না | `delivery.view` |
-| H2 | Delivery বিস্তারিত | method (Own/Courier/Pickup), courier নাম/tracking/ভাড়া, status বদলের বোতাম, status ইতিহাস | `delivery.update` |
+| H2 | Delivery বিস্তারিত | method (Own/Courier/Pickup), courier নাম/tracking/ভাড়া, status বদলের বোতাম, status ইতিহাস | `delivery.update`, `delivery.cancel`, `delivery.reopen` |
 | H3 | Delivery Trip তালিকা ও তৈরি | তারিখ, driver, গাড়ি, একাধিক invoice যোগ | `trip.create` |
 | H4 | Trip বিস্তারিত | কোন গাড়িতে কোন invoice, "রওনা", "সম্পন্ন", print তালিকা | `trip.view` |
 
@@ -95,6 +95,7 @@
 
 | # | স্ক্রিন | Permission |
 |---|---|---|
+| J0 | Report হাব | সব report-এর তালিকা, শুধু permission অনুযায়ী (spec 027) | যেকোনো `report.*` বা `salary.view` |
 | J1 | Daily / Monthly Sales | `report.sales` |
 | J2 | Product-wise ও Retailer-wise Sales | `report.sales` |
 | J3 | Retailer Due ও Aging | `report.due` |
@@ -125,6 +126,7 @@
 | K9 | Activity Log | filter (user, তারিখ, ধরন, entity), আগের/নতুন মান। শুধু দেখা | `audit.view` |
 | K10 | Login ইতিহাস | সফল/ব্যর্থ, IP, সময় | `audit.view` |
 | K11 | Backup | হাতে backup নামানো (স্বয়ংক্রিয় backup cron-এ) | `settings.backup` |
+| K12 | Login নিরাপত্তা ও সীমা | ভুল চেষ্টার সংখ্যা ও লক-সময়, expiry সতর্কতার দিন, পুরনো তারিখের সতর্কতার দিন (spec 025) | `settings.manage` |
 
 ## ঠ. Accounts
 
@@ -171,7 +173,7 @@
 
 ## সংখ্যা ও অগ্রাধিকার
 
-- **মোট:** প্রায় ৮৫টি স্ক্রিন ও ৭টি print টেমপ্লেট।
+- **মোট:** প্রায় ৮৭টি স্ক্রিন ও ৭টি print টেমপ্লেট।
 - **সবচেয়ে ব্যবহৃত (আগে ডিজাইন ও বানাতে হবে):** F2 (Order), F3 (POS), G1 (Collection), L6 (Expense), L3 (Cash Book), C3 (Retailer বিস্তারিত), D2 (Product), E5 (Purchase), B1 (Dashboard)।
 - **শুরুতে সহজ রাখা যায়:** Report (J), Import ইতিহাস (K8), Login ইতিহাস (K10)।
 
