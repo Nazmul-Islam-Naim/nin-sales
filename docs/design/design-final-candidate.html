@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Candidate: Classic Blue + Amber</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   DESIGN TOKENS  (সব রং ও মাপ এখানে, কোথাও raw মান নেই)
+   Base: 4px spacing · radius 8 · একটাই মূল রং (নীল) + একটাই accent (amber)
+   ========================================================= */
+:root{
+  --font:'Fira Sans','Noto Sans Bengali','Segoe UI',sans-serif;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s8:32px;
+  --r:8px;--r-sm:6px;
+  --t:150ms ease-out;
+}
+[data-mode=light]{
+  --bg:#f7f9fc;--surface:#fff;--surface-2:#f3f6fb;--line:#e8edf4;--line-strong:#d5dde9;
+  --text:#1b2538;--text-2:#4a5870;--muted:#72809a;
+  --primary:#2f5bd6;--primary-hover:#2749b3;--on-primary:#fff;--primary-soft:#e9effd;--primary-ink:#2447b8;
+  --accent:#e08a1e;--accent-soft:#fdf1dc;--accent-ink:#8a5410;
+  --ok:#1f8a4c;--ok-soft:#e5f6ec;--warn:#b7791f;--warn-soft:#fdf3dc;--bad:#c53030;--bad-soft:#fdeaea;
+  --side:#ffffff;--side-text:#55637c;--side-hover:#f3f6fb;--side-hover-text:#1b2538;--side-on:#2447b8;--side-on-bg:#e9effd;--side-grp:#9aa6bb;--brand-ink:#1b2538;--side-line:#e8edf4;
+  --shadow:0 1px 2px rgba(27,37,56,.04);
+  --ring:0 0 0 3px rgba(47,91,214,.22);
+}
+[data-mode=dark]{
+  --bg:#0b1220;--surface:#111a2e;--surface-2:#16213a;--line:#223052;--line-strong:#2f406a;
+  --text:#e6ebf6;--text-2:#b0bbd3;--muted:#8393b2;
+  --primary:#4f8cff;--primary-hover:#6b9fff;--on-primary:#06122e;--primary-soft:#162a52;--primary-ink:#9cc0ff;
+  --accent:#f5a524;--accent-soft:#3a2a0a;--accent-ink:#f8c56a;
+  --ok:#4ade80;--ok-soft:#10301d;--warn:#fbbf24;--warn-soft:#352708;--bad:#f87171;--bad-soft:#3a1517;
+  --side:#0a1020;--side-text:#9aa8c6;--side-hover:#131c36;--side-hover-text:#fff;--side-on:#fff;--side-on-bg:#131c36;--side-grp:#7384ad;--brand-ink:#fff;--side-line:#18223d;
+  --shadow:none;
+  --ring:0 0 0 3px rgba(79,140,255,.4);
+}
+[data-density=compact]{--rowpad:7px;--cardpad:14px}
+[data-density=comfort]{--rowpad:12px;--cardpad:20px}
+
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--font);font-size:15px;line-height:1.55;color:var(--text);background:var(--bg);transition:background var(--t),color var(--t)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:none;box-shadow:var(--ring);border-radius:var(--r-sm)}
+.num,.tnum{font-variant-numeric:tabular-nums}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i.sm{width:15px;height:15px}
+
+/* ---------- demo controls (শুধু নমুনা দেখার জন্য) ---------- */
+.demo{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap;padding:10px var(--s4);background:#0b1220;color:#cbd5e1;font-size:13px;position:sticky;top:0;z-index:50}
+.demo b{color:#fff;margin-right:var(--s2)}
+.demo button{background:#17233f;border:1px solid #2a3a63;color:#d6dff2;padding:6px 12px;border-radius:var(--r-sm);cursor:pointer}
+.demo button.on{background:#fff;color:#0b1220;border-color:#fff;font-weight:600}
+.demo .sp{margin-left:auto;display:flex;gap:var(--s2)}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:calc(100vh - 46px)}
+.side{background:var(--side);color:var(--side-text);border-right:1px solid var(--side-line);padding:var(--s5) var(--s3);position:sticky;top:46px;height:calc(100vh - 46px);overflow:auto}
+.brand{display:flex;align-items:center;gap:var(--s3);padding:0 var(--s2) var(--s5);color:var(--brand-ink);font-weight:700;font-size:17px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accent);color:#1f1300;display:grid;place-items:center;font-weight:700}
+.nav a{position:relative;display:flex;align-items:center;gap:var(--s3);padding:9px var(--s3);border-radius:var(--r-sm);color:inherit;text-decoration:none;font-weight:500;margin-bottom:2px;cursor:pointer;transition:background var(--t),color var(--t)}
+.nav a:hover{background:var(--side-hover);color:var(--side-hover-text)}
+.nav a.on{background:var(--side-on-bg);color:var(--side-on);font-weight:600}
+.nav a.on::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
+.nav .grp{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--side-grp);margin:var(--s5) var(--s3) var(--s2)}
+.nav .cnt{margin-left:auto;background:var(--accent);color:#1f1300;font-size:12px;font-weight:700;padding:0 7px;border-radius:999px}
+
+.main{min-width:0}
+.topbar{display:flex;align-items:center;gap:var(--s4);padding:0 var(--s8);height:64px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:46px;z-index:20}
+.crumb{color:var(--muted);font-size:14px}.crumb b{color:var(--text);font-weight:600}
+.search{margin-left:var(--s6);flex:1;max-width:440px;display:flex;align-items:center;gap:var(--s2);background:var(--surface-2);border:1px solid transparent;border-radius:var(--r);padding:8px var(--s3);color:var(--muted);transition:var(--t)}
+.search:hover{border-color:var(--line-strong)}
+.search kbd{margin-left:auto;font:12px var(--font);border:1px solid var(--line-strong);border-radius:4px;padding:0 6px;background:var(--surface)}
+.tools{margin-left:auto;display:flex;align-items:center;gap:var(--s3)}
+.iconbtn{width:38px;height:38px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--text-2);cursor:pointer;position:relative;transition:var(--t)}
+.iconbtn:hover{background:var(--surface-2)}
+.iconbtn .dot{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--accent);border:2px solid var(--surface)}
+.seg{display:flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+.seg span{padding:7px 12px;font-size:13px;color:var(--text-2);cursor:pointer}
+.seg span.on{background:var(--primary-soft);color:var(--primary-ink);font-weight:600}
+.user{display:flex;align-items:center;gap:var(--s3)}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-weight:600}
+.user small{display:block;color:var(--muted);font-size:12px;line-height:1.2}
+
+.page{padding:var(--s6) var(--s8) 56px;max-width:1480px}
+.pagehead{display:flex;align-items:flex-end;gap:var(--s4);margin-bottom:var(--s5);flex-wrap:wrap}
+h1{font-size:24px;font-weight:600;letter-spacing:-.2px;line-height:1.25}
+.sub{color:var(--muted);margin-top:2px}
+.actions{margin-left:auto;display:flex;gap:var(--s2);flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:var(--s2);border:1px solid var(--line-strong);background:var(--surface);color:var(--text);padding:9px var(--s4);border-radius:var(--r);font-weight:500;cursor:pointer;transition:var(--t);min-height:40px}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary);font-weight:600}
+.btn.primary:hover{background:var(--primary-hover)}
+.btn.block{width:100%;justify-content:center;min-height:46px;font-size:16px}
+.btn kbd{font:12px var(--font);opacity:.75;border:1px solid currentColor;border-radius:4px;padding:0 5px;margin-left:var(--s1)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.card>.hd{display:flex;align-items:center;padding:var(--s4) var(--s5);border-bottom:1px solid var(--line)}
+.card>.hd h3{font-size:15px;font-weight:600}
+.card>.hd .r{margin-left:auto;color:var(--primary-ink);font-size:13px;font-weight:500;cursor:pointer}
+.card>.bd{padding:var(--cardpad)}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4);margin-bottom:var(--s4)}
+.kpi{padding:var(--cardpad);position:relative}
+.kpi .k{display:flex;align-items:center;gap:var(--s2);color:var(--muted);font-size:13px;font-weight:500}
+.kpi .k .ib{width:28px;height:28px;border-radius:7px;background:var(--primary-soft);color:var(--primary-ink);display:grid;place-items:center}
+.kpi .v{font-size:28px;font-weight:600;letter-spacing:-.5px;margin:var(--s3) 0 var(--s1)}
+.delta{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;padding:1px 8px;border-radius:999px}
+.delta.up{background:var(--ok-soft);color:var(--ok)}
+.delta.dn{background:var(--bad-soft);color:var(--bad)}
+.kpi .n{color:var(--muted);font-size:12.5px;margin-left:var(--s2)}
+
+.grid{display:grid;gap:var(--s4);margin-bottom:var(--s4)}
+.g-2-1{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.g-1-1{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+
+/* chart */
+.chart{width:100%;height:230px;display:block}
+.chart text{font:11px var(--font);fill:var(--muted)}
+.legend{display:flex;gap:var(--s4);font-size:12.5px;color:var(--text-2);margin-top:var(--s2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.tabs-s{display:flex;gap:2px;background:var(--surface-2);padding:3px;border-radius:var(--r);margin-left:auto}
+.tabs-s span{padding:4px 11px;border-radius:6px;font-size:12.5px;color:var(--text-2);cursor:pointer}
+.tabs-s span.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:var(--shadow)}
+
+/* alerts */
+.alerts{list-style:none;padding:0}
+.alerts li{display:flex;gap:var(--s3);padding:var(--s3) var(--s5);border-bottom:1px solid var(--line);align-items:flex-start}
+.alerts li:last-child{border:0}
+.alerts .ai{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}
+.ai.bad{background:var(--bad-soft);color:var(--bad)}.ai.warn{background:var(--warn-soft);color:var(--warn)}.ai.ok{background:var(--accent-soft);color:var(--accent-ink)}
+.alerts small{display:block;color:var(--muted)}
+.alerts .go{margin-left:auto;color:var(--primary-ink);font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}
+
+/* bars list */
+.hb{padding:var(--s2) var(--s5) var(--s4)}
+.hb .r{display:grid;grid-template-columns:130px 1fr 80px;gap:var(--s3);align-items:center;padding:7px 0;font-size:14px}
+.hb .t{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.hb .t i{display:block;height:100%;background:var(--primary);border-radius:99px}
+
+/* tables */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+thead th{position:sticky;top:0;background:var(--surface-2);color:var(--text-2);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;text-align:left;padding:10px var(--s4);border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td{padding:var(--rowpad) var(--s4);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr{transition:background var(--t)}
+tbody tr:hover{background:var(--surface-2)}
+tbody tr:last-child td{border-bottom:0}
+th.r,td.r{text-align:right}
+.cell-main{display:flex;align-items:center;gap:var(--s3)}
+.ini{width:34px;height:34px;border-radius:50%;background:var(--primary-soft);color:var(--primary-ink);display:grid;place-items:center;font-weight:600;font-size:13px;flex:none}
+.cell-main small{display:block;color:var(--muted);font-size:12.5px;line-height:1.3}
+.mono{font-feature-settings:"tnum";color:var(--text-2)}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--primary)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}.chip.warn{background:var(--warn-soft);color:var(--warn)}.chip.bad{background:var(--bad-soft);color:var(--bad)}.chip.neutral{background:var(--surface-2);color:var(--text-2)}
+.use{display:flex;align-items:center;gap:var(--s2);min-width:150px}
+.use .t{flex:1;height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.use .t i{display:block;height:100%;border-radius:99px;background:var(--primary)}
+.use.over .t i{background:var(--bad)}.use.near .t i{background:var(--accent)}
+.use span{font-size:12.5px;color:var(--muted);min-width:38px;text-align:right}
+.rowact{color:var(--muted);cursor:pointer;padding:4px;border-radius:6px}
+.rowact:hover{background:var(--line)}
+.foot{display:flex;align-items:center;padding:var(--s3) var(--s5);border-top:1px solid var(--line);color:var(--muted);font-size:13px;gap:var(--s2)}
+.foot .pg{margin-left:auto;display:flex;gap:4px}
+.foot .pg span{min-width:30px;height:30px;display:grid;place-items:center;border-radius:6px;cursor:pointer;color:var(--text-2)}
+.foot .pg span.on{background:var(--primary);color:var(--on-primary)}
+
+/* filter bar */
+.filters{display:flex;gap:var(--s3);align-items:center;padding:var(--s3) var(--s5);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.fsearch{display:flex;align-items:center;gap:var(--s2);border:1px solid var(--line-strong);border-radius:var(--r);padding:7px var(--s3);background:var(--surface);min-width:260px;color:var(--muted)}
+.fsel{border:1px solid var(--line-strong);border-radius:var(--r);padding:7px var(--s3);background:var(--surface);color:var(--text-2);cursor:pointer}
+.pills{display:flex;gap:6px;margin-left:auto}
+.pill{border:1px solid var(--line-strong);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--text-2);cursor:pointer}
+.pill.on{background:var(--primary-soft);color:var(--primary-ink);border-color:var(--primary);font-weight:600}
+
+/* order */
+.order{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);gap:var(--s4);align-items:start}
+.field label{display:block;font-size:13px;font-weight:500;color:var(--text-2);margin-bottom:6px}
+.input{width:100%;padding:10px var(--s3);border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);min-height:42px;transition:var(--t)}
+.input:focus{outline:none;border-color:var(--primary);box-shadow:var(--ring)}
+.input.r{text-align:right}
+.frow{display:grid;gap:var(--s3);margin-bottom:var(--s4)}
+.banner{display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s3) var(--s4);border-radius:var(--r);background:var(--bad-soft);color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 30%,transparent);margin-bottom:var(--s4)}
+.banner b{display:block}
+.banner span{color:var(--text-2);font-size:13.5px}
+.credit{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3);margin-bottom:var(--s4)}
+.credit div{background:var(--surface-2);border-radius:var(--r);padding:var(--s3) var(--s4)}
+.credit small{color:var(--muted);display:block;font-size:12.5px}
+.credit b{font-size:17px;font-weight:600}
+.pchg{display:inline-flex;align-items:center;gap:4px;color:var(--accent-ink);background:var(--accent-soft);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;margin-left:var(--s2)}
+.sum .row{display:flex;justify-content:space-between;padding:7px 0;color:var(--text-2)}
+.sum .row b{color:var(--text);font-weight:600}
+.sum .total{border-top:1px solid var(--line);margin-top:var(--s2);padding-top:var(--s3);font-size:22px;font-weight:600;color:var(--text)}
+.sum .due{color:var(--bad)}
+.tip{color:var(--muted);font-size:12.5px;margin-top:var(--s3);display:flex;gap:var(--s2);align-items:center}
+.tip kbd{font:12px var(--font);border:1px solid var(--line-strong);border-radius:4px;padding:0 5px;background:var(--surface)}
+
+.view{display:none}.view.on{display:block}
+@media(max-width:1100px){.app{grid-template-columns:1fr}.side{display:none}.kpis{grid-template-columns:1fr 1fr}.g-2-1,.g-1-1,.order{grid-template-columns:1fr}.page{padding:var(--s4)}.topbar{padding:0 var(--s4)}.search{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-mode="light">
+<script>document.documentElement.dataset.mode='light';document.documentElement.dataset.density='comfort'</script>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="home" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+  <symbol id="doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></symbol>
+  <symbol id="cart" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></symbol>
+  <symbol id="cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="store" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></symbol>
+  <symbol id="box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></symbol>
+  <symbol id="truck" viewBox="0 0 24 24"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></symbol>
+  <symbol id="in" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="card" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></symbol>
+  <symbol id="chart" viewBox="0 0 24 24"><path d="M12 20V10M18 20V4M6 20v-4"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="srch" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="alert" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M7 17L17 7M7 7h10v10"/></symbol>
+  <symbol id="dn" viewBox="0 0 24 24"><path d="M17 7L7 17M17 17H7V7"/></symbol>
+  <symbol id="dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="wallet" viewBox="0 0 24 24"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4M4 6v12a2 2 0 0 0 2 2h14v-4M18 12a2 2 0 0 0 0 4h4v-4z"/></symbol>
+</svg>
+
+<div class="demo">
+  <b>নমুনা নিয়ন্ত্রণ:</b>
+  <button data-view="dash" class="on">Dashboard</button>
+  <button data-view="order">নতুন Order</button>
+  <button data-view="ret">Retailer তালিকা</button>
+  <div class="sp">
+    <button data-mode="light" class="on">হালকা</button>
+    <button data-mode="dark">গাঢ়</button>
+    <button data-dens="comfort" class="on">আরামদায়ক ঘনত্ব</button>
+    <button data-dens="compact">ঘন (compact)</button>
+  </div>
+</div>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">ব</div>বিক্রয় ম্যানেজার</div>
+    <nav class="nav">
+      <a class="on"><svg class="i"><use href="#home"/></svg>Dashboard</a>
+      <a><svg class="i"><use href="#doc"/></svg>নতুন Order</a>
+      <a><svg class="i"><use href="#cart"/></svg>POS</a>
+      <a><svg class="i"><use href="#cash"/></svg>টাকা জমা</a>
+      <div class="grp">ব্যবসা</div>
+      <a><svg class="i"><use href="#store"/></svg>Retailer</a>
+      <a><svg class="i"><use href="#box"/></svg>Product</a>
+      <a><svg class="i"><use href="#truck"/></svg>Delivery<span class="cnt">৩</span></a>
+      <a><svg class="i"><use href="#in"/></svg>Purchase</a>
+      <div class="grp">হিসাব</div>
+      <a><svg class="i"><use href="#book"/></svg>Cash Book</a>
+      <a><svg class="i"><use href="#card"/></svg>খরচ</a>
+      <a><svg class="i"><use href="#chart"/></svg>Report</a>
+      <div class="grp">ব্যবস্থাপনা</div>
+      <a><svg class="i"><use href="#gear"/></svg>সেটিংস</a>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb" id="crumb">হোম / <b>Dashboard</b></div>
+      <div class="search"><svg class="i"><use href="#srch"/></svg>Retailer, product বা invoice খুঁজুন<kbd>/</kbd></div>
+      <div class="tools">
+        <div class="seg"><span class="on">বাংলা</span><span>EN</span></div>
+        <div class="iconbtn" title="নোটিফিকেশন"><svg class="i"><use href="#bell"/></svg><span class="dot"></span></div>
+        <div class="user"><div class="avatar">র</div><div><b style="font-weight:600">রফিক</b><small>Admin</small></div></div>
+      </div>
+    </header>
+
+    <div class="page">
+
+      <!-- ================= DASHBOARD ================= -->
+      <section class="view on" id="dash">
+        <div class="pagehead">
+          <div><h1>শুভ সকাল, রফিক</h1><div class="sub">বুধবার, ১০ ডিসেম্বর ২০২৬ · আজকের ব্যবসার অবস্থা</div></div>
+          <div class="actions">
+            <button class="btn"><svg class="i sm"><use href="#cash"/></svg>টাকা জমা নিন</button>
+            <button class="btn"><svg class="i sm"><use href="#in"/></svg>নতুন Purchase</button>
+            <button class="btn"><svg class="i sm"><use href="#card"/></svg>খরচ যোগ</button>
+            <button class="btn primary"><svg class="i sm"><use href="#plus"/></svg>নতুন Order</button>
+          </div>
+        </div>
+
+        <div class="kpis">
+          <div class="card kpi"><div class="k"><span class="ib"><svg class="i sm"><use href="#chart"/></svg></span>আজকের বিক্রি</div><div class="v tnum">৳ ১,২৪,৫০০</div><span class="delta up"><svg class="i sm"><use href="#up"/></svg>১২%</span><span class="n">গতকালের চেয়ে</span></div>
+          <div class="card kpi"><div class="k"><span class="ib"><svg class="i sm"><use href="#cash"/></svg></span>আজকের জমা</div><div class="v tnum">৳ ৪৮,০০০</div><span class="delta up"><svg class="i sm"><use href="#up"/></svg>৮%</span><span class="n">১৪টি জমা</span></div>
+          <div class="card kpi"><div class="k"><span class="ib"><svg class="i sm"><use href="#store"/></svg></span>মোট বাকি</div><div class="v tnum">৳ ৮,৩২,০০০</div><span class="delta dn"><svg class="i sm"><use href="#alert"/></svg>৩ জন সীমা ছাড়িয়েছে</span></div>
+          <div class="card kpi"><div class="k"><span class="ib"><svg class="i sm"><use href="#wallet"/></svg></span>হাতে Cash</div><div class="v tnum">৳ ২,১০,০০০</div><span class="n" style="margin:0">Bank: ৳ ৬,৫০,০০০</span></div>
+        </div>
+
+        <div class="grid g-2-1">
+          <div class="card">
+            <div class="hd"><h3>বিক্রি ও জমা, শেষ ৩০ দিন</h3><div class="tabs-s"><span>৭ দিন</span><span class="on">৩০ দিন</span><span>৯০ দিন</span></div></div>
+            <div class="bd">
+              <svg class="chart" viewBox="0 0 640 230" preserveAspectRatio="none" role="img" aria-label="শেষ ৩০ দিনের বিক্রি ও জমার রেখাচিত্র। বিক্রি ধীরে বেড়ে আজ সর্বোচ্চ ১,২৪,৫০০ টাকা।">
+                <g stroke="var(--line)" stroke-width="1"><line x1="44" x2="640" y1="20" y2="20"/><line x1="44" x2="640" y1="70" y2="70"/><line x1="44" x2="640" y1="120" y2="120"/><line x1="44" x2="640" y1="170" y2="170"/><line x1="44" x2="640" y1="205" y2="205" stroke="var(--line-strong)"/></g>
+                <g><text x="0" y="24">১.৫ লাখ</text><text x="0" y="74">১ লাখ</text><text x="0" y="124">৫০ হাজার</text><text x="0" y="174">২৫ হাজার</text></g>
+                <path d="M44 150 L84 138 L124 146 L164 118 L204 126 L244 98 L284 110 L324 84 L364 96 L404 72 L444 88 L484 60 L524 74 L564 46 L604 52 L636 30 L636 205 L44 205Z" fill="var(--primary)" opacity=".10"/>
+                <path d="M44 150 L84 138 L124 146 L164 118 L204 126 L244 98 L284 110 L324 84 L364 96 L404 72 L444 88 L484 60 L524 74 L564 46 L604 52 L636 30" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+                <path d="M44 182 L84 176 L124 180 L164 168 L204 172 L244 158 L284 166 L324 150 L364 158 L404 144 L444 152 L484 138 L524 146 L564 132 L604 136 L636 124" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>
+                <circle cx="636" cy="30" r="5" fill="var(--primary)" stroke="var(--surface)" stroke-width="2"/>
+                <g><text x="44" y="224">১১ নভে</text><text x="244" y="224">২০ নভে</text><text x="444" y="224">৩০ নভে</text><text x="590" y="224">আজ</text></g>
+              </svg>
+              <div class="legend"><span><i style="background:var(--primary)"></i>বিক্রি</span><span><i style="background:var(--accent)"></i>জমা (Cash)</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="hd"><h3>মনোযোগ দরকার</h3><span class="r">সব দেখুন</span></div>
+            <ul class="alerts">
+              <li><span class="ai bad"><svg class="i sm"><use href="#alert"/></svg></span><div>রহিম স্টোর সীমা ছাড়িয়েছে<small>বাকি ৳ ৫৫,০০০ · সীমা ৳ ৫০,০০০</small></div><span class="go">দেখুন</span></li>
+              <li><span class="ai warn"><svg class="i sm"><use href="#box"/></svg></span><div>সাবান ১০০গ্রাম: stock কম<small>আছে ৪০ · সর্বনিম্ন ১০০</small></div><span class="go">Purchase</span></li>
+              <li><span class="ai warn"><svg class="i sm"><use href="#clock"/></svg></span><div>শ্যাম্পু ২০০মিলি: ১৫ দিনে expiry<small>৫০ পিস</small></div><span class="go">দেখুন</span></li>
+              <li><span class="ai ok"><svg class="i sm"><use href="#card"/></svg></span><div>দোকান ভাড়ার সময় হয়েছে<small>৳ ২৫,০০০</small></div><span class="go">পরিশোধ</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="grid g-2-1">
+          <div class="card">
+            <div class="hd"><h3>সাম্প্রতিক Invoice</h3><span class="r">সব দেখুন</span></div>
+            <div class="tw"><table>
+              <thead><tr><th>নম্বর</th><th>Retailer</th><th class="r">মোট</th><th class="r">বাকি</th><th>Delivery</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">INV-000124</td><td>করিম ট্রেডার্স</td><td class="r tnum">৳ ১৮,২০০</td><td class="r tnum">৳ ৮,২০০</td><td><span class="chip ok"><svg class="i sm"><use href="#check"/></svg>পৌঁছেছে</span></td></tr>
+                <tr><td class="mono">INV-000123</td><td>রহিম স্টোর</td><td class="r tnum">৳ ২৪,৫০০</td><td class="r tnum">৳ ২৪,৫০০</td><td><span class="chip warn"><svg class="i sm"><use href="#truck"/></svg>পথে</span></td></tr>
+                <tr><td class="mono">INV-000122</td><td>মা এন্টারপ্রাইজ</td><td class="r tnum">৳ ৯,৮০০</td><td class="r tnum">৳ ০</td><td><span class="chip neutral"><svg class="i sm"><use href="#clock"/></svg>Pending</span></td></tr>
+                <tr><td class="mono">INV-000121</td><td>সততা বিতান</td><td class="r tnum">৳ ৩২,০০০</td><td class="r tnum">৳ ১২,০০০</td><td><span class="chip ok"><svg class="i sm"><use href="#check"/></svg>পৌঁছেছে</span></td></tr>
+              </tbody></table></div>
+          </div>
+          <div class="card">
+            <div class="hd"><h3>সেরা Retailer (এই মাস)</h3></div>
+            <div class="hb">
+              <div class="r"><span>করিম ট্রেডার্স</span><div class="t"><i style="width:92%"></i></div><b class="tnum" style="text-align:right">৳ ৪.২ লাখ</b></div>
+              <div class="r"><span>রহিম স্টোর</span><div class="t"><i style="width:74%"></i></div><b class="tnum" style="text-align:right">৳ ৩.৪ লাখ</b></div>
+              <div class="r"><span>সততা বিতান</span><div class="t"><i style="width:58%"></i></div><b class="tnum" style="text-align:right">৳ ২.৭ লাখ</b></div>
+              <div class="r"><span>মা এন্টারপ্রাইজ</span><div class="t"><i style="width:41%"></i></div><b class="tnum" style="text-align:right">৳ ১.৯ লাখ</b></div>
+              <div class="r"><span>নুর স্টোর</span><div class="t"><i style="width:30%"></i></div><b class="tnum" style="text-align:right">৳ ১.৪ লাখ</b></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ORDER ================= -->
+      <section class="view" id="order">
+        <div class="pagehead">
+          <div><h1>নতুন Order</h1><div class="sub">Retailer বেছে product যোগ করুন · খসড়া নম্বর INV-000125</div></div>
+          <div class="actions"><button class="btn">বাতিল</button></div>
+        </div>
+        <div class="order">
+          <div>
+            <div class="card" style="margin-bottom:var(--s4)">
+              <div class="bd">
+                <div class="frow" style="grid-template-columns:2fr 1fr">
+                  <div class="field"><label>Retailer</label><input class="input" value="রহিম স্টোর · মিরপুর ১০"></div>
+                  <div class="field"><label>তারিখ</label><input class="input" value="১০ ডিসেম্বর ২০২৬"></div>
+                </div>
+                <div class="credit">
+                  <div><small>Credit সীমা</small><b class="tnum">৳ ৫০,০০০</b></div>
+                  <div><small>বর্তমান বাকি</small><b class="tnum" style="color:var(--bad)">৳ ৫৫,০০০</b></div>
+                  <div><small>এই order-এর পর</small><b class="tnum" style="color:var(--bad)">৳ ৫৯,৮৫৪</b></div>
+                </div>
+                <div class="banner"><svg class="i"><use href="#alert"/></svg><div><b>Credit সীমা ছাড়িয়েছে</b><span>আপনি চাইলে order চালিয়ে যেতে পারেন। Invoice-এ "সীমা পার" চিহ্ন থাকবে।</span></div></div>
+                <div class="field"><label>Product যোগ করুন</label><div class="search" style="margin:0;max-width:none;background:var(--surface);border:1px solid var(--line-strong)"><svg class="i"><use href="#srch"/></svg>নাম, SKU লিখুন বা barcode scan করুন<kbd>Enter</kbd></div></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="tw"><table>
+                <thead><tr><th>Product</th><th>Unit</th><th class="r">পরিমাণ</th><th class="r">দাম</th><th class="r">মোট</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td><div class="cell-main"><div class="ini">সা</div><div>সাবান ১০০গ্রাম<small>SKU P-001 · stock ৪০০</small></div></div></td><td>Carton</td><td class="r tnum">২</td><td class="r tnum">৳ ১,১৫২</td><td class="r tnum"><b>৳ ২,৩০৪</b></td><td class="r"><svg class="i rowact"><use href="#dots"/></svg></td></tr>
+                  <tr><td><div class="cell-main"><div class="ini">শ্যা</div><div>শ্যাম্পু ২০০মিলি<small>SKU P-002 · stock ২০০</small></div></div></td><td>Piece</td><td class="r tnum">৫০</td><td class="r tnum">৳ ৯৫ <span class="pchg"><svg class="i sm"><use href="#dn"/></svg>দাম বদল</span></td><td class="r tnum"><b>৳ ৪,৭৫০</b></td><td class="r"><svg class="i rowact"><use href="#dots"/></svg></td></tr>
+                </tbody></table></div>
+              <div class="foot"><span>২টি item · "দাম বদল" চিহ্নিত দাম log-এ থাকবে</span></div>
+            </div>
+          </div>
+          <div class="card sum" style="position:sticky;top:130px">
+            <div class="hd"><h3>সারাংশ</h3></div>
+            <div class="bd">
+              <div class="row"><span>উপমোট</span><b class="tnum">৳ ৭,০৫৪</b></div>
+              <div class="row"><span>Discount</span><b class="tnum">− ৳ ২০০</b></div>
+              <div class="row total"><span>মোট</span><span class="tnum">৳ ৬,৮৫৪</span></div>
+              <div class="field" style="margin:var(--s4) 0"><label>এখন জমা (Cash)</label><input class="input r tnum" value="২,০০০"></div>
+              <div class="row"><span>বাকি থাকবে</span><b class="tnum due">৳ ৪,৮৫৪</b></div>
+              <button class="btn primary block" style="margin-top:var(--s4)">সংরক্ষণ ও Print <kbd>F2</kbd></button>
+              <div class="tip"><kbd>F2</kbd> সংরক্ষণ <kbd>F9</kbd> print <kbd>Esc</kbd> বাতিল</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= RETAILER LIST ================= -->
+      <section class="view" id="ret">
+        <div class="pagehead">
+          <div><h1>Retailer</h1><div class="sub">মোট ১২৮ জন · বাকি আছে ৪২ জন · সীমা ছাড়িয়েছে ৩ জন</div></div>
+          <div class="actions"><button class="btn">Excel import</button><button class="btn primary"><svg class="i sm"><use href="#plus"/></svg>নতুন Retailer</button></div>
+        </div>
+        <div class="card">
+          <div class="filters">
+            <div class="fsearch"><svg class="i sm"><use href="#srch"/></svg>নাম বা ফোন খুঁজুন</div>
+            <div class="fsel">Area: সব ▾</div>
+            <div class="pills"><span class="pill on">সব</span><span class="pill">বাকি আছে</span><span class="pill">সীমা ছাড়িয়েছে</span></div>
+          </div>
+          <div class="tw"><table>
+            <thead><tr><th style="width:36px"><input type="checkbox" aria-label="সব বেছে নিন"></th><th>Retailer</th><th>ফোন</th><th class="r">বাকি</th><th>Credit ব্যবহার</th><th>শেষ order</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><input type="checkbox"></td><td><div class="cell-main"><div class="ini">রহ</div><div>রহিম স্টোর<small>মিরপুর ১০</small></div></div></td><td class="mono">০১৭১১-১১১১১১</td><td class="r tnum"><b>৳ ৫৫,০০০</b></td><td><div class="use over"><div class="t"><i style="width:100%"></i></div><span>১১০%</span></div><span class="chip bad" style="margin-top:4px"><svg class="i sm"><use href="#alert"/></svg>সীমা ছাড়িয়েছে</span></td><td>আজ</td><td class="r"><svg class="i rowact"><use href="#dots"/></svg></td></tr>
+              <tr><td><input type="checkbox"></td><td><div class="cell-main"><div class="ini">করি</div><div>করিম ট্রেডার্স<small>মহাখালী</small></div></div></td><td class="mono">০১৮২২-২২২২২২</td><td class="r tnum"><b>৳ ১৬,০০০</b></td><td><div class="use near"><div class="t"><i style="width:80%"></i></div><span>৮০%</span></div></td><td>আজ</td><td class="r"><svg class="i rowact"><use href="#dots"/></svg></td></tr>
+              <tr><td><input type="checkbox"></td><td><div class="cell-main"><div class="ini">সত</div><div>সততা বিতান<small>উত্তরা</small></div></div></td><td class="mono">০১৯১১-৩৩৩৩৩৩</td><td class="r tnum"><b>৳ ১২,০০০</b></td><td><div class="use"><div class="t"><i style="width:30%"></i></div><span>৩০%</span></div></td><td>গতকাল</td><td class="r"><svg class="i rowact"><use href="#dots"/></svg></td></tr>
+              <tr><td><input type="checkbox"></td><td><div class="cell-main"><div class="ini">মা</div><div>মা এন্টারপ্রাইজ<small>মিরপুর ১</small></div></div></td><td class="mono">০১৬১১-৪৪৪৪৪৪</td><td class="r tnum">৳ ০</td><td><div class="use"><div class="t"><i style="width:0%"></i></div><span>০%</span></div></td><td>৩ দিন আগে</td><td class="r"><svg class="i rowact"><use href="#dots"/></svg></td></tr>
+            </tbody></table></div>
+          <div class="foot"><span>১–৪ / ১২৮ দেখানো হচ্ছে</span><div class="pg"><span>‹</span><span class="on">১</span><span>২</span><span>৩</span><span>›</span></div></div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const D=document.documentElement,B=document.body;
+function setMode(m){D.dataset.mode=m;B.dataset.mode=m}
+document.querySelectorAll('[data-mode]').forEach(x=>{if(x.tagName==='BUTTON')x.onclick=()=>{setMode(x.dataset.mode);document.querySelectorAll('button[data-mode]').forEach(y=>y.classList.toggle('on',y===x))}});
+document.querySelectorAll('[data-dens]').forEach(x=>x.onclick=()=>{D.dataset.density=x.dataset.dens;document.querySelectorAll('[data-dens]').forEach(y=>y.classList.toggle('on',y===x))});
+const names={dash:'Dashboard',order:'নতুন Order',ret:'Retailer'};
+document.querySelectorAll('[data-view]').forEach(x=>x.onclick=()=>{document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===x.dataset.view));document.querySelectorAll('[data-view]').forEach(y=>y.classList.toggle('on',y===x));document.getElementById('crumb').innerHTML='হোম / <b>'+names[x.dataset.view]+'</b>'});
+D.dataset.density='comfort';
+</script>
+<style>[data-mode]{}</style>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Samples 2: Wholesale Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:'Hind Siliguri','Noto Sans Bengali','Segoe UI',sans-serif;font-size:15px;color:var(--text);background:var(--bg)}
+/* ============ THEMES ============ */
+/* ৪. সবুজ তাজা: উপরে মেনু (sidebar নেই) */
+[data-theme=green]{--bg:#f4f8f4;--surface:#fff;--text:#16241a;--muted:#5f7466;--line:#dfe9e0;
+ --nav:#fff;--nav-text:#3d5445;--nav-on-bg:#e4f4e8;--nav-on:#15803d;--nav-line:#dfe9e0;
+ --primary:#16a34a;--primary-text:#fff;--soft:#e4f4e8;--ok:#16a34a;--warn:#e08a00;--bad:#dc2f2f;--radius:12px;--shadow:0 1px 3px rgba(22,36,26,.07);}
+/* ৫. গাঢ় মোড */
+[data-theme=dark]{--bg:#0e1116;--surface:#171c24;--text:#e6e9ef;--muted:#8b95a7;--line:#262d38;
+ --nav:#12161d;--nav-text:#9aa5b8;--nav-on-bg:#1c3a3a;--nav-on:#5eead4;--nav-line:#262d38;
+ --primary:#14b8a6;--primary-text:#062925;--soft:#12332f;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--radius:10px;--shadow:none;}
+/* ৬. মিনিমাল: সরু icon sidebar, সাদা-কালো */
+[data-theme=mono]{--bg:#fff;--surface:#fff;--text:#111;--muted:#777;--line:#ececec;
+ --nav:#fafafa;--nav-text:#555;--nav-on-bg:#111;--nav-on:#fff;--nav-line:#ececec;
+ --primary:#111;--primary-text:#fff;--soft:#f3f3f3;--ok:#0a7f3f;--warn:#b86e00;--bad:#c42a2a;--radius:8px;--shadow:none;}
+/* ৭. রঙিন tile: app-এর মতো */
+[data-theme=tiles]{--bg:#f5f3ff;--surface:#fff;--text:#1e1b3a;--muted:#6b6890;--line:#e6e2f7;
+ --nav:#fff;--nav-text:#4a4673;--nav-on-bg:#ece8ff;--nav-on:#5b3fd1;--nav-line:#e6e2f7;
+ --primary:#6d4aff;--primary-text:#fff;--soft:#ece8ff;--ok:#10a36a;--warn:#f59e0b;--bad:#e5484d;--radius:16px;--shadow:0 4px 14px rgba(93,63,209,.08);}
+
+/* ============ PICKER ============ */
+.picker{display:flex;gap:10px;align-items:center;padding:12px 18px;background:#111827;color:#fff;position:sticky;top:0;z-index:9;flex-wrap:wrap}
+.picker button{border:1px solid #374151;background:#1f2937;color:#e5e7eb;padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit}
+.picker button.on{background:#fff;color:#111827;border-color:#fff;font-weight:600}
+.picker .tabs{margin-left:auto;display:flex;gap:8px}
+
+/* ============ SHELL ============ */
+.app{min-height:calc(100vh - 56px)}
+/* layout: topnav (green) */
+[data-layout=topnav] .app{display:block}
+[data-layout=topnav] .side{display:none}
+[data-layout=topnav] .topnav{display:flex}
+/* layout: sidebar (dark, tiles) */
+[data-layout=sidebar] .app{display:grid;grid-template-columns:230px 1fr}
+[data-layout=sidebar] .topnav{display:none}
+[data-layout=sidebar] .side .lbl{display:inline}
+/* layout: rail (mono) */
+[data-layout=rail] .app{display:grid;grid-template-columns:72px 1fr}
+[data-layout=rail] .topnav{display:none}
+[data-layout=rail] .side{padding:14px 8px}
+[data-layout=rail] .side .lbl,[data-layout=rail] .side .grp,[data-layout=rail] .side .brandtxt{display:none}
+[data-layout=rail] .nav a{justify-content:center;padding:12px 0}
+[data-layout=rail] .brand{justify-content:center;padding:4px 0 14px}
+
+.side{background:var(--nav);color:var(--nav-text);border-right:1px solid var(--nav-line);padding:16px 12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;padding:4px 8px 16px;color:var(--text)}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--primary);color:var(--primary-text);display:grid;place-items:center;font-weight:700;flex:none}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:inherit;text-decoration:none;margin-bottom:2px;font-weight:500}
+.nav a.on{background:var(--nav-on-bg);color:var(--nav-on);font-weight:600}
+.nav .grp{font-size:12px;opacity:.65;margin:14px 10px 6px;text-transform:uppercase;letter-spacing:.04em}
+.ic{width:20px;text-align:center}
+/* top navigation */
+.topnav{align-items:center;gap:6px;background:var(--nav);border-bottom:1px solid var(--nav-line);padding:0 24px;height:60px}
+.topnav .brand{padding:0 18px 0 0}
+.topnav a{padding:8px 13px;border-radius:999px;color:var(--nav-text);font-weight:500;text-decoration:none;white-space:nowrap}
+.topnav a.on{background:var(--nav-on-bg);color:var(--nav-on);font-weight:600}
+.topnav .sp{margin-left:auto;display:flex;gap:10px;align-items:center}
+
+.main{padding:0 26px 40px;min-width:0}
+.top{display:flex;align-items:center;gap:14px;padding:14px 0}
+[data-layout=topnav] .top{display:none}
+.search{flex:1;max-width:420px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:9px 12px;color:var(--muted)}
+.search kbd{margin-left:auto;border:1px solid var(--line);border-radius:5px;padding:0 6px;font-size:12px}
+.right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.pill{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--primary);display:grid;place-items:center;font-weight:700}
+[data-theme=mono] .avatar{background:#111;color:#fff}
+h1{font-size:23px;margin:18px 0 2px}
+[data-layout=sidebar] h1,[data-layout=rail] h1{margin-top:6px}
+.sub{color:var(--muted);margin-bottom:16px}
+
+/* quick actions */
+.quick{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:10px 16px;border-radius:var(--radius);font:inherit;font-weight:600;cursor:pointer;box-shadow:var(--shadow)}
+.btn.primary{background:var(--primary);color:var(--primary-text);border-color:var(--primary)}
+.tiles{display:none;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+[data-theme=tiles] .quick{display:none}
+[data-theme=tiles] .tiles{display:grid}
+.tile{border-radius:var(--radius);padding:18px;color:#fff;font-weight:700;font-size:17px;display:flex;flex-direction:column;gap:18px;box-shadow:var(--shadow)}
+.tile small{font-weight:500;opacity:.85;font-size:13px}
+.tile .big{font-size:30px}
+.t1{background:linear-gradient(135deg,#6d4aff,#8b6cff)}.t2{background:linear-gradient(135deg,#10a36a,#34c58c)}
+.t3{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#3a2600}.t4{background:linear-gradient(135deg,#e5484d,#f47276)}
+
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+[data-theme=mono] .card{border-color:#e3e3e3}
+.card .k{color:var(--muted);font-size:13px}
+.card .v{font-size:26px;font-weight:700;margin:4px 0}
+[data-theme=mono] .card .v{font-size:30px;font-weight:600;letter-spacing:-.5px}
+.card .d{font-size:12.5px}
+.up{color:var(--ok)}.down{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-bottom:16px}
+.card h3{font-size:15px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.link{font-weight:500;font-size:13px;color:var(--primary)}
+[data-theme=mono] .link{color:#111;text-decoration:underline}
+.bars{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:8px}
+.bars i{flex:1;background:var(--soft);border-radius:6px 6px 0 0}
+.bars i.hi{background:var(--primary)}
+.axis{display:flex;gap:8px;color:var(--muted);font-size:12px;margin-top:6px}
+.axis span{flex:1;text-align:center}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.alert:last-child{border:0}
+.dot{width:9px;height:9px;border-radius:50%;margin-top:7px;flex:none}
+.dot.w{background:var(--warn)}.dot.b{background:var(--bad)}.dot.o{background:var(--ok)}
+.alert small{color:var(--muted);display:block}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12.5px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.03em}
+td{padding:11px 10px;border-bottom:1px solid var(--line)}
+tr:last-child td{border:0}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.badge{font-size:12px;padding:2px 9px;border-radius:999px;font-weight:600}
+.badge.ok{background:color-mix(in srgb,var(--ok) 16%,var(--surface));color:var(--ok)}
+.badge.warn{background:color-mix(in srgb,var(--warn) 20%,var(--surface));color:var(--warn)}
+.badge.bad{background:color-mix(in srgb,var(--bad) 16%,var(--surface));color:var(--bad)}
+/* order */
+.order{display:grid;grid-template-columns:1.8fr 1fr;gap:14px}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);font:inherit;color:var(--text)}
+.row{display:grid;gap:10px;margin-bottom:12px}
+.warnbox{display:flex;gap:10px;background:color-mix(in srgb,var(--bad) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--bad) 40%,var(--surface));color:var(--bad);padding:10px 12px;border-radius:var(--radius);margin:10px 0;font-weight:500}
+.sum div{display:flex;justify-content:space-between;padding:6px 0}
+.sum .t{font-size:20px;font-weight:700;border-top:1px solid var(--line);margin-top:6px;padding-top:12px}
+.hint{color:var(--muted);font-size:12.5px;margin-top:8px}
+@media(max-width:1000px){[data-layout=sidebar] .app,[data-layout=rail] .app{grid-template-columns:1fr}.side{display:none}.cards,.tiles{grid-template-columns:1fr 1fr}.grid2,.order{grid-template-columns:1fr}.topnav{overflow:auto}}
+</style>
+</head>
+<body data-theme="green" data-layout="topnav">
+
+<div class="picker">
+  <b>আরও নমুনা:</b>
+  <button data-t="green" data-l="topnav" class="on">৪. সবুজ তাজা (উপরে মেনু)</button>
+  <button data-t="dark" data-l="sidebar">৫. গাঢ় মোড</button>
+  <button data-t="mono" data-l="rail">৬. মিনিমাল সাদা-কালো</button>
+  <button data-t="tiles" data-l="sidebar">৭. রঙিন tile</button>
+  <div class="tabs">
+    <button data-v="dash" class="on">Dashboard</button>
+    <button data-v="order">নতুন Order</button>
+  </div>
+</div>
+
+<div class="app">
+  <!-- উপরের মেনু -->
+  <header class="topnav">
+    <div class="brand"><div class="logo">ব</div> বিক্রয় ম্যানেজার</div>
+    <a class="on">Dashboard</a><a>Order</a><a>POS</a><a>Retailer</a><a>Product</a><a>Purchase</a><a>Delivery</a><a>হিসাব</a><a>Report</a>
+    <div class="sp"><span class="pill">🔍 খুঁজুন /</span><span class="pill">বাংলা | EN</span><div class="avatar">র</div></div>
+  </header>
+
+  <!-- পাশের মেনু -->
+  <aside class="side">
+    <div class="brand"><div class="logo">ব</div><span class="brandtxt">বিক্রয় ম্যানেজার</span></div>
+    <nav class="nav">
+      <a class="on"><span class="ic">▦</span><span class="lbl">Dashboard</span></a>
+      <a><span class="ic">🧾</span><span class="lbl">নতুন Order</span></a>
+      <a><span class="ic">🛒</span><span class="lbl">POS</span></a>
+      <a><span class="ic">💵</span><span class="lbl">টাকা জমা</span></a>
+      <div class="grp">ব্যবসা</div>
+      <a><span class="ic">🏪</span><span class="lbl">Retailer</span></a>
+      <a><span class="ic">📦</span><span class="lbl">Product</span></a>
+      <a><span class="ic">🚚</span><span class="lbl">Delivery</span></a>
+      <a><span class="ic">📥</span><span class="lbl">Purchase</span></a>
+      <div class="grp">হিসাব</div>
+      <a><span class="ic">📒</span><span class="lbl">Cash Book</span></a>
+      <a><span class="ic">💸</span><span class="lbl">খরচ</span></a>
+      <a><span class="ic">📊</span><span class="lbl">Report</span></a>
+      <a><span class="ic">⚙</span><span class="lbl">সেটিংস</span></a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div class="search">🔍 Retailer, product বা invoice খুঁজুন <kbd>/</kbd></div>
+      <div class="right"><span class="pill">বাংলা | EN</span><div class="avatar">র</div></div>
+    </div>
+
+    <section id="dash">
+      <h1>শুভ সকাল, রফিক</h1>
+      <div class="sub">বুধবার, ১০ ডিসেম্বর ২০২৬</div>
+
+      <div class="quick">
+        <button class="btn primary">＋ নতুন Order</button>
+        <button class="btn">💵 টাকা জমা নিন</button>
+        <button class="btn">📥 নতুন Purchase</button>
+        <button class="btn">💸 খরচ যোগ</button>
+      </div>
+      <div class="tiles">
+        <div class="tile t1"><span class="big">🧾</span>নতুন Order<small>Retailer বেছে শুরু করুন</small></div>
+        <div class="tile t2"><span class="big">💵</span>টাকা জমা নিন<small>আজ ১৪টি জমা</small></div>
+        <div class="tile t3"><span class="big">📥</span>নতুন Purchase<small>মাল গ্রহণ</small></div>
+        <div class="tile t4"><span class="big">💸</span>খরচ যোগ<small>রসিদের ছবি সহ</small></div>
+      </div>
+
+      <div class="cards">
+        <div class="card"><div class="k">আজকের বিক্রি</div><div class="v">৳ ১,২৪,৫০০</div><div class="d up">▲ ১২% গতকালের চেয়ে</div></div>
+        <div class="card"><div class="k">আজকের জমা</div><div class="v">৳ ৪৮,০০০</div><div class="d" style="color:var(--muted)">১৪টি জমা</div></div>
+        <div class="card"><div class="k">মোট বাকি (Retailer)</div><div class="v">৳ ৮,৩২,০০০</div><div class="d down">৩ জন সীমা ছাড়িয়েছে</div></div>
+        <div class="card"><div class="k">হাতে Cash / Bank</div><div class="v">৳ ২,১০,০০০</div><div class="d" style="color:var(--muted)">Bank: ৳ ৬,৫০,০০০</div></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>শেষ ৭ দিনের বিক্রি <span class="link">বিস্তারিত →</span></h3>
+          <div class="bars"><i style="height:55%"></i><i style="height:70%"></i><i style="height:48%"></i><i style="height:82%"></i><i style="height:64%"></i><i style="height:76%"></i><i class="hi" style="height:95%"></i></div>
+          <div class="axis"><span>শুক্র</span><span>শনি</span><span>রবি</span><span>সোম</span><span>মঙ্গল</span><span>বুধ</span><span>আজ</span></div>
+        </div>
+        <div class="card"><h3>সতর্কতা</h3>
+          <div class="alert"><span class="dot b"></span><div>রহিম স্টোর সীমা ছাড়িয়েছে<small>বাকি ৳ ৫৫,০০০ / সীমা ৳ ৫০,০০০</small></div></div>
+          <div class="alert"><span class="dot w"></span><div>সাবান ১০০গ্রাম: stock কম<small>আছে ৪০, সর্বনিম্ন ১০০</small></div></div>
+          <div class="alert"><span class="dot w"></span><div>শ্যাম্পু ২০০মিলি: expiry ১৫ দিনে<small>৫০ পিস</small></div></div>
+          <div class="alert"><span class="dot o"></span><div>দোকান ভাড়ার সময় হয়েছে<small>৳ ২৫,০০০ · <span class="link">পরিশোধ করুন</span></small></div></div>
+        </div>
+      </div>
+      <div class="card"><h3>সাম্প্রতিক Invoice <span class="link">সব দেখুন →</span></h3>
+        <table>
+          <tr><th>নম্বর</th><th>Retailer</th><th class="num">মোট</th><th class="num">বাকি</th><th>Delivery</th></tr>
+          <tr><td>INV-000124</td><td>করিম ট্রেডার্স</td><td class="num">৳ ১৮,২০০</td><td class="num">৳ ৮,২০০</td><td><span class="badge ok">পৌঁছেছে</span></td></tr>
+          <tr><td>INV-000123</td><td>রহিম স্টোর</td><td class="num">৳ ২৪,৫০০</td><td class="num">৳ ২৪,৫০০</td><td><span class="badge warn">পথে</span></td></tr>
+          <tr><td>INV-000122</td><td>মা এন্টারপ্রাইজ</td><td class="num">৳ ৯,৮০০</td><td class="num">৳ ০</td><td><span class="badge bad">Pending</span></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section id="order" style="display:none">
+      <h1>নতুন Order</h1>
+      <div class="sub">Retailer বেছে নিন, তারপর product যোগ করুন। <b>F2</b> সংরক্ষণ · <b>F9</b> print</div>
+      <div class="order">
+        <div class="card">
+          <div class="row" style="grid-template-columns:1.4fr 1fr">
+            <div class="field"><label>Retailer</label><input class="input" value="রহিম স্টোর · মিরপুর ১০"></div>
+            <div class="field"><label>তারিখ</label><input class="input" value="১০ ডিসেম্বর ২০২৬"></div>
+          </div>
+          <div class="warnbox">⚠ সীমা ছাড়িয়েছে: বাকি ৳ ৫৫,০০০, সীমা ৳ ৫০,০০০। চাইলে চালিয়ে যেতে পারেন।</div>
+          <div class="field row"><label>Product যোগ করুন (নাম লিখুন বা barcode scan করুন)</label><input class="input" placeholder="🔍 সাবান…"></div>
+          <table>
+            <tr><th>Product</th><th>Unit</th><th class="num">পরিমাণ</th><th class="num">দাম</th><th class="num">মোট</th></tr>
+            <tr><td>সাবান ১০০গ্রাম</td><td>Carton</td><td class="num">২</td><td class="num">৳ ১,১৫২</td><td class="num">৳ ২,৩০৪</td></tr>
+            <tr><td>শ্যাম্পু ২০০মিলি</td><td>Piece</td><td class="num">৫০</td><td class="num">৳ ৯৫</td><td class="num">৳ ৪,৭৫০</td></tr>
+          </table>
+          <div class="hint">দাম বদলালে পাশে "দাম বদলানো হয়েছে" চিহ্ন আসে ও log-এ থাকে।</div>
+        </div>
+        <div class="card sum">
+          <h3>সারাংশ</h3>
+          <div><span>উপমোট</span><b>৳ ৭,০৫৪</b></div>
+          <div><span>Discount</span><b>− ৳ ২০০</b></div>
+          <div class="t"><span>মোট</span><span>৳ ৬,৮৫৪</span></div>
+          <div class="field row" style="margin-top:12px"><label>এখন জমা (Cash)</label><input class="input" value="২,০০০"></div>
+          <div><span>বাকি থাকবে</span><b class="down">৳ ৪,৮৫৪</b></div>
+          <button class="btn primary" style="width:100%;margin-top:14px">সংরক্ষণ ও Print <span style="opacity:.7">F2</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const b=document.body;
+document.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{b.dataset.theme=x.dataset.t;b.dataset.layout=x.dataset.l;document.querySelectorAll('[data-t]').forEach(y=>y.classList.toggle('on',y===x))});
+document.querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>{['dash','order'].forEach(id=>document.getElementById(id).style.display=id===x.dataset.v?'block':'none');document.querySelectorAll('[data-v]').forEach(y=>y.classList.toggle('on',y===x))});
+</script>
+</body>
+</html>
