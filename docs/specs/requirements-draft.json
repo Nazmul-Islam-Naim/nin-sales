@@ -1,0 +1,352 @@
+[
+ {
+  "id": "REQ-001",
+  "title": "Project foundation",
+  "summary": "Laravel + Livewire + Tailwind + Alpine setup, design tokens, base layout (sidebar, topbar), bn/en language files, shared-hosting deploy, backup cron",
+  "source": "PRD §7, design-system",
+  "priority": "High",
+  "status": "Confirmed",
+  "seq": 1,
+  "dep": ""
+ },
+ {
+  "id": "REQ-002",
+  "title": "Authentication and login history",
+  "summary": "Login/logout, password change, session timeout, LoginLog (success/fail, IP)",
+  "source": "PRD §2, §3.14",
+  "priority": "High",
+  "status": "Confirmed",
+  "seq": 2,
+  "dep": "REQ-001"
+ },
+ {
+  "id": "REQ-003",
+  "title": "Dynamic roles and permissions",
+  "summary": "Admin creates roles, module.action permissions, Super Admin locked, default roles seeded",
+  "source": "PRD §2",
+  "priority": "High",
+  "status": "Confirmed",
+  "seq": 3,
+  "dep": "REQ-002"
+ },
+ {
+  "id": "REQ-004",
+  "title": "User management",
+  "summary": "Create user, assign roles, deactivate, password reset (all logged)",
+  "source": "PRD §2, §3.14",
+  "priority": "High",
+  "status": "Confirmed",
+  "seq": 4,
+  "dep": "REQ-003"
+ },
+ {
+  "id": "REQ-005",
+  "title": "Audit log",
+  "summary": "AuditService in same transaction, permanent insert-only AuditLog, filterable log page (audit.view)",
+  "source": "PRD §3.14, §7",
+  "priority": "High",
+  "status": "Confirmed",
+  "seq": 5,
+  "dep": "REQ-002"
+ },
+ {
+  "id": "REQ-006",
+  "title": "Settings and company profile",
+  "summary": "Company info, logo, invoice language/footer, currency, manual backup download",
+  "source": "PRD §3.14",
+  "priority": "Medium",
+  "status": "Confirmed",
+  "seq": 18,
+  "dep": "REQ-001, REQ-003"
+ },
+ {
+  "id": "REQ-007",
+  "title": "Product master",
+  "summary": "Product, category, brand, base and large unit (Carton), MRP, wholesale price, expiry switch, barcode, image, price-change log",
+  "source": "PRD §3.2, §3.3",
+  "priority": "High",
+  "status": "Confirmed",
+  "seq": 6,
+  "dep": "REQ-003, REQ-005"
+ },
+ {
+  "id": "REQ-008",
+  "title": "Retailer master",
+  "summary": "Retailer, area, credit limit, opening due, ledger, available credit, advance balance",
+  "source": "PRD §3.1",
+  "priority": "High",
+  "status": "Confirmed",
+  "seq": 7,
+  "dep": "REQ-003, REQ-005"
+ },
+ {
+  "id": "REQ-009",
+  "title": "Supplier master",
+  "summary": "Supplier, opening due, supplier ledger",
+  "source": "PRD §3.5",
+  "priority": "High",
+  "status": "Confirmed",
+  "seq": 8,
+  "dep": "REQ-003"
+ },
+ {
+  "id": "REQ-010",
+  "title": "Accounts: Cash and Bank accounts",
+  "summary": "Account list and balance, opening balance, Cash/Bank transfer (deposit/withdraw), void",
+  "source": "PRD §3.15",
+  "priority": "High",
+  "status": "Confirmed",
+  "seq": 9,
+  "dep": "REQ-003"
+ },
+ {
+  "id": "REQ-011",
+  "title": "Purchase entry and supplier payment",
+  "summary": "Direct purchase entry, expiry date per line, average cost update, void, supplier payment (account)",
+  "source": "PRD §3.5",
+  "priority": "High",
+  "status": "Confirmed",
+  "seq": 10,
+  "dep": "REQ-007, REQ-009, REQ-010"
+ },
+ {
+  "id": "REQ-012",
+  "title": "Stock management",
+  "summary": "Stock lots by expiry, FEFO, low-stock alert, physical count and adjustment, movement history, damage entry",
+  "source": "PRD §3.4, §3.8",
+  "priority": "High",
+  "status": "Confirmed",
+  "seq": 11,
+  "dep": "REQ-007, REQ-011"
+ },
+ {
+  "id": "REQ-013",
+  "title": "Order and Invoice",
+  "summary": "Retailer order, default price with staff price-change (logged), discounts, credit-limit warning and over-limit flag, serial invoice no, void, over-limit flag",
+  "source": "PRD §3.6",
+  "priority": "High",
+  "status": "Confirmed",
+  "seq": 12,
+  "dep": "REQ-008, REQ-012, REQ-005"
+ },
+ {
+  "id": "REQ-014",
+  "title": "Payment collection",
+  "summary": "Collect cash/bank per retailer (reduces total due), upfront payment at order, reverse with reason",
+  "source": "PRD §3.9",
+  "priority": "High",
+  "status": "Confirmed",
+  "seq": 13,
+  "dep": "REQ-008, REQ-010, REQ-013"
+ },
+ {
+  "id": "REQ-015",
+  "title": "Print system and printer profiles",
+  "summary": "Thermal 58/80mm and A4 invoice, configurable printer profiles, test print, reprint log",
+  "source": "PRD §3.14",
+  "priority": "High",
+  "status": "Confirmed",
+  "seq": 14,
+  "dep": "REQ-013"
+ },
+ {
+  "id": "REQ-016",
+  "title": "POS counter billing",
+  "summary": "Fast screen on invoice engine: search/barcode, cart in browser, cash and due, instant print, keyboard shortcuts",
+  "source": "PRD §3.7",
+  "priority": "High",
+  "status": "Confirmed",
+  "seq": 15,
+  "dep": "REQ-013, REQ-014, REQ-015"
+ },
+ {
+  "id": "REQ-017",
+  "title": "Retailer return and Credit Note",
+  "summary": "Return against invoice, due reduced, no cash refund, excess becomes advance, restock or damage",
+  "source": "PRD §3.8",
+  "priority": "High",
+  "status": "Confirmed",
+  "seq": 16,
+  "dep": "REQ-012, REQ-013"
+ },
+ {
+  "id": "REQ-018",
+  "title": "Supplier return and Debit Note",
+  "summary": "Return against purchase, stock and supplier due reduced",
+  "source": "PRD §3.8",
+  "priority": "Medium",
+  "status": "Confirmed",
+  "seq": 19,
+  "dep": "REQ-011, REQ-012"
+ },
+ {
+  "id": "REQ-019",
+  "title": "Delivery and trips",
+  "summary": "Own/Courier/Pickup, trips with several invoices, status log, delivery role sees own only, courier fee to expense",
+  "source": "PRD §3.10",
+  "priority": "Medium",
+  "status": "Confirmed",
+  "seq": 20,
+  "dep": "REQ-013, REQ-020"
+ },
+ {
+  "id": "REQ-020",
+  "title": "Expense management",
+  "summary": "Expense categories, expense with account and receipt upload (2 MB), void",
+  "source": "PRD §3.15",
+  "priority": "High",
+  "status": "Confirmed",
+  "seq": 17,
+  "dep": "REQ-010"
+ },
+ {
+  "id": "REQ-021",
+  "title": "Recurring expense reminders",
+  "summary": "Rent/electricity templates, dashboard reminder, one-click pay creates expense",
+  "source": "PRD §3.15",
+  "priority": "Medium",
+  "status": "Confirmed",
+  "seq": 21,
+  "dep": "REQ-020"
+ },
+ {
+  "id": "REQ-022",
+  "title": "Other income and owner transactions",
+  "summary": "Other income, owner capital and withdrawal, void",
+  "source": "PRD §3.15",
+  "priority": "Medium",
+  "status": "Confirmed",
+  "seq": 22,
+  "dep": "REQ-010"
+ },
+ {
+  "id": "REQ-023",
+  "title": "Staff and salary",
+  "summary": "Staff list, salary/advance/bonus/deduction entries, history, permission-restricted",
+  "source": "PRD §3.11",
+  "priority": "Medium",
+  "status": "Confirmed",
+  "seq": 23,
+  "dep": "REQ-010"
+ },
+ {
+  "id": "REQ-024",
+  "title": "Cash book and day-end cash count",
+  "summary": "Cash book per account and date, closing balance, day-end count with difference log",
+  "source": "PRD §3.15",
+  "priority": "Medium",
+  "status": "Confirmed",
+  "seq": 24,
+  "dep": "REQ-014, REQ-020, REQ-022, REQ-023"
+ },
+ {
+  "id": "REQ-025",
+  "title": "Excel import",
+  "summary": "Template download, upload, preview and validation, error report, import log for products, retailers, suppliers, opening stock and dues",
+  "source": "PRD §3.14",
+  "priority": "Medium",
+  "status": "Confirmed",
+  "seq": 25,
+  "dep": "REQ-007, REQ-008, REQ-009, REQ-012"
+ },
+ {
+  "id": "REQ-026",
+  "title": "Dashboard",
+  "summary": "KPI cards, 30-day chart, attention list, quick actions, role-based visibility",
+  "source": "PRD §3.13",
+  "priority": "Medium",
+  "status": "Confirmed",
+  "seq": 26,
+  "dep": "REQ-013, REQ-014, REQ-020"
+ },
+ {
+  "id": "REQ-027",
+  "title": "Reports",
+  "summary": "Sales, due and aging, over-limit, stock, expiry, profit and loss, supplier due, delivery, price changes, expense, cash flow",
+  "source": "PRD §3.12, §3.15",
+  "priority": "Medium",
+  "status": "Confirmed",
+  "seq": 27,
+  "dep": "REQ-014, REQ-020, REQ-023"
+ },
+ {
+  "id": "REQ-028",
+  "title": "VAT and tax mode",
+  "summary": "Tax mode off/registered/turnover, VAT categories with dated rate history, line VAT on invoice, VAT report",
+  "source": "PRD §3.14",
+  "priority": "Medium",
+  "status": "Confirmed",
+  "seq": 28,
+  "dep": "REQ-007, REQ-013"
+ },
+ {
+  "id": "REQ-029",
+  "title": "Public catalog website (Phase 2)",
+  "summary": "Category-wise products, MRP only, login-free order/quotation request, spam protection",
+  "source": "PRD §8",
+  "priority": "Low",
+  "status": "Confirmed",
+  "seq": 29,
+  "dep": "REQ-007"
+ },
+ {
+  "id": "REQ-030",
+  "title": "Admin inbox and Quotation (Phase 2)",
+  "summary": "Requests inbox, request to Order/Quotation, quotation to Order",
+  "source": "PRD §8",
+  "priority": "Low",
+  "status": "Confirmed",
+  "seq": 30,
+  "dep": "REQ-013, REQ-029"
+ },
+ {
+  "id": "REQ-031",
+  "title": "Credit approval or hard block (Phase 2)",
+  "summary": "Manager approval or block when credit limit exceeded",
+  "source": "PRD §8",
+  "priority": "Low",
+  "status": "Confirmed",
+  "seq": 31,
+  "dep": "REQ-013"
+ },
+ {
+  "id": "REQ-032",
+  "title": "SMS and WhatsApp reminders (Phase 2)",
+  "summary": "Due reminders to retailers",
+  "source": "PRD §8",
+  "priority": "Low",
+  "status": "Confirmed",
+  "seq": 32,
+  "dep": "REQ-014"
+ },
+ {
+  "id": "REQ-033",
+  "title": "bKash, Cheque and bank reconciliation (Phase 2)",
+  "summary": "More payment methods, bank statement matching",
+  "source": "PRD §8",
+  "priority": "Low",
+  "status": "Confirmed",
+  "seq": 33,
+  "dep": "REQ-010, REQ-014"
+ },
+ {
+  "id": "REQ-034",
+  "title": "Target and Commission (Phase 2)",
+  "summary": "Sales targets and commission",
+  "source": "PRD §8",
+  "priority": "Low",
+  "status": "Confirmed",
+  "seq": 34,
+  "dep": "REQ-013, REQ-023"
+ },
+ {
+  "id": "REQ-035",
+  "title": "Double-entry accounting and Balance Sheet (Phase 2)",
+  "summary": "Chart of accounts, journal, trial balance, balance sheet",
+  "source": "PRD §3.15",
+  "priority": "Low",
+  "status": "Confirmed",
+  "seq": 35,
+  "dep": "REQ-024"
+ }
+]
