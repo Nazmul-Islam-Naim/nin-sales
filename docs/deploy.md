@@ -1,0 +1,47 @@
+# Deploy to shared hosting (no Node, no queue worker)
+
+## 1. Check the host
+- PHP at least the version Laravel 13 requires (see `composer.json`, `php -v`). Latest stable preferred.
+- Extensions: `php -m` must list `intl`, `mbstring`, `zip`, `gd`, `fileinfo`, `pdo_mysql`.
+- Cron available. `mysqldump` on the shell is optional (otherwise `backup:run` uses a PHP data-only export).
+- Confirm whether the document root can point to `public/` (open item).
+
+## 2. Build locally
+```
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+```
+Upload the whole project including `vendor/` and `public/build`. Never upload or commit `.env` from your machine; create it on the server from `.env.example` (`APP_ENV=production`, `APP_DEBUG=false`, DB credentials, `php artisan key:generate`).
+
+## 3. Layout
+Option A (document root can be `public/`): point it there. Done.
+
+Option B (only `public_html`): keep the app outside the web root.
+```
+/home/user/app/          <- everything except public/
+/home/user/public_html/  <- contents of public/ (index.php, build/, fonts/, .htaccess)
+```
+Edit `public_html/index.php`, replace the three `__DIR__.'/../...'` paths with the app folder:
+```php
+if (file_exists($maintenance = __DIR__.'/../app/storage/framework/maintenance.php')) { require $maintenance; }
+require __DIR__.'/../app/vendor/autoload.php';
+$app = require_once __DIR__.'/../app/bootstrap/app.php';
+```
+
+## 4. Permissions and optimise
+```
+chmod -R 775 storage bootstrap/cache
+php artisan migrate --force
+php artisan storage:link   # if symlinks allowed; else skip
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+```
+After every `.env` change run `php artisan config:cache` again.
+
+## 5. Cron (one line, runs the scheduler incl. the daily `backup:run`)
+```
+* * * * * php /home/user/app/artisan schedule:run >> /dev/null 2>&1
+```
+
+## 6. Verify
+- `GET /health` returns `{"status":"ok",...}` (503 if DB or storage fails).
+- `php artisan backup:run` creates `db-*.sql` and `uploads-*.zip` in `storage/backups/`; files older than 7 days are deleted. Backups are on the same host: copy them off-site manually until off-site backup exists.

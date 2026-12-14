@@ -1,7 +1,7 @@
 ---
 id: 001
 title: Project foundation
-status: draft
+status: built
 date: 2026-12-10
 instruction: docs/specs/instructions/001-project-foundation.md
 ---

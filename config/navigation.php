@@ -1,0 +1,21 @@
+<?php
+
+// Sidebar source. Each item: key, label (lang key in lang/*/nav.php), route|url, icon (sprite id), group, permission.
+// Permission filtering arrives with REQ-003; for now every item renders. Items without a built screen use url '#'.
+return [
+    'groups' => ['main' => null, 'business' => 'nav.group_business', 'accounts' => 'nav.group_accounts', 'admin' => 'nav.group_admin'],
+    'items' => [
+        ['key' => 'dashboard', 'label' => 'nav.dashboard', 'url' => '/', 'icon' => 'home', 'group' => 'main', 'permission' => 'dashboard.view'],
+        ['key' => 'order', 'label' => 'nav.order', 'url' => '#', 'icon' => 'doc', 'group' => 'main', 'permission' => 'order.create'],
+        ['key' => 'pos', 'label' => 'nav.pos', 'url' => '#', 'icon' => 'cart', 'group' => 'main', 'permission' => 'pos.use'],
+        ['key' => 'deposit', 'label' => 'nav.deposit', 'url' => '#', 'icon' => 'cash', 'group' => 'main', 'permission' => 'deposit.view'],
+        ['key' => 'retailer', 'label' => 'nav.retailer', 'url' => '#', 'icon' => 'store', 'group' => 'business', 'permission' => 'retailer.view'],
+        ['key' => 'product', 'label' => 'nav.product', 'url' => '#', 'icon' => 'box', 'group' => 'business', 'permission' => 'product.view'],
+        ['key' => 'delivery', 'label' => 'nav.delivery', 'url' => '#', 'icon' => 'truck', 'group' => 'business', 'permission' => 'delivery.view'],
+        ['key' => 'purchase', 'label' => 'nav.purchase', 'url' => '#', 'icon' => 'in', 'group' => 'business', 'permission' => 'purchase.view'],
+        ['key' => 'cashbook', 'label' => 'nav.cashbook', 'url' => '#', 'icon' => 'book', 'group' => 'accounts', 'permission' => 'cashbook.view'],
+        ['key' => 'expense', 'label' => 'nav.expense', 'url' => '#', 'icon' => 'card', 'group' => 'accounts', 'permission' => 'expense.view'],
+        ['key' => 'report', 'label' => 'nav.report', 'url' => '#', 'icon' => 'chart', 'group' => 'accounts', 'permission' => 'report.view'],
+        ['key' => 'settings', 'label' => 'nav.settings', 'url' => '#', 'icon' => 'gear', 'group' => 'admin', 'permission' => 'settings.view'],
+    ],
+];

@@ -2,7 +2,7 @@
 
 | id | title | instruction | spec | relation | date |
 |---|---|---|---|---|---|
-| 001 | Project foundation | instructions/001-project-foundation.md | specs/001-project-foundation.md | creates | 2026-12-10 |
+| 001 | Project foundation | instructions/001-project-foundation.md | specs/001-project-foundation.md | creates | 2026-12-10 (built 2026-12-14) |
 | 002 | Authentication and login history | instructions/002-authentication-login-history.md | specs/002-authentication-login-history.md | creates | 2026-12-10 |
 | 003 | Dynamic roles and permissions | instructions/003-dynamic-roles-permissions.md | specs/003-dynamic-roles-permissions.md | creates | 2026-12-10 |
 | 004 | User management | instructions/004-user-management.md | specs/004-user-management.md | creates | 2026-12-10 |
