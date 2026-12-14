@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -27,7 +29,7 @@ class FoundationExtraTest extends TestCase
         require base_path('routes/web.php'); // routes are env-gated at boot; re-register as local
         Route::getRoutes()->refreshNameLookups();
 
-        $this->get('/dev/components')->assertOk()
+        $this->actingAs(User::factory()->create())->get('/dev/components')->assertOk()
             ->assertSee('Button')->assertSee('Badge (icon + text)')->assertSee('Empty state')
             ->assertSee('Modal title', false)->assertSee('Skeleton');
     }
@@ -54,7 +56,7 @@ class FoundationExtraTest extends TestCase
 
     public function test_shell_has_sidebar_and_locale_forms_with_csrf(): void
     {
-        $html = $this->get('/')->assertOk()->getContent();
+        $html = $this->actingAs(User::factory()->create())->get('/')->assertOk()->getContent();
 
         $this->assertStringContainsString('<aside', $html);
         $this->assertStringContainsString('aria-label=', $html);
@@ -80,8 +82,8 @@ class FoundationExtraTest extends TestCase
             $bn = base_path('lang/bn/'.basename($en));
             $this->assertFileExists($bn);
             $this->assertSame(
-                array_keys(\Illuminate\Support\Arr::dot(require $en)),
-                array_keys(\Illuminate\Support\Arr::dot(require $bn)),
+                array_keys(Arr::dot(require $en)),
+                array_keys(Arr::dot(require $bn)),
                 basename($en).' keys differ',
             );
         }

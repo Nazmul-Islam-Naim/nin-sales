@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +20,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // docs/deploy.md: behind a proxy set TRUSTED_PROXIES so the real client IP is logged and throttled
+        $proxies = config('auth_login.trusted_proxies');
+        if ($proxies) {
+            TrustProxies::at($proxies === '*' ? '*' : explode(',', $proxies));
+        }
     }
 }

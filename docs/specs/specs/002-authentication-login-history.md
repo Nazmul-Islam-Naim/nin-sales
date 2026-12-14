@@ -1,7 +1,7 @@
 ---
 id: 002
 title: Authentication and login history
-status: draft
+status: built
 date: 2026-12-10
 instruction: docs/specs/instructions/002-authentication-login-history.md
 ---

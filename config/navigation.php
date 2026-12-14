@@ -16,6 +16,7 @@ return [
         ['key' => 'cashbook', 'label' => 'nav.cashbook', 'url' => '#', 'icon' => 'book', 'group' => 'accounts', 'permission' => 'cashbook.view'],
         ['key' => 'expense', 'label' => 'nav.expense', 'url' => '#', 'icon' => 'card', 'group' => 'accounts', 'permission' => 'expense.view'],
         ['key' => 'report', 'label' => 'nav.report', 'url' => '#', 'icon' => 'chart', 'group' => 'accounts', 'permission' => 'report.view'],
+        ['key' => 'account', 'label' => 'nav.account', 'url' => '/account', 'icon' => 'user', 'group' => 'admin', 'permission' => 'account.own'],
         ['key' => 'settings', 'label' => 'nav.settings', 'url' => '#', 'icon' => 'gear', 'group' => 'admin', 'permission' => 'settings.view'],
     ],
 ];

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Http\Middleware\SetLocale;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -35,7 +36,7 @@ class FoundationTest extends TestCase
 
     public function test_dev_components_hidden_outside_local(): void
     {
-        $this->get('/dev/components')->assertNotFound(); // env is testing
+        $this->actingAs(User::factory()->create())->get('/dev/components')->assertNotFound(); // env is testing
     }
 
     public function test_dashboard_when_view_exists(): void
@@ -43,7 +44,7 @@ class FoundationTest extends TestCase
         if (! View::exists('dashboard')) {
             $this->markTestSkipped('dashboard view comes from frontend');
         }
-        $this->get('/')->assertOk();
+        $this->actingAs(User::factory()->create())->get('/')->assertOk();
     }
 
     public function test_backup_run_creates_files_prunes_old(): void

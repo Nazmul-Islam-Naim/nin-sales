@@ -1,15 +1,16 @@
 @php($locale = app()->getLocale())
 <!DOCTYPE html>
-<html lang="{{ $locale }}" data-mode="light" data-density="comfort">
+<html lang="{{ $locale }}" data-mode="light" data-density="{{ auth()->user()->density ?? 'comfort' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="session-lifetime" content="{{ config('session.lifetime') }}">
   <title>@yield('title', __('common.app_name')) | {{ __('common.app_name') }}</title>
   <link rel="preload" href="/fonts/fira-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/noto-sans-bengali-400.woff2" as="font" type="font/woff2" crossorigin>
   {{-- set mode/density before paint to avoid a flash --}}
-  <script>try{var d=document.documentElement,s=localStorage;d.dataset.mode=s.getItem('mode')||'light';d.dataset.density=s.getItem('density')||'comfort'}catch(e){}</script>
+  <script>try{var d=document.documentElement,s=localStorage;d.dataset.mode=s.getItem('mode')||'light';d.dataset.density=s.getItem('density')||d.dataset.density}catch(e){}</script>
   @vite(['resources/css/app.css', 'resources/js/app.js'])
   @livewireStyles
 </head>
@@ -84,10 +85,15 @@
         <div class="relative">
           <button type="button" x-on:click="userMenu = !userMenu" aria-haspopup="true" :aria-expanded="userMenu" aria-label="{{ __('common.user_menu') }}" class="flex items-center gap-2.5 rounded-md p-1 hover:bg-surface-2">
             <span class="grid place-items-center size-9 rounded-full bg-primary text-on-primary" aria-hidden="true"><x-icon name="user" /></span>
-            <span class="hidden sm:block text-left leading-tight"><b class="font-semibold block">{{ __('common.guest_user') }}</b><small class="text-muted text-xs">{{ __('common.guest_role') }}</small></span>
+            <span class="hidden sm:block text-left leading-tight"><b class="font-semibold block">{{ auth()->user()->name }}</b><small class="text-muted text-xs">{{ auth()->user()->is_super_admin ? __('auth.role_super_admin') : __('auth.role_staff') }}</small></span>
             <x-icon name="chevron-down" sm class="text-muted hidden sm:block" />
           </button>
-          <div x-show="userMenu" x-cloak x-on:click.outside="userMenu = false" class="absolute right-0 mt-2 w-64 bg-surface border border-line rounded-md shadow-lg p-4 text-[14px] text-text-2" role="menu">{{ __('common.sign_in_later') }}</div>
+          <div x-show="userMenu" x-cloak x-on:click.outside="userMenu = false" class="absolute right-0 mt-2 w-60 bg-surface border border-line rounded-md shadow-lg py-1 text-[14px]" role="menu">
+            <a href="/account" role="menuitem" class="flex items-center gap-2.5 px-4 py-2.5 text-text hover:bg-surface-2"><x-icon name="user" />{{ __('auth.my_account') }}</a>
+            <form method="POST" action="/logout">@csrf
+              <button type="submit" role="menuitem" class="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-text hover:bg-surface-2"><x-icon name="logout" />{{ __('auth.logout') }}</button>
+            </form>
+          </div>
         </div>
       </div>
     </header>
@@ -99,6 +105,24 @@
   </div>
 
   <x-toast />
+  @if (session('status'))
+    <div x-data x-init="$nextTick(() => $dispatch('toast', { type: 'ok', message: @js(__('auth.status.' . session('status'))) }))"></div>
+  @endif
+
+  {{-- session timeout: warn 2 min before expiry; ping renews; expiry goes to /login --}}
+  <div x-data="{ warn: false, t1: null, t2: null,
+        life: (parseInt(document.querySelector('meta[name=session-lifetime]')?.content) || 120) * 60000,
+        start() { clearTimeout(this.t1); clearTimeout(this.t2); this.warn = false;
+          this.t1 = setTimeout(() => this.warn = true, Math.max(this.life - 120000, 0));
+          this.t2 = setTimeout(() => location.href = '/login?expired=1', this.life); },
+        async stay() { try { const r = await fetch('/session/ping', { method: 'GET', credentials: 'same-origin' });
+          if (r.ok) this.start(); else location.href = '/login?expired=1'; } catch (e) {} } }"
+       x-init="start()" x-show="warn" x-cloak role="alert"
+       class="fixed bottom-4 left-4 z-[65] w-[min(24rem,calc(100vw-2rem))] bg-surface border border-line-strong rounded-md shadow-lg p-4">
+    <p id="st-title" class="font-semibold flex items-center gap-2"><x-icon name="clock" class="text-warn" />{{ __('auth.timeout_title') }}</p>
+    <p id="st-text" class="text-[14px] text-text-2 mt-1 mb-3">{{ __('auth.timeout_text') }}</p>
+    <x-button variant="primary" x-on:click="stay()">{{ __('auth.stay_signed_in') }}</x-button>
+  </div>
   @livewireScripts
 </body>
 </html>

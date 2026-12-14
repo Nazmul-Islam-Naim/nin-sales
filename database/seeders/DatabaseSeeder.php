@@ -3,23 +3,24 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
+    /** Local development only: creates the first Super Admin from ADMIN_* in .env. Production uses app:create-admin. */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $email = env('ADMIN_EMAIL');
+        $password = env('ADMIN_PASSWORD');
+        if (! $email || ! $password) {
+            return;
+        }
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $user = User::firstOrNew(['email' => mb_strtolower($email)]);
+        if (! $user->exists) {
+            $user->fill(['name' => env('ADMIN_NAME', 'Admin'), 'password' => $password]);
+            $user->is_super_admin = true;
+            $user->save();
+        }
     }
 }

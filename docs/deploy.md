@@ -45,3 +45,10 @@ After every `.env` change run `php artisan config:cache` again.
 ## 6. Verify
 - `GET /health` returns `{"status":"ok",...}` (503 if DB or storage fails).
 - `php artisan backup:run` creates `db-*.sql` and `uploads-*.zip` in `storage/backups/`; files older than 7 days are deleted. Backups are on the same host: copy them off-site manually until off-site backup exists.
+
+## 7. Authentication (spec 002)
+- `.env`: `SESSION_LIFETIME=120` (inactivity timeout, minutes), `SESSION_SECURE_COOKIE=true` when the site is on HTTPS, `CACHE_STORE=database` (or file) because login throttling uses the cache. Run `php artisan config:cache` after changes.
+- Behind a proxy or load balancer, set `TRUSTED_PROXIES` to the proxy IPs (comma separated, or `*` if the host only lets traffic in through the proxy). Without it the proxy IP is logged and throttled instead of the client IP.
+- After the first `php artisan migrate --force`, create the first Super Admin once:
+  `php artisan app:create-admin` (asks name, email or phone, password; refuses a second Super Admin without `--force`).
+- Never run `db:seed` in production: the seeder reads `ADMIN_*` from `.env` for local development only.
