@@ -37,6 +37,9 @@ return [
         'language' => 'ভাষা',
         'bin' => 'বিআইএন',
         'logo' => 'লোগো',
+        'sku' => 'SKU', 'name_en' => 'ইংরেজি নাম', 'name_bn' => 'বাংলা নাম', 'category_id' => 'ক্যাটেগরি', 'brand_id' => 'ব্র্যান্ড',
+        'min_stock' => 'ন্যূনতম স্টক', 'unit_name' => 'ইউনিটের নাম', 'qty_in_base' => 'বেস ইউনিটে পরিমাণ', 'mrp' => 'MRP',
+        'wholesale_price' => 'পাইকারি দাম', 'barcode' => 'বারকোড', 'description' => 'বিবরণ', 'image' => 'ছবি',
         'density' => 'সারির ঘনত্ব',
     ],
 ];

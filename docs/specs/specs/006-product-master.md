@@ -1,7 +1,7 @@
 ---
 id: 006
 title: Product master
-status: draft
+status: built
 date: 2026-12-10
 instruction: docs/specs/instructions/006-product-master.md
 ---

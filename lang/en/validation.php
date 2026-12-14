@@ -37,6 +37,9 @@ return [
         'language' => 'language',
         'bin' => 'BIN',
         'logo' => 'logo',
+        'sku' => 'SKU', 'name_en' => 'English name', 'name_bn' => 'Bangla name', 'category_id' => 'category', 'brand_id' => 'brand',
+        'min_stock' => 'minimum stock', 'unit_name' => 'unit name', 'qty_in_base' => 'quantity in base unit', 'mrp' => 'MRP',
+        'wholesale_price' => 'wholesale price', 'barcode' => 'barcode', 'description' => 'description', 'image' => 'image',
         'density' => 'row density',
     ],
 ];

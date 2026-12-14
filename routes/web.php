@@ -7,6 +7,7 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\LoginController;
 use App\Http\Middleware\CanAny;
 use App\Http\Middleware\NoStore;
+use App\Livewire\Products;
 use App\Livewire\Settings;
 use App\Models\Role;
 use App\Models\User;
@@ -57,6 +58,16 @@ Route::middleware(['auth', NoStore::class])->group(function () {
         Route::get('/settings/backup', Settings\Backup::class)->name('settings.backup');
         Route::get('/settings/backup/{name}/download', [BackupController::class, 'download'])->name('settings.backup.download');
     });
+
+    // Fixed paths first so /products/{product} never swallows them. Livewire actions re-check permissions.
+    Route::middleware('can:product.view')->get('/products', Products\Index::class)->name('products.index');
+    Route::middleware('can:product.update')->group(function () {
+        Route::get('/products/create', Products\Form::class)->name('products.create');
+        Route::get('/products/categories', Products\Taxonomy::class)->name('products.categories');
+        Route::get('/products/brands', Products\Taxonomy::class)->name('products.brands');
+        Route::get('/products/{product}/edit', Products\Form::class)->name('products.edit')->whereNumber('product');
+    });
+    Route::get('/products/{product}', Products\Show::class)->name('products.show')->middleware('can:product.view')->whereNumber('product');
 
     if (app()->environment('local')) {
         Route::view('/dev/components', 'dev.components');

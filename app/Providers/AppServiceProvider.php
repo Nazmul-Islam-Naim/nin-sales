@@ -2,10 +2,16 @@
 
 namespace App\Providers;
 
+use App\Domain\Products\NoProductUsage;
+use App\Domain\Products\ProductUsage;
 use App\Domain\Settings\SettingService;
 use App\Models\AuditLog;
+use App\Models\Brand;
+use App\Models\Category;
 use App\Models\LoginLog;
 use App\Models\Permission;
+use App\Models\Product;
+use App\Models\ProductUnit;
 use App\Models\Role;
 use App\Models\Setting;
 use App\Models\User;
@@ -22,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->bind(ProductUsage::class, NoProductUsage::class); // spec 006: replaced when invoices/purchases exist
         $this->app->singleton(SettingService::class); // request-local cache lives on the instance
     }
 
@@ -34,6 +41,7 @@ class AppServiceProvider extends ServiceProvider
         Relation::enforceMorphMap([
             'user' => User::class, 'role' => Role::class, 'permission' => Permission::class,
             'audit_log' => AuditLog::class, 'login_log' => LoginLog::class, 'setting' => Setting::class,
+            'product' => Product::class, 'product_unit' => ProductUnit::class, 'category' => Category::class, 'brand' => Brand::class,
         ]);
 
         // docs/deploy.md: behind a proxy set TRUSTED_PROXIES so the real client IP is logged and throttled

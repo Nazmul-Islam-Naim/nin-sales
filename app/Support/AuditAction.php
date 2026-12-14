@@ -103,6 +103,28 @@ final class AuditAction
 
     public const BACKUP_DOWNLOADED = 'backup.downloaded';
 
+    public const PRODUCT_CREATED = 'product.created';
+
+    public const PRODUCT_UPDATED = 'product.updated';
+
+    public const PRODUCT_DEACTIVATED = 'product.deactivated';
+
+    public const PRODUCT_REACTIVATED = 'product.reactivated';
+
+    public const PRODUCT_DELETED = 'product.deleted';
+
+    public const CATEGORY_CREATED = 'category.created';
+
+    public const CATEGORY_UPDATED = 'category.updated';
+
+    public const CATEGORY_DELETED = 'category.deleted';
+
+    public const BRAND_CREATED = 'brand.created';
+
+    public const BRAND_UPDATED = 'brand.updated';
+
+    public const BRAND_DELETED = 'brand.deleted';
+
     /** @return list<string> */
     public static function all(): array
     {
