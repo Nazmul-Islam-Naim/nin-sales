@@ -6,7 +6,7 @@ return [
     'numeric' => 'The :attribute must be a number.',
     'integer' => 'The :attribute must be a whole number.',
     'min' => ['string' => 'The :attribute must be at least :min characters.', 'numeric' => 'The :attribute must be at least :min.'],
-    'max' => ['string' => 'The :attribute must not exceed :max characters.', 'numeric' => 'The :attribute must not exceed :max.'],
+    'max' => ['string' => 'The :attribute must not exceed :max characters.', 'file' => 'The :attribute must not exceed :max kilobytes.', 'numeric' => 'The :attribute must not exceed :max.'],
     'unique' => 'The :attribute has already been taken.',
     'confirmed' => 'The :attribute confirmation does not match.',
     'in' => 'The selected :attribute is invalid.',
@@ -19,6 +19,10 @@ return [
     'boolean' => 'The :attribute must be true or false.',
     'array' => 'The :attribute must be a list.',
     'exists' => 'The selected :attribute is invalid.',
+    'image' => 'The :attribute must be an image.',
+    'mimes' => 'The :attribute must be a file of type: :values.',
+    'uploaded' => 'The :attribute failed to upload.',
+    'between' => ['numeric' => 'The :attribute must be between :min and :max.'],
     'attributes' => [
         'email' => 'email',
         'phone' => 'phone',
@@ -31,6 +35,8 @@ return [
         'current_password' => 'current password',
         'password_confirmation' => 'password confirmation',
         'language' => 'language',
+        'bin' => 'BIN',
+        'logo' => 'logo',
         'density' => 'row density',
     ],
 ];

@@ -1,10 +1,13 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\LoginController;
+use App\Http\Middleware\CanAny;
 use App\Http\Middleware\NoStore;
+use App\Livewire\Settings;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
@@ -42,6 +45,17 @@ Route::middleware(['auth', NoStore::class])->group(function () {
     Route::middleware('can:audit.view')->group(function () {
         Route::view('/audit-log', 'audit.index');
         Route::view('/audit-log/logins', 'audit.logins');
+    });
+
+    // Hub: settings.view or settings.manage; each child page has its own permission (Livewire actions re-check).
+    Route::get('/settings', Settings\Hub::class)->name('settings.index')->middleware(CanAny::class.':settings.view,settings.manage');
+    Route::middleware('can:settings.manage')->group(function () {
+        Route::get('/settings/company', Settings\Company::class)->name('settings.company');
+        Route::get('/settings/security', Settings\Security::class)->name('settings.security');
+    });
+    Route::middleware('can:settings.backup')->group(function () {
+        Route::get('/settings/backup', Settings\Backup::class)->name('settings.backup');
+        Route::get('/settings/backup/{name}/download', [BackupController::class, 'download'])->name('settings.backup.download');
     });
 
     if (app()->environment('local')) {

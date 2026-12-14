@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
+use App\Domain\Settings\SettingService;
 use App\Models\AuditLog;
 use App\Models\LoginLog;
 use App\Models\Permission;
 use App\Models\Role;
+use App\Models\Setting;
 use App\Models\User;
 use App\Support\Permissions;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -20,7 +22,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(SettingService::class); // request-local cache lives on the instance
     }
 
     /**
@@ -31,7 +33,7 @@ class AppServiceProvider extends ServiceProvider
         // audit_logs.entity_type stores these aliases, never class names; add each new model here.
         Relation::enforceMorphMap([
             'user' => User::class, 'role' => Role::class, 'permission' => Permission::class,
-            'audit_log' => AuditLog::class, 'login_log' => LoginLog::class,
+            'audit_log' => AuditLog::class, 'login_log' => LoginLog::class, 'setting' => Setting::class,
         ]);
 
         // docs/deploy.md: behind a proxy set TRUSTED_PROXIES so the real client IP is logged and throttled

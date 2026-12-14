@@ -1,7 +1,7 @@
 ---
 id: 025
 title: Settings and company profile
-status: draft
+status: built
 date: 2026-12-10
 instruction: docs/specs/instructions/025-settings-and-company-profile.md
 ---

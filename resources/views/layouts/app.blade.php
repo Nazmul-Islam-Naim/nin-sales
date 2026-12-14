@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <meta name="session-lifetime" content="{{ config('session.lifetime') }}">
-  <title>@yield('title', __('common.app_name')) | {{ __('common.app_name') }}</title>
+  <title>@yield('title', $title ?? __('common.app_name')) | {{ __('common.app_name') }}</title>
   <link rel="preload" href="/fonts/fira-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/noto-sans-bengali-400.woff2" as="font" type="font/woff2" crossorigin>
   {{-- set mode/density before paint to avoid a flash --}}

@@ -49,17 +49,26 @@ class FoundationTest extends TestCase
 
     public function test_backup_run_creates_files_prunes_old(): void
     {
-        $dir = storage_path('backups');
-        File::ensureDirectoryExists($dir);
-        $old = "$dir/db-old-test.sql";
-        touch($old, strtotime('-8 days'));
+        // Throwaway storage path: this test must never touch (or delete) the real storage/backups.
+        $orig = app()->storagePath();
+        $tmp = sys_get_temp_dir().'/nin-backup-'.uniqid();
+        File::ensureDirectoryExists($tmp.'/backups');
+        app()->useStoragePath($tmp);
 
-        $this->artisan('backup:run')->assertSuccessful();
+        try {
+            $dir = storage_path('backups');
+            $old = "$dir/db-old-test.sql";
+            touch($old, strtotime('-8 days'));
 
-        $this->assertFileDoesNotExist($old);
-        $this->assertNotEmpty(glob("$dir/db-2*.sql"));
-        $this->assertNotEmpty(glob("$dir/uploads-*.zip"));
-        $this->assertNull(Cache::get('backup.failed'));
-        File::delete(array_merge(glob("$dir/db-2*.sql"), glob("$dir/uploads-*.zip")));
+            $this->artisan('backup:run')->assertSuccessful();
+
+            $this->assertFileDoesNotExist($old);
+            $this->assertNotEmpty(glob("$dir/db-2*.sql"));
+            $this->assertNotEmpty(glob("$dir/uploads-*.zip"));
+            $this->assertNull(Cache::get('backup.failed'));
+        } finally {
+            app()->useStoragePath($orig);
+            File::deleteDirectory($tmp);
+        }
     }
 }

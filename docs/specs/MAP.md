@@ -26,7 +26,7 @@
 | 022 | Staff and salary | instructions/022-staff-and-salary.md | specs/022-staff-and-salary.md | creates | 2026-12-10 |
 | 023 | Cash book and day-end cash count | instructions/023-cash-book-and-cash-count.md | specs/023-cash-book-and-cash-count.md | creates | 2026-12-10 |
 | 024 | VAT and tax mode | instructions/024-vat-and-tax-mode.md | specs/024-vat-and-tax-mode.md | creates | 2026-12-10 |
-| 025 | Settings and company profile | instructions/025-settings-and-company-profile.md | specs/025-settings-and-company-profile.md | creates | 2026-12-10 |
+| 025 | Settings and company profile | instructions/025-settings-and-company-profile.md | specs/025-settings-and-company-profile.md | creates | 2026-12-10 (built 2026-12-14) |
 | 026 | Excel import | instructions/026-excel-import.md | specs/026-excel-import.md | creates | 2026-12-10 |
 | 027 | Reports | instructions/027-reports.md | specs/027-reports.md | creates | 2026-12-10 |
 | 028 | Dashboard | instructions/028-dashboard.md | specs/028-dashboard.md | creates | 2026-12-10 |

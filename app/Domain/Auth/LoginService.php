@@ -2,6 +2,7 @@
 
 namespace App\Domain\Auth;
 
+use App\Domain\Settings\SettingService;
 use App\Models\LoginLog;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -20,7 +21,7 @@ class LoginService
         $user = User::where('email', $identifier)->orWhere('phone', $identifier)->first();
 
         $reason = match (true) {
-            RateLimiter::tooManyAttempts($key, config('auth_login.max_attempts')) => 'locked',
+            RateLimiter::tooManyAttempts($key, $this->limit('login_max_attempts', 'max_attempts')) => 'locked',
             $user === null => 'unknown_user',
             ! $user->is_active => 'inactive',
             ! Hash::check($password, $user->password) => 'wrong_password',
@@ -30,7 +31,7 @@ class LoginService
         if ($reason !== null) {
             // ponytail: lock window runs from the first failure (RateLimiter decay), not the last
             if ($reason !== 'locked') {
-                RateLimiter::hit($key, config('auth_login.lock_minutes') * 60);
+                RateLimiter::hit($key, $this->limit('login_lock_minutes', 'lock_minutes') * 60);
             }
             $this->log($request, $identifier, $user, false, $reason);
 
@@ -44,6 +45,16 @@ class LoginService
         $this->log($request, $identifier, $user, true);
 
         return true;
+    }
+
+    /** Editable limit from Settings (spec 025); config/auth_login.php is the fallback if settings cannot be read. */
+    private function limit(string $setting, string $configKey): int
+    {
+        try {
+            return app(SettingService::class)->int($setting);
+        } catch (Throwable) {
+            return (int) config("auth_login.$configKey");
+        }
     }
 
     public function logout(Request $request): void
