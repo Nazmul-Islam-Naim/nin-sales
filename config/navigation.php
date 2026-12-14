@@ -18,6 +18,7 @@ return [
         ['key' => 'report', 'label' => 'nav.report', 'url' => '#', 'icon' => 'chart', 'group' => 'accounts', 'permission' => 'report.view'],
         ['key' => 'account', 'label' => 'nav.account', 'url' => '/account', 'icon' => 'user', 'group' => 'admin', 'permission' => null],
         ['key' => 'roles', 'label' => 'nav.roles', 'url' => '/roles', 'icon' => 'shield', 'group' => 'admin', 'permission' => 'role.manage'],
+        ['key' => 'users', 'label' => 'nav.users', 'url' => '/users', 'icon' => 'user', 'group' => 'admin', 'permission' => 'user.manage'],
         ['key' => 'settings', 'label' => 'nav.settings', 'url' => '#', 'icon' => 'gear', 'group' => 'admin', 'permission' => 'settings.view'],
     ],
 ];

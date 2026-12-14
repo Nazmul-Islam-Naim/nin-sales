@@ -1,4 +1,5 @@
 @php($locale = app()->getLocale())
+@php($forced = (bool) auth()->user()?->must_change_password)
 <!DOCTYPE html>
 <html lang="{{ $locale }}" data-mode="light" data-density="{{ auth()->user()->density ?? 'comfort' }}">
 <head>
@@ -25,6 +26,7 @@
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[70] focus:bg-surface focus:px-3 focus:py-2 focus:rounded-md">{{ __('common.skip_to_content') }}</a>
 
   {{-- drawer scrim (below 1100px) --}}
+  @unless ($forced)
   <div x-show="drawer" x-cloak class="fixed inset-0 z-30 bg-scrim min-[1100px]:hidden" x-on:click="drawer = false"></div>
 
   <aside class="fixed inset-y-0 left-0 z-40 flex flex-col bg-side text-side-text border-r border-side-line px-3 py-5 overflow-y-auto transition-[transform,width] duration-150 w-[248px] -translate-x-full min-[1100px]:translate-x-0"
@@ -54,12 +56,13 @@
       <x-icon name="panel" /><span :class="collapsed && 'min-[1100px]:hidden'">{{ __('common.collapse_sidebar') }}</span>
     </button>
   </aside>
+  @endunless
 
-  <div class="transition-[padding] duration-150 min-[1100px]:pl-[248px]" :class="collapsed && 'min-[1100px]:!pl-[72px]'">
+  <div class="transition-[padding] duration-150 {{ $forced ? '' : 'min-[1100px]:pl-[248px]' }}" @unless ($forced) :class="collapsed && 'min-[1100px]:!pl-[72px]'" @endunless>
     <header class="sticky top-0 z-20 flex items-center gap-3 h-16 px-4 min-[1100px]:px-8 bg-surface border-b border-line">
-      <button type="button" class="min-[1100px]:hidden grid place-items-center size-10 rounded-md border border-line text-text-2 hover:bg-surface-2" x-on:click="drawer = true" aria-label="{{ __('common.menu') }}"><x-icon name="menu" /></button>
+      @unless ($forced)<button type="button" class="min-[1100px]:hidden grid place-items-center size-10 rounded-md border border-line text-text-2 hover:bg-surface-2" x-on:click="drawer = true" aria-label="{{ __('common.menu') }}"><x-icon name="menu" /></button>@endunless
 
-      <div class="relative flex-1 max-w-[440px] hidden md:block">
+      <div class="relative flex-1 max-w-[440px] hidden md:block {{ $forced ? '!hidden' : '' }}">
         <label for="global-search" class="sr-only">{{ __('common.search') }}</label>
         <x-icon name="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
         <input id="global-search" type="search" placeholder="{{ __('common.search_placeholder') }}" autocomplete="off"

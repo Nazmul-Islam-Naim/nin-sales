@@ -1,7 +1,7 @@
 ---
 id: 004
 title: User management
-status: draft
+status: built
 date: 2026-12-10
 instruction: docs/specs/instructions/004-user-management.md
 ---

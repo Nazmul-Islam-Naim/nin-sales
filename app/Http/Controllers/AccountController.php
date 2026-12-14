@@ -21,7 +21,7 @@ class AccountController extends Controller
         $user = $request->user();
         $new = $request->string('password')->toString();
 
-        $user->update(['password' => $new]);
+        $user->forceFill(['password' => $new, 'must_change_password' => false])->save();
         Auth::logoutOtherDevices($new);
         $login->log($request, $user->email ?? $user->phone, $user, true, null, 'password_changed');
         $audit->record('user.password_changed', $user, [], [], null);
