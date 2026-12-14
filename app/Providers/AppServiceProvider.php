@@ -2,7 +2,13 @@
 
 namespace App\Providers;
 
+use App\Models\AuditLog;
+use App\Models\LoginLog;
+use App\Models\Permission;
+use App\Models\Role;
+use App\Models\User;
 use App\Support\Permissions;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -22,6 +28,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // audit_logs.entity_type stores these aliases, never class names; add each new model here.
+        Relation::enforceMorphMap([
+            'user' => User::class, 'role' => Role::class, 'permission' => Permission::class,
+            'audit_log' => AuditLog::class, 'login_log' => LoginLog::class,
+        ]);
+
         // docs/deploy.md: behind a proxy set TRUSTED_PROXIES so the real client IP is logged and throttled
         $proxies = config('auth_login.trusted_proxies');
         if ($proxies) {

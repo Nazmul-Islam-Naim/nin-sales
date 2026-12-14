@@ -38,6 +38,12 @@ Route::middleware(['auth', NoStore::class])->group(function () {
         Route::get('/users/{user}/edit', fn (string $user) => view('users.form', ['user' => User::findOrFail($user)->id]))->whereNumber('user');
     });
 
+    // Read-only: GET pages only, never a write route (spec 005).
+    Route::middleware('can:audit.view')->group(function () {
+        Route::view('/audit-log', 'audit.index');
+        Route::view('/audit-log/logins', 'audit.logins');
+    });
+
     if (app()->environment('local')) {
         Route::view('/dev/components', 'dev.components');
     }

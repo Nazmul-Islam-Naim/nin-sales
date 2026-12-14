@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\InsertOnly;
 use Illuminate\Database\Eloquent\Model;
-use LogicException;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /** Insert-only, permanent. Updates and deletes are blocked. */
 class LoginLog extends Model
 {
+    use InsertOnly;
+
     public $timestamps = false;
 
     protected $guarded = [];
@@ -20,7 +23,10 @@ class LoginLog extends Model
     protected static function booted(): void
     {
         static::creating(fn (self $m) => $m->created_at ??= now());
-        static::updating(fn () => throw new LogicException('login_logs is insert-only'));
-        static::deleting(fn () => throw new LogicException('login_logs is insert-only'));
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 }

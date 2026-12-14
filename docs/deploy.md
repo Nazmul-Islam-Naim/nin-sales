@@ -58,3 +58,7 @@ After every `.env` change run `php artisan config:cache` again.
 - `PermissionSeeder` upserts the key catalogue (add new `module.action` keys to its `KEYS` list). `RoleSeeder` always gives the Admin role every key; the other four default roles are created only on the first run, so later edits made in the Roles screen are never overwritten. New keys for them must be ticked in the Roles screen.
 - The default matrix lives in `database/seeders/role_defaults.php` (applies on first seed only).
 - A user with no role and no Super Admin flag can only see the account page.
+
+## 9. Audit log (spec 005)
+- Run `php artisan migrate --force` (creates `audit_logs`). `.env`: `APP_TIMEZONE=Asia/Dhaka` (default). Times are stored and shown in it; changing it later does not convert old rows.
+- `audit_logs` and `login_logs` are insert-only inside the app (no edit or delete code or route) and kept forever. phpMyAdmin or any direct SQL access can bypass that protection, and shared hosting cannot block it at database level. Keep the database password with the owner only, never give it to staff, and keep the regular backups (`backup:run`, copied off-site).

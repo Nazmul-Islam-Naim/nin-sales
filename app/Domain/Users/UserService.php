@@ -6,6 +6,7 @@ use App\Domain\Auth\Identifier;
 use App\Models\LoginLog;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\AuditAction;
 use App\Support\AuditService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -82,7 +83,7 @@ class UserService
                 'is_super_admin' => $wantsFlag, 'must_change_password' => true,
             ])->save();
             $user->roles()->sync($v['role_ids']);
-            $this->audit->record('user.created', $user, [], [
+            $this->audit->record(AuditAction::USER_CREATED, $user, [], [
                 'name' => $user->name, 'email' => $user->email, 'phone' => $user->phone, 'language' => $user->language,
                 'is_active' => $user->is_active, 'is_super_admin' => $user->is_super_admin,
                 'roles' => $this->roleNames($v['role_ids']),
@@ -124,7 +125,7 @@ class UserService
                 'language' => $v['language'], 'is_super_admin' => $flag,
             ])->save();
             $user->roles()->sync($v['role_ids']);
-            $this->audit->record('user.updated', $user, $before,
+            $this->audit->record(AuditAction::USER_UPDATED, $user, $before,
                 $user->only(array_keys($before)) + ['roles_added' => $this->roleNames($added), 'roles_removed' => $this->roleNames($removed)], null);
 
             return $user->load('roles');
@@ -144,7 +145,7 @@ class UserService
         DB::transaction(function () use ($user, $reason) {
             $user->forceFill(['is_active' => false, 'remember_token' => null])->save();
             $this->purgeSessions($user);
-            $this->audit->record('user.deactivated', $user, ['is_active' => true], ['is_active' => false], $reason);
+            $this->audit->record(AuditAction::USER_DEACTIVATED, $user, ['is_active' => true], ['is_active' => false], $reason);
         });
     }
 
@@ -155,7 +156,7 @@ class UserService
 
         DB::transaction(function () use ($user) {
             $user->forceFill(['is_active' => true])->save();
-            $this->audit->record('user.reactivated', $user, ['is_active' => false], ['is_active' => true], null);
+            $this->audit->record(AuditAction::USER_REACTIVATED, $user, ['is_active' => false], ['is_active' => true], null);
         });
     }
 
@@ -178,7 +179,7 @@ class UserService
                 'failure_reason' => null, 'event' => 'password_reset',
                 'ip_address' => request()->ip(), 'user_agent' => mb_substr((string) request()->userAgent(), 0, 255),
             ]);
-            $this->audit->record('user.password_reset', $user, [], [], null);
+            $this->audit->record(AuditAction::USER_PASSWORD_RESET, $user, [], [], null);
         });
 
         return $password;

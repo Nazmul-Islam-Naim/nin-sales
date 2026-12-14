@@ -71,7 +71,7 @@ class UsersTest extends TestCase
         {
             public array $calls = [];
 
-            public function record(string $action, ?Model $subject, array $before, array $after, ?string $reason): void
+            public function record(string $action, ?Model $subject, array $before = [], array $after = [], ?string $reason = null): void
             {
                 $this->calls[] = compact('action', 'before', 'after', 'reason');
             }
@@ -299,7 +299,7 @@ class UsersTest extends TestCase
         DB::table('sessions')->insert(['id' => 's1', 'user_id' => $u->id, 'payload' => '', 'last_activity' => time()]);
         $this->app->instance(AuditService::class, new class extends AuditService
         {
-            public function record(string $action, ?Model $subject, array $before, array $after, ?string $reason): void
+            public function record(string $action, ?Model $subject, array $before = [], array $after = [], ?string $reason = null): void
             {
                 throw new \RuntimeException('audit down');
             }

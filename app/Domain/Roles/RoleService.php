@@ -4,6 +4,7 @@ namespace App\Domain\Roles;
 
 use App\Models\Permission;
 use App\Models\Role;
+use App\Support\AuditAction;
 use App\Support\AuditService;
 use App\Support\Permissions;
 use DomainException;
@@ -41,7 +42,7 @@ class RoleService
         return DB::transaction(function () use ($name, $ids, $keys) {
             $role = Role::create(['name' => $name]);
             $role->permissions()->sync($ids);
-            $this->audit->record('role.created', $role, [], ['name' => $name, 'added' => array_values(array_unique($keys))], null);
+            $this->audit->record(AuditAction::ROLE_CREATED, $role, [], ['name' => $name, 'added' => array_values(array_unique($keys))], null);
 
             return $role;
         });
@@ -57,7 +58,7 @@ class RoleService
         return DB::transaction(function () use ($r, $name) {
             $before = $r->name;
             $r->update(['name' => $name]);
-            $this->audit->record('role.renamed', $r, ['name' => $before], ['name' => $name], null);
+            $this->audit->record(AuditAction::ROLE_RENAMED, $r, ['name' => $before], ['name' => $name], null);
 
             return $r;
         });
@@ -75,7 +76,7 @@ class RoleService
             $before = $r->permissions()->pluck('key')->sort()->values()->all();
             $r->permissions()->sync($ids);
             $keys = array_values(array_unique($keys));
-            $this->audit->record('role.permissions_changed', $r, ['keys' => $before],
+            $this->audit->record(AuditAction::ROLE_PERMISSIONS_CHANGED, $r, ['keys' => $before],
                 ['added' => array_values(array_diff($keys, $before)), 'removed' => array_values(array_diff($before, $keys))], null);
             Permissions::flush();
 
@@ -93,7 +94,7 @@ class RoleService
         }
         DB::transaction(function () use ($r) {
             $r->delete();
-            $this->audit->record('role.deleted', $r, ['name' => $r->name], [], null);
+            $this->audit->record(AuditAction::ROLE_DELETED, $r, ['name' => $r->name], [], null);
         });
     }
 

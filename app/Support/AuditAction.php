@@ -1,0 +1,123 @@
+<?php
+
+namespace App\Support;
+
+use ReflectionClass;
+
+/** One vocabulary of audit action keys (data-dictionary AuditLog list plus role.* / user.* names). Add new keys here. */
+final class AuditAction
+{
+    public const INVOICE_PRICE_CHANGED = 'invoice.price_changed';
+
+    public const PRODUCT_PRICE_CHANGED = 'product.price_changed';
+
+    public const PRODUCT_COST_CHANGED = 'product.cost_changed';
+
+    public const STOCK_ADJUSTED = 'stock.adjusted';
+
+    public const INVOICE_VOIDED = 'invoice.voided';
+
+    public const PAYMENT_REVERSED = 'payment.reversed';
+
+    public const PURCHASE_VOIDED = 'purchase.voided';
+
+    public const CREDIT_LIMIT_CHANGED = 'credit_limit.changed';
+
+    public const OPENING_DUE_CHANGED = 'opening_due.changed';
+
+    public const SALARY_CHANGED = 'salary.changed';
+
+    public const SALARY_PAID = 'salary.paid';
+
+    public const EXPENSE_CREATED = 'expense.created';
+
+    public const EXPENSE_VOIDED = 'expense.voided';
+
+    public const TRANSFER_CREATED = 'transfer.created';
+
+    public const TRANSFER_VOIDED = 'transfer.voided';
+
+    public const OWNER_CAPITAL = 'owner.capital';
+
+    public const OWNER_WITHDRAWAL = 'owner.withdrawal';
+
+    public const ACCOUNT_UPDATED = 'account.updated';
+
+    public const CASH_DIFFERENCE = 'cash.difference';
+
+    public const VAT_RATE_CHANGED = 'vat.rate_changed';
+
+    public const VAT_MODE_CHANGED = 'vat.mode_changed';
+
+    public const VAT_PRODUCT_CATEGORY_CHANGED = 'vat.product_category_changed';
+
+    public const USER_CREATED = 'user.created';
+
+    public const USER_UPDATED = 'user.updated';
+
+    public const USER_DEACTIVATED = 'user.deactivated';
+
+    public const USER_REACTIVATED = 'user.reactivated';
+
+    public const USER_PASSWORD_RESET = 'user.password_reset';
+
+    public const USER_PASSWORD_CHANGED = 'user.password_changed';
+
+    public const ROLE_CREATED = 'role.created';
+
+    public const ROLE_RENAMED = 'role.renamed';
+
+    public const ROLE_UPDATED = 'role.updated';
+
+    public const ROLE_PERMISSIONS_CHANGED = 'role.permissions_changed';
+
+    public const ROLE_DELETED = 'role.deleted';
+
+    public const INVOICE_PRINTED = 'invoice.printed';
+
+    public const CREDIT_NOTE_VOIDED = 'credit_note.voided';
+
+    public const SUPPLIER_RETURN_VOIDED = 'supplier_return.voided';
+
+    public const SUPPLIER_RETURN_CREATED = 'supplier_return.created';
+
+    public const DELIVERY_CANCELLED = 'delivery.cancelled';
+
+    public const DELIVERY_REOPENED = 'delivery.reopened';
+
+    public const INCOME_CREATED = 'income.created';
+
+    public const INCOME_VOIDED = 'income.voided';
+
+    public const OWNER_VOIDED = 'owner.voided';
+
+    public const RECURRING_EXPENSE_CREATED = 'recurring_expense.created';
+
+    public const SALARY_REVERSED = 'salary.reversed';
+
+    public const VAT_SETTINGS_CHANGED = 'vat.settings_changed';
+
+    public const SETTINGS_CHANGED = 'settings.changed';
+
+    public const IMPORT_COMPLETED = 'import.completed';
+
+    public const BACKUP_DOWNLOADED = 'backup.downloaded';
+
+    /** @return list<string> */
+    public static function all(): array
+    {
+        return array_values((new ReflectionClass(self::class))->getConstants());
+    }
+
+    /** @return array<string, list<string>> module (part before the dot) => action keys */
+    public static function grouped(): array
+    {
+        $out = [];
+        foreach (self::all() as $key) {
+            $out[strstr($key, '.', true)][] = $key;
+        }
+        ksort($out);
+
+        return $out;
+    }
+}

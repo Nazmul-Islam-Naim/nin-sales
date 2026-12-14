@@ -1,7 +1,7 @@
 ---
 id: 005
 title: Audit log
-status: draft
+status: built
 date: 2026-12-10
 instruction: docs/specs/instructions/005-audit-log.md
 ---
