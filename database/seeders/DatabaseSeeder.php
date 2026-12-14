@@ -10,6 +10,8 @@ class DatabaseSeeder extends Seeder
     /** Local development only: creates the first Super Admin from ADMIN_* in .env. Production uses app:create-admin. */
     public function run(): void
     {
+        $this->call([PermissionSeeder::class, RoleSeeder::class]);
+
         $email = env('ADMIN_EMAIL');
         $password = env('ADMIN_PASSWORD');
         if (! $email || ! $password) {

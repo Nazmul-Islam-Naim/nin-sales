@@ -1,7 +1,7 @@
 ---
 id: 003
 title: Dynamic roles and permissions
-status: draft
+status: built
 date: 2026-12-10
 instruction: docs/specs/instructions/003-dynamic-roles-permissions.md
 ---

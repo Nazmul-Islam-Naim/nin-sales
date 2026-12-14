@@ -14,6 +14,7 @@ return [
     'current_password' => 'বর্তমান পাসওয়ার্ড সঠিক নয়।',
     'attributes' => [
         'identifier' => 'ইমেইল বা ফোন',
+        'name' => 'নাম',
         'password' => 'পাসওয়ার্ড',
         'current_password' => 'বর্তমান পাসওয়ার্ড',
         'password_confirmation' => 'পাসওয়ার্ড নিশ্চিতকরণ',

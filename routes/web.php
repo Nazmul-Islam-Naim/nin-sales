@@ -5,6 +5,7 @@ use App\Http\Controllers\HealthController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\LoginController;
 use App\Http\Middleware\NoStore;
+use App\Models\Role;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthController::class);
@@ -22,6 +23,13 @@ Route::middleware(['auth', NoStore::class])->group(function () {
     Route::put('/account/password', [AccountController::class, 'password']);
     Route::put('/account/preferences', [AccountController::class, 'preferences']);
     Route::get('/session/ping', [AccountController::class, 'ping']);
+
+    Route::middleware('can:role.manage')->group(function () {
+        Route::view('/roles', 'roles.index');
+        Route::view('/roles/create', 'roles.edit', ['role' => null]);
+        // Plain id (not model binding) so authorization runs before the 404 lookup.
+        Route::get('/roles/{role}', fn (string $role) => view('roles.edit', ['role' => Role::findOrFail($role)->id]))->whereNumber('role');
+    });
 
     if (app()->environment('local')) {
         Route::view('/dev/components', 'dev.components');

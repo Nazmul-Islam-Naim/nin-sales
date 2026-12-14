@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use App\Domain\Auth\Identifier;
+use App\Support\Permissions;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 #[Fillable(['name', 'email', 'phone', 'password', 'language', 'density', 'is_active'])]
@@ -36,5 +38,15 @@ class User extends Authenticatable
     protected function email(): Attribute
     {
         return Attribute::set(fn (?string $v) => $v === null || trim($v) === '' ? null : mb_strtolower(trim($v)));
+    }
+
+    public function roles(): BelongsToMany
+    {
+        return $this->belongsToMany(Role::class, 'user_role')->whereNull('roles.deleted_at');
+    }
+
+    public function hasPermission(string $key): bool
+    {
+        return Permissions::allows($this, $key);
     }
 }

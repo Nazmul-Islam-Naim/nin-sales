@@ -36,8 +36,10 @@
     <nav class="flex-1">
       @php($config = config('navigation'))
       @foreach ($config['groups'] as $gkey => $glabel)
+        @php($visible = collect($config['items'])->where('group', $gkey)->filter(fn ($i) => $i['permission'] === null || \Illuminate\Support\Facades\Gate::allows($i['permission'])))
+        @continue($visible->isEmpty())
         @if ($glabel)<div class="text-[11.5px] uppercase tracking-[.08em] text-side-grp mt-5 mb-2 mx-3" :class="collapsed && 'min-[1100px]:hidden'">{{ __($glabel) }}</div>@endif
-        @foreach (collect($config['items'])->where('group', $gkey) as $item)
+        @foreach ($visible as $item)
           @php($on = $item['url'] !== '#' && request()->is(trim($item['url'], '/') ?: '/'))
           <a href="{{ $item['url'] }}" title="{{ __($item['label']) }}" data-permission="{{ $item['permission'] }}" @if($on) aria-current="page" @endif
              class="relative flex items-center gap-3 px-3 py-[9px] mb-0.5 rounded-sm font-medium transition-colors duration-150 {{ $on ? 'bg-side-on-bg text-side-on font-semibold before:absolute before:-left-3 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-[3px] before:bg-accent' : 'hover:bg-side-hover hover:text-side-hover-text' }}">

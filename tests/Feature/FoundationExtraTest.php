@@ -56,12 +56,12 @@ class FoundationExtraTest extends TestCase
 
     public function test_shell_has_sidebar_and_locale_forms_with_csrf(): void
     {
-        $html = $this->actingAs(User::factory()->create())->get('/')->assertOk()->getContent();
+        $html = $this->actingAs(User::factory()->superAdmin()->create())->get('/')->assertOk()->getContent();
 
         $this->assertStringContainsString('<aside', $html);
         $this->assertStringContainsString('aria-label=', $html);
         foreach (config('navigation.items') as $item) {
-            $this->assertStringContainsString('data-permission="'.$item['permission'].'"', $html);
+            $this->assertStringContainsString('data-permission="'.($item['permission'] ?? '').'"', $html);
         }
         $this->assertSame(2, preg_match_all('#<form method="POST" action="[^"]*/locale">\s*<input type="hidden" name="_token"#', $html));
         $this->assertStringContainsString('name="locale" value="bn"', $html);
@@ -71,7 +71,7 @@ class FoundationExtraTest extends TestCase
     public function test_nav_items_all_have_permission_key(): void
     {
         foreach (config('navigation.items') as $item) {
-            $this->assertNotEmpty($item['permission'] ?? null, "nav item {$item['key']} lacks permission");
+            $this->assertArrayHasKey('permission', $item, "nav item {$item['key']} lacks permission key");
             $this->assertArrayHasKey($item['group'], config('navigation.groups'));
         }
     }

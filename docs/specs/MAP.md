@@ -4,7 +4,7 @@
 |---|---|---|---|---|---|
 | 001 | Project foundation | instructions/001-project-foundation.md | specs/001-project-foundation.md | creates | 2026-12-10 (built 2026-12-14) |
 | 002 | Authentication and login history | instructions/002-authentication-login-history.md | specs/002-authentication-login-history.md | creates | 2026-12-10 (built 2026-12-14) |
-| 003 | Dynamic roles and permissions | instructions/003-dynamic-roles-permissions.md | specs/003-dynamic-roles-permissions.md | creates | 2026-12-10 |
+| 003 | Dynamic roles and permissions | instructions/003-dynamic-roles-permissions.md | specs/003-dynamic-roles-permissions.md | creates | 2026-12-10 (built 2026-12-14) |
 | 004 | User management | instructions/004-user-management.md | specs/004-user-management.md | creates | 2026-12-10 |
 | 005 | Audit log | instructions/005-audit-log.md | specs/005-audit-log.md | creates | 2026-12-10 |
 | 006 | Product master | instructions/006-product-master.md | specs/006-product-master.md | creates | 2026-12-10 |

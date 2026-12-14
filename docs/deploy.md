@@ -52,3 +52,9 @@ After every `.env` change run `php artisan config:cache` again.
 - After the first `php artisan migrate --force`, create the first Super Admin once:
   `php artisan app:create-admin` (asks name, email or phone, password; refuses a second Super Admin without `--force`).
 - Never run `db:seed` in production: the seeder reads `ADMIN_*` from `.env` for local development only.
+
+## 8. Roles and permissions (spec 003)
+- After every release run `php artisan migrate --force`, then `php artisan db:seed --class=PermissionSeeder` and `php artisan db:seed --class=RoleSeeder`. Both are idempotent and need no cache clear. (Do not run plain `db:seed` in production, see section 7.)
+- `PermissionSeeder` upserts the key catalogue (add new `module.action` keys to its `KEYS` list). `RoleSeeder` always gives the Admin role every key; the other four default roles are created only on the first run, so later edits made in the Roles screen are never overwritten. New keys for them must be ticked in the Roles screen.
+- The default matrix lives in `database/seeders/role_defaults.php` (applies on first seed only).
+- A user with no role and no Super Admin flag can only see the account page.

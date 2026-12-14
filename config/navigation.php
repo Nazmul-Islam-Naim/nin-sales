@@ -1,7 +1,7 @@
 <?php
 
 // Sidebar source. Each item: key, label (lang key in lang/*/nav.php), route|url, icon (sprite id), group, permission.
-// Permission filtering arrives with REQ-003; for now every item renders. Items without a built screen use url '#'.
+// Items are filtered by Gate in the layout (permission null = always visible). Items without a built screen use url '#'.
 return [
     'groups' => ['main' => null, 'business' => 'nav.group_business', 'accounts' => 'nav.group_accounts', 'admin' => 'nav.group_admin'],
     'items' => [
@@ -16,7 +16,8 @@ return [
         ['key' => 'cashbook', 'label' => 'nav.cashbook', 'url' => '#', 'icon' => 'book', 'group' => 'accounts', 'permission' => 'cashbook.view'],
         ['key' => 'expense', 'label' => 'nav.expense', 'url' => '#', 'icon' => 'card', 'group' => 'accounts', 'permission' => 'expense.view'],
         ['key' => 'report', 'label' => 'nav.report', 'url' => '#', 'icon' => 'chart', 'group' => 'accounts', 'permission' => 'report.view'],
-        ['key' => 'account', 'label' => 'nav.account', 'url' => '/account', 'icon' => 'user', 'group' => 'admin', 'permission' => 'account.own'],
+        ['key' => 'account', 'label' => 'nav.account', 'url' => '/account', 'icon' => 'user', 'group' => 'admin', 'permission' => null],
+        ['key' => 'roles', 'label' => 'nav.roles', 'url' => '/roles', 'icon' => 'shield', 'group' => 'admin', 'permission' => 'role.manage'],
         ['key' => 'settings', 'label' => 'nav.settings', 'url' => '#', 'icon' => 'gear', 'group' => 'admin', 'permission' => 'settings.view'],
     ],
 ];

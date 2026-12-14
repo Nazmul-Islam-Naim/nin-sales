@@ -14,6 +14,7 @@ return [
     'current_password' => 'The current password is incorrect.',
     'attributes' => [
         'identifier' => 'email or phone',
+        'name' => 'name',
         'password' => 'password',
         'current_password' => 'current password',
         'password_confirmation' => 'password confirmation',
