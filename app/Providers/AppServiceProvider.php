@@ -4,6 +4,13 @@ namespace App\Providers;
 
 use App\Domain\Accounts\AccountBalanceSourceRegistry;
 use App\Domain\Accounts\TransferSource;
+use App\Domain\Invoices\InvoiceDeliveryCheck;
+use App\Domain\Invoices\InvoiceReturnCheck;
+use App\Domain\Invoices\InvoiceSource;
+use App\Domain\Invoices\NoInvoiceDeliveryCheck;
+use App\Domain\Invoices\NoInvoiceReturnCheck;
+use App\Domain\Invoices\NoPaymentRecorder;
+use App\Domain\Invoices\PaymentRecorder;
 use App\Domain\Products\ProductUsage;
 use App\Domain\Purchases\NoPurchaseReturnCheck;
 use App\Domain\Purchases\PurchaseProductUsage;
@@ -25,6 +32,8 @@ use App\Models\Area;
 use App\Models\Brand;
 use App\Models\Damage;
 use App\Models\Category;
+use App\Models\Invoice;
+use App\Models\InvoiceItem;
 use App\Models\LoginLog;
 use App\Models\Permission;
 use App\Models\Product;
@@ -55,10 +64,14 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ProductUsage::class, PurchaseProductUsage::class); // spec 006 seam; spec 010 purchases are the first user (invoices/stock extend it later)
         $this->app->bind(StockMovementWriter::class, StockWriter::class); // spec 011 real writer; NoStockMovementWriter stays as the spec 010 stub
         $this->app->bind(PurchaseReturnCheck::class, NoPurchaseReturnCheck::class); // spec 018 rebinds
+        $this->app->bind(PaymentRecorder::class, NoPaymentRecorder::class); // spec 013 rebinds
+        $this->app->bind(InvoiceReturnCheck::class, NoInvoiceReturnCheck::class); // spec 014/017 rebinds
+        $this->app->bind(InvoiceDeliveryCheck::class, NoInvoiceDeliveryCheck::class); // spec 019 rebinds
         // spec 007: later specs (invoice, payment, credit note) call ->register() on this registry from their own provider
         $this->app->singleton(BalanceSourceRegistry::class, function () {
             $r = new BalanceSourceRegistry;
             $r->register(new OpeningDueSource);
+            $r->register(new InvoiceSource); // spec 012
 
             return $r;
         });
@@ -96,6 +109,7 @@ class AppServiceProvider extends ServiceProvider
             'supplier' => Supplier::class,
             'account' => Account::class, 'account_transfer' => AccountTransfer::class,
             'purchase' => Purchase::class, 'purchase_item' => PurchaseItem::class, 'stock_lot' => StockLot::class, 'stock_count' => StockCount::class, 'damage' => Damage::class, 'supplier_payment' => SupplierPayment::class,
+            'invoice' => Invoice::class, 'invoice_item' => InvoiceItem::class,
         ]);
 
         // docs/deploy.md: behind a proxy set TRUSTED_PROXIES so the real client IP is logged and throttled

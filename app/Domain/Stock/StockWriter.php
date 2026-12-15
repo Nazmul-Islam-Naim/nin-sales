@@ -56,9 +56,30 @@ class StockWriter implements StockMovementWriter
     }
 
     /** @return list<array{0: StockLot, 1: string}> lots touched with the quantity taken from each */
-    public function issue(Product $p, string $baseQty, string $type, ?Model $refDoc, ?string $note = null, bool $allowNegative = false, ?StockLot $lot = null): array
+    public function issue(Product $p, string $baseQty, string $type, ?Model $refDoc, ?string $note = null, bool $allowNegative = false, ?StockLot $lot = null, bool $excludeExpired = false): array
     {
-        return $this->draw($p, $baseQty, $type, $refDoc, $note, $allowNegative, $lot);
+        return $this->draw($p, $baseQty, $type, $refDoc, $note, $allowNegative, $lot, null, $excludeExpired);
+    }
+
+    /** Sellable now: lots with stock that are not expired (the expiry day itself still counts). Read-only. */
+    public function availableForSale(Product $p): string
+    {
+        $q = StockLot::where('product_id', $p->id)->where('quantity', '>', 0);
+
+        return number_format((float) $this->notExpired($q)->sum('quantity'), 3, '.', '');
+    }
+
+    /** Puts stock back into the very lot it came from (sale void) and writes one positive movement. */
+    public function restore(StockLot $lot, string $baseQty, string $type, ?Model $refDoc, ?string $note = null): void
+    {
+        $this->assertTransaction();
+        $qty = $this->positive($baseQty);
+        $this->apply(StockLot::lockForUpdate()->findOrFail($lot->id), $qty, $type, $refDoc, $note);
+    }
+
+    private function notExpired($query)
+    {
+        return $query->where(fn ($w) => $w->whereNull('expiry_date')->orWhereDate('expiry_date', '>=', now()->toDateString()));
     }
 
     /** @return Collection<int, StockLot> FEFO order, empty lots left out */
@@ -73,7 +94,7 @@ class StockWriter implements StockMovementWriter
         return $query->orderByRaw('expiry_date is null')->orderBy('expiry_date')->orderBy('id');
     }
 
-    private function draw(Product $p, string $baseQty, string $type, ?Model $refDoc, ?string $note, bool $allowNegative, ?StockLot $only, ?int $preferItemId = null): array
+    private function draw(Product $p, string $baseQty, string $type, ?Model $refDoc, ?string $note, bool $allowNegative, ?StockLot $only, ?int $preferItemId = null, bool $excludeExpired = false): array
     {
         $this->assertTransaction();
         $qty = $this->positive($baseQty);
@@ -85,7 +106,9 @@ class StockWriter implements StockMovementWriter
                 throw ValidationException::withMessages(['lot_id' => __('validation.exists', ['attribute' => 'lot_id'])]);
             }
         } else {
-            $lots = $this->fefo($query->where('quantity', '>', 0))->get();
+            $query->where('quantity', '>', 0);
+            $excludeExpired && $this->notExpired($query);
+            $lots = $this->fefo($query)->get();
             if ($preferItemId) {
                 $lots = $lots->sortBy(fn (StockLot $l) => $l->purchase_item_id === $preferItemId ? 0 : 1)->values();
             }

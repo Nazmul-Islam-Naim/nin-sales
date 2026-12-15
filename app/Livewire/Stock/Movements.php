@@ -5,6 +5,7 @@ namespace App\Livewire\Stock;
 // contract: 011-stock v1
 
 use App\Domain\Stock\StockMovementQuery;
+use App\Models\Invoice;
 use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\StockCount;
@@ -80,6 +81,8 @@ class Movements extends Component
             'products' => Product::query()->whereIn('id', $list->pluck('product_id')->unique())->get(['id', 'sku', 'name_bn', 'name_en'])->keyBy('id'),
             'users' => User::query()->whereIn('id', $list->pluck('created_by')->unique())->pluck('name', 'id'),
             'purchaseNos' => Purchase::query()->whereIn('id', $ref('purchase'))->pluck('purchase_no', 'id'),
+            'invoiceNos' => Invoice::query()->whereIn('id', $ref('invoice'))->pluck('invoice_no', 'id'),
+            'canInvoice' => $user->can('invoice.view'),
             'countDates' => StockCount::query()->whereIn('id', $ref('stock_count'))->pluck('count_date', 'id'),
             'canPurchase' => $user->can('purchase.view'),
             'canCount' => $user->can('stock.adjust'),

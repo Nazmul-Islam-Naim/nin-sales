@@ -8,6 +8,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Middleware\CanAny;
 use App\Http\Middleware\NoStore;
 use App\Livewire\Accounts;
+use App\Livewire\Invoices;
 use App\Livewire\Products;
 use App\Livewire\Purchases;
 use App\Livewire\Retailers;
@@ -110,6 +111,11 @@ Route::middleware(['auth', NoStore::class])->group(function () {
     Route::get('/stock/movements', Stock\Movements::class)->name('stock.movements')->middleware('can:stock.view');
     Route::get('/stock/counts', Stock\Counts::class)->name('stock.counts')->middleware('can:stock.adjust');
     Route::get('/stock/damages', Stock\Damages::class)->name('stock.damages')->middleware('can:damage.create');
+
+    // Invoices (spec 012). No edit/delete route exists on purpose; orders/create is a fixed path. Livewire actions re-check permissions.
+    Route::get('/invoices', Invoices\Index::class)->name('invoices.index')->middleware('can:invoice.view');
+    Route::get('/orders/create', Invoices\Form::class)->name('orders.create')->middleware('can:invoice.create');
+    Route::get('/invoices/{invoice}', Invoices\Show::class)->name('invoices.show')->middleware('can:invoice.view');
 
     if (app()->environment('local')) {
         Route::view('/dev/components', 'dev.components');

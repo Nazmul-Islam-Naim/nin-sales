@@ -1,0 +1,66 @@
+<?php
+
+// contract: 012-order-and-invoice v1
+
+return [
+    'title' => [
+        'index' => 'Invoices', 'create' => 'New order', 'show' => 'Invoice', 'header' => 'Invoice details', 'items' => 'Items',
+        'totals' => 'Totals', 'void' => 'Void invoice :no', 'over_limit' => 'Credit limit exceeded', 'leave' => 'Leave this order?',
+    ],
+    'subtitle' => ['index' => 'Sales invoices for retailers', 'create' => 'Pick the retailer and add items. Stock and due update when you save.'],
+    'fields' => [
+        'number' => 'Invoice no.', 'retailer' => 'Retailer', 'retailer_search' => 'Search retailer by name, code or phone', 'date' => 'Date', 'note' => 'Note',
+        'total' => 'Total', 'subtotal' => 'Subtotal', 'discount' => 'Discount', 'paid' => 'Paid', 'due' => 'Due', 'status' => 'Status', 'search' => 'Search invoice number',
+        'from' => 'From date', 'to' => 'To date', 'all_retailers' => 'All retailers', 'all_status' => 'All statuses', 'over_limit_only' => 'Over limit only', 'credit_flag' => 'Credit',
+        'current_due' => 'Current due', 'credit_limit' => 'Credit limit', 'available_credit' => 'Available credit',
+        'product_search' => 'Add product: name, SKU or barcode', 'product' => 'Product', 'unit' => 'Unit', 'quantity' => 'Quantity', 'unit_price' => 'Price',
+        'line_discount' => 'Discount', 'line_total' => 'Line total', 'price_changed' => 'Price changed', 'lot' => 'Lot', 'cost' => 'Cost', 'profit' => 'Profit',
+        'in_stock' => 'In stock', 'stock_short' => 'Short', 'available' => 'available',
+        'discount_type' => 'Discount type', 'discount_amount' => 'Amount (৳)', 'discount_percent' => 'Percent (%)', 'invoice_discount' => 'Invoice discount',
+        'paid_now' => 'Paid now', 'account' => 'Receive in account', 'due_after' => 'Due after this invoice', 'due_before' => 'Due before this invoice',
+        'reason' => 'Reason', 'user' => 'By', 'created_by' => 'Entered by', 'none' => '—',
+    ],
+    'actions' => [
+        'add' => 'New order', 'save' => 'Save invoice', 'saving' => 'Saving', 'cancel' => 'Cancel', 'back' => 'Back to invoices', 'clear' => 'Change',
+        'remove_row' => 'Remove row', 'void' => 'Void', 'confirm_void' => 'Void invoice', 'print' => 'Print', 'return' => 'Return', 'delivery' => 'Delivery',
+        'go_back' => 'Go back', 'confirm_save' => 'Confirm and save', 'stay' => 'Stay', 'leave' => 'Leave without saving',
+    ],
+    'status' => ['active' => 'Active', 'void' => 'Void', 'over_limit' => 'Over limit'],
+    'warnings' => [
+        'over_limit' => 'This invoice takes the retailer over the credit limit. Confirm to continue.',
+        'over_limit_note' => 'Saved over the credit limit (limit then: :limit).',
+        'below_cost' => 'Sold below cost: :products',
+        'shortcuts' => 'Enter in the discount field adds a row. F2 or Ctrl+S saves. Esc leaves.',
+        'save_blocked_short' => 'Some items are short in stock. Reduce the quantity to save.',
+        'leave_text' => 'The items you entered are not saved and will be lost.',
+        'void_text' => 'Stock goes back to the original lots and the linked payment is reversed. The number stays used. This cannot be undone.',
+        'voided_banner' => 'This invoice was voided.',
+    ],
+    'errors' => [
+        'stock_short' => 'Stock is not enough: :products.',
+        'already_void' => 'This invoice is already void.',
+        'has_credit_note' => 'An active credit note exists for this invoice. Cancel it first.',
+        'cancel_delivery_first' => 'Cancel the delivery of this invoice first.',
+        'delivered_use_credit_note' => 'This invoice is delivered. Use a credit note instead.',
+        'price_forbidden' => 'You are not allowed to change the price.',
+        'payment_unavailable' => 'Taking payment with the invoice is not available yet.',
+        'reason_required' => 'A reason is required.',
+        'retailer_inactive' => 'Choose an active retailer.',
+        'no_items' => 'Add at least one item.',
+        'quantity_positive' => 'Quantity must be greater than zero.',
+        'price_invalid' => 'Enter a valid price.',
+        'discount_invalid' => 'Enter a valid discount that is not more than the amount.',
+        'paid_invalid' => 'Enter a valid paid amount.',
+        'paid_exceeds_total' => 'Paid amount cannot exceed the total.',
+        'date_invalid' => 'Enter a valid date.',
+        'account_inactive' => 'Choose an active account.',
+        'product_inactive' => 'Choose an active product and unit.',
+        'forbidden' => 'You are not allowed to do this.', 'save_failed' => 'Could not save; fix the errors below.',
+        'quantity' => 'Quantity must be more than zero (up to 3 decimals).', 'price' => 'Enter a valid price (up to 2 decimals).', 'discount' => 'Enter a valid discount.',
+    ],
+    'empty' => [
+        'invoices' => 'No invoices yet', 'invoices_text' => 'Create the first order for a retailer.', 'invoices_filtered' => 'No invoice matches the filter',
+        'products' => 'No product found', 'items' => 'No items yet. Search a product above.',
+    ],
+    'toast' => ['created' => 'Invoice saved.', 'voided' => 'Invoice voided.'],
+];

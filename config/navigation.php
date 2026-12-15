@@ -6,7 +6,8 @@ return [
     'groups' => ['main' => null, 'business' => 'nav.group_business', 'accounts' => 'nav.group_accounts', 'admin' => 'nav.group_admin'],
     'items' => [
         ['key' => 'dashboard', 'label' => 'nav.dashboard', 'url' => '/', 'icon' => 'home', 'group' => 'main', 'permission' => 'dashboard.view'],
-        ['key' => 'order', 'label' => 'nav.order', 'url' => '#', 'icon' => 'doc', 'group' => 'main', 'permission' => 'order.create'],
+        ['key' => 'order', 'label' => 'nav.order', 'url' => '/orders/create', 'icon' => 'doc', 'group' => 'main', 'permission' => 'invoice.create'],
+        ['key' => 'invoice', 'label' => 'nav.invoice', 'url' => '/invoices', 'icon' => 'rows', 'group' => 'main', 'permission' => 'invoice.view'],
         ['key' => 'pos', 'label' => 'nav.pos', 'url' => '#', 'icon' => 'cart', 'group' => 'main', 'permission' => 'pos.use'],
         ['key' => 'deposit', 'label' => 'nav.deposit', 'url' => '#', 'icon' => 'cash', 'group' => 'main', 'permission' => 'deposit.view'],
         ['key' => 'retailer', 'label' => 'nav.retailer', 'url' => '/retailers', 'icon' => 'store', 'group' => 'business', 'permission' => 'retailer.view'],

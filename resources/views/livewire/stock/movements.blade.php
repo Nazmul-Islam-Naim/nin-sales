@@ -84,6 +84,8 @@
                 @php($label = \Illuminate\Support\Facades\Lang::has('stock.sources.'.$m->ref_type) ? __('stock.sources.'.$m->ref_type) : ($m->ref_type ? $m->ref_type : null))
                 @if ($m->ref_type === 'purchase' && $canPurchase && isset($purchaseNos[$m->ref_id]))
                   <a href="/purchases/{{ $purchaseNos[$m->ref_id] }}" class="font-semibold text-primary-ink hover:underline">{{ $label }} <span class="tnum">{{ $purchaseNos[$m->ref_id] }}</span></a>
+                @elseif ($m->ref_type === 'invoice' && $canInvoice && isset($invoiceNos[$m->ref_id]))
+                  <a href="/invoices/{{ $invoiceNos[$m->ref_id] }}" class="font-semibold text-primary-ink hover:underline">{{ $label }} <span class="tnum">{{ $invoiceNos[$m->ref_id] }}</span></a>
                 @elseif ($m->ref_type === 'stock_count' && $canCount && isset($countDates[$m->ref_id]))
                   <a href="/stock/counts?date={{ \Carbon\Carbon::parse($countDates[$m->ref_id])->toDateString() }}" class="font-semibold text-primary-ink hover:underline">{{ $label }}</a>
                 @elseif ($m->ref_type === 'damage' && $canDamage)
