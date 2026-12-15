@@ -23,6 +23,8 @@ return [
     'mimes' => 'The :attribute must be a file of type: :values.',
     'uploaded' => 'The :attribute failed to upload.',
     'between' => ['numeric' => 'The :attribute must be between :min and :max.'],
+    'different' => 'The :attribute and :other must be different.',
+    'gt' => ['numeric' => 'The :attribute must be greater than :value.'],
     'attributes' => [
         'email' => 'email',
         'phone' => 'phone',
@@ -41,6 +43,8 @@ return [
         'min_stock' => 'minimum stock', 'unit_name' => 'unit name', 'qty_in_base' => 'quantity in base unit', 'mrp' => 'MRP',
         'wholesale_price' => 'wholesale price', 'barcode' => 'barcode', 'description' => 'description', 'image' => 'image',
         'shop_name' => 'shop name', 'owner_name' => 'owner name', 'address' => 'address', 'area_id' => 'area', 'credit_limit' => 'credit limit', 'opening_due' => 'opening due', 'opening_date' => 'opening due date', 'opening_due_reason' => 'reason',
+        'contact_person' => 'contact person',
+        'bank_name' => 'bank name', 'account_no' => 'account number', 'opening_balance' => 'opening balance', 'opening_reason' => 'reason', 'from_account_id' => 'origin account', 'to_account_id' => 'destination account', 'amount' => 'amount', 'transfer_date' => 'date',
         'density' => 'row density',
     ],
 ];

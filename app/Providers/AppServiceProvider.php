@@ -2,11 +2,17 @@
 
 namespace App\Providers;
 
+use App\Domain\Accounts\AccountBalanceSourceRegistry;
+use App\Domain\Accounts\TransferSource;
 use App\Domain\Products\NoProductUsage;
 use App\Domain\Products\ProductUsage;
 use App\Domain\Retailers\BalanceSourceRegistry;
 use App\Domain\Retailers\OpeningDueSource;
 use App\Domain\Settings\SettingService;
+use App\Domain\Suppliers\SupplierBalanceSourceRegistry;
+use App\Domain\Suppliers\SupplierOpeningDueSource;
+use App\Models\Account;
+use App\Models\AccountTransfer;
 use App\Models\AuditLog;
 use App\Models\Area;
 use App\Models\Brand;
@@ -18,6 +24,7 @@ use App\Models\ProductUnit;
 use App\Models\Retailer;
 use App\Models\Role;
 use App\Models\Setting;
+use App\Models\Supplier;
 use App\Models\User;
 use App\Support\Permissions;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -40,6 +47,20 @@ class AppServiceProvider extends ServiceProvider
 
             return $r;
         });
+        // spec 008: purchase, supplier payment and supplier return specs register their sources here
+        $this->app->singleton(SupplierBalanceSourceRegistry::class, function () {
+            $r = new SupplierBalanceSourceRegistry;
+            $r->register(new SupplierOpeningDueSource);
+
+            return $r;
+        });
+        // spec 009: collection, payment, expense, income, owner and salary specs register their sources here
+        $this->app->singleton(AccountBalanceSourceRegistry::class, function () {
+            $r = new AccountBalanceSourceRegistry;
+            $r->register(new TransferSource);
+
+            return $r;
+        });
         $this->app->singleton(SettingService::class); // request-local cache lives on the instance
     }
 
@@ -54,6 +75,8 @@ class AppServiceProvider extends ServiceProvider
             'audit_log' => AuditLog::class, 'login_log' => LoginLog::class, 'setting' => Setting::class,
             'product' => Product::class, 'product_unit' => ProductUnit::class, 'category' => Category::class, 'brand' => Brand::class,
             'retailer' => Retailer::class, 'area' => Area::class,
+            'supplier' => Supplier::class,
+            'account' => Account::class, 'account_transfer' => AccountTransfer::class,
         ]);
 
         // docs/deploy.md: behind a proxy set TRUSTED_PROXIES so the real client IP is logged and throttled

@@ -7,9 +7,11 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\LoginController;
 use App\Http\Middleware\CanAny;
 use App\Http\Middleware\NoStore;
+use App\Livewire\Accounts;
 use App\Livewire\Products;
 use App\Livewire\Retailers;
 use App\Livewire\Settings;
+use App\Livewire\Suppliers;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
@@ -77,6 +79,21 @@ Route::middleware(['auth', NoStore::class])->group(function () {
         Route::get('/retailers/{retailer}/edit', Retailers\Form::class)->name('retailers.edit')->whereNumber('retailer');
     });
     Route::get('/retailers/{retailer}', Retailers\Show::class)->name('retailers.show')->middleware('can:retailer.view')->whereNumber('retailer');
+
+    // /suppliers/create before {supplier}. Livewire actions re-check permissions.
+    Route::middleware('can:supplier.view')->get('/suppliers', Suppliers\Index::class)->name('suppliers.index');
+    Route::middleware('can:supplier.update')->group(function () {
+        Route::get('/suppliers/create', Suppliers\Form::class)->name('suppliers.create');
+        Route::get('/suppliers/{supplier}/edit', Suppliers\Form::class)->name('suppliers.edit')->whereNumber('supplier');
+    });
+    Route::get('/suppliers/{supplier}', Suppliers\Show::class)->name('suppliers.show')->middleware('can:supplier.view')->whereNumber('supplier');
+
+    // Money accounts (spec 009). Not /account, which is "my account". Fixed paths before {account}.
+    Route::middleware('can:account.view')->get('/accounts', Accounts\Index::class)->name('accounts.index');
+    Route::get('/accounts/create', Accounts\Form::class)->name('accounts.create')->middleware('can:account.manage');
+    Route::get('/accounts/transfers', Accounts\Transfers::class)->name('transfers.index')->middleware('can:account.transfer');
+    Route::get('/accounts/{account}/edit', Accounts\Form::class)->name('accounts.edit')->middleware('can:account.manage')->whereNumber('account');
+    Route::get('/accounts/{account}', Accounts\Show::class)->name('accounts.show')->middleware('can:account.view')->whereNumber('account');
 
     if (app()->environment('local')) {
         Route::view('/dev/components', 'dev.components');

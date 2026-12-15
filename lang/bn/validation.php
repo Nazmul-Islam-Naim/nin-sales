@@ -23,6 +23,8 @@ return [
     'mimes' => ':attribute অবশ্যই :values ধরনের ফাইল হতে হবে।',
     'uploaded' => ':attribute আপলোড করা যায়নি।',
     'between' => ['numeric' => ':attribute অবশ্যই :min থেকে :max এর মধ্যে হতে হবে।'],
+    'different' => ':attribute ও :other আলাদা হতে হবে।',
+    'gt' => ['numeric' => ':attribute অবশ্যই :value-এর চেয়ে বড় হতে হবে।'],
     'attributes' => [
         'email' => 'ইমেইল',
         'phone' => 'ফোন',
@@ -41,6 +43,8 @@ return [
         'min_stock' => 'ন্যূনতম স্টক', 'unit_name' => 'ইউনিটের নাম', 'qty_in_base' => 'বেস ইউনিটে পরিমাণ', 'mrp' => 'MRP',
         'wholesale_price' => 'পাইকারি দাম', 'barcode' => 'বারকোড', 'description' => 'বিবরণ', 'image' => 'ছবি',
         'shop_name' => 'দোকানের নাম', 'owner_name' => 'মালিকের নাম', 'address' => 'ঠিকানা', 'area_id' => 'এলাকা', 'credit_limit' => 'ক্রেডিট লিমিট', 'opening_due' => 'শুরুর বাকি', 'opening_date' => 'শুরুর বাকির তারিখ', 'opening_due_reason' => 'কারণ',
+        'contact_person' => 'যোগাযোগকারী',
+        'bank_name' => 'ব্যাংকের নাম', 'account_no' => 'অ্যাকাউন্ট নম্বর', 'opening_balance' => 'শুরুর ব্যালান্স', 'opening_reason' => 'কারণ', 'from_account_id' => 'যে অ্যাকাউন্ট থেকে', 'to_account_id' => 'যে অ্যাকাউন্টে', 'amount' => 'পরিমাণ', 'transfer_date' => 'তারিখ',
         'density' => 'সারির ঘনত্ব',
     ],
 ];

@@ -1,7 +1,7 @@
 ---
 id: 009
 title: Cash and bank accounts
-status: draft
+status: built
 date: 2026-12-10
 instruction: docs/specs/instructions/009-cash-bank-accounts.md
 ---

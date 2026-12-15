@@ -1,7 +1,7 @@
 ---
 id: 008
 title: Supplier master
-status: draft
+status: built
 date: 2026-12-10
 instruction: docs/specs/instructions/008-supplier-master.md
 ---

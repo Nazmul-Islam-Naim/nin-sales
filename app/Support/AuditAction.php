@@ -135,7 +135,25 @@ final class AuditAction
 
     public const RETAILER_DELETED = 'retailer.deleted';
 
-    public const AREA_CREATED = 'area.created';
+    public const SUPPLIER_CREATED = 'supplier.created';
+
+    public const SUPPLIER_UPDATED = 'supplier.updated';
+
+    public const SUPPLIER_DEACTIVATED = 'supplier.deactivated';
+
+    public const SUPPLIER_REACTIVATED = 'supplier.reactivated';
+
+    public const SUPPLIER_DELETED = 'supplier.deleted';
+
+    public const ACCOUNT_CREATED = 'account.created';
+
+    public const ACCOUNT_DEACTIVATED = 'account.deactivated';
+
+    public const ACCOUNT_REACTIVATED = 'account.reactivated';
+
+    public const ACCOUNT_DELETED = 'account.deleted';
+
+    public const AREA_CREATED ='area.created';
 
     public const AREA_UPDATED = 'area.updated';
 
