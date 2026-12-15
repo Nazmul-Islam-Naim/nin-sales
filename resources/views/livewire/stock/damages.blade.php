@@ -117,8 +117,9 @@
               <x-table.td right class="whitespace-nowrap font-semibold text-bad">{{ \App\Livewire\Stock\Fmt::signed(-1 * (float) $d->quantity) }}</x-table.td>
               <x-table.td>
                 <x-badge status="{{ $d->voided_at ? 'neutral' : 'accent' }}">{{ \Illuminate\Support\Facades\Lang::has('stock.reasons.'.$d->reason) ? __('stock.reasons.'.$d->reason) : $d->reason }}</x-badge>
+                @if ($d->voided_at)<x-badge status="neutral">{{ __('stock.fields.void') }}</x-badge>@endif
               </x-table.td>
-              @if ($showCost)<x-table.td right class="whitespace-nowrap font-semibold">{{ \App\Support\Money::format(number_format((float) bcmul((string) $d->quantity, (string) $d->unit_cost, 4), 2, '.', '')) }}</x-table.td>@endif
+              @if ($showCost)<x-table.td right class="whitespace-nowrap font-semibold {{ $d->voided_at ? 'line-through text-text-2' : '' }}">{{ \App\Support\Money::format(number_format((float) bcmul((string) $d->quantity, (string) $d->unit_cost, 4), 2, '.', '')) }}</x-table.td>@endif
               <x-table.td class="break-words text-text-2">{{ $d->note ?: __('stock.fields.none') }}</x-table.td>
             </tr>
           @endforeach

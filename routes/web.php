@@ -8,6 +8,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Middleware\CanAny;
 use App\Http\Middleware\NoStore;
 use App\Livewire\Accounts;
+use App\Livewire\CreditNotes;
 use App\Livewire\Invoices;
 use App\Livewire\Payments;
 use App\Livewire\Products;
@@ -121,6 +122,11 @@ Route::middleware(['auth', NoStore::class])->group(function () {
     // Payment collection (spec 013). No edit/update/delete route exists on purpose; fixed path only.
     Route::get('/payments', Payments\Index::class)->name('payments.index')->middleware('can:payment.view');
     Route::get('/payments/create', Payments\Form::class)->name('payments.create')->middleware('can:payment.create');
+
+    // Credit notes (spec 014). No edit/update/delete route exists on purpose; fixed paths before {credit_note}.
+    Route::get('/credit-notes', CreditNotes\Index::class)->name('credit-notes.index')->middleware('can:credit_note.view');
+    Route::get('/credit-notes/create', CreditNotes\Form::class)->name('credit-notes.create')->middleware('can:credit_note.create');
+    Route::get('/credit-notes/{credit_note}', CreditNotes\Show::class)->name('credit-notes.show')->middleware('can:credit_note.view');
 
     if (app()->environment('local')) {
         Route::view('/dev/components', 'dev.components');

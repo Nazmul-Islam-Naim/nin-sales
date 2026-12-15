@@ -20,7 +20,7 @@ return [
         'type' => 'Type', 'all_types' => 'All types', 'source' => 'Source', 'all_sources' => 'All sources', 'time' => 'Time', 'quantity' => 'Quantity',
         'user' => 'By', 'note' => 'Note', 'date' => 'Date', 'system_qty' => 'System quantity', 'counted_qty' => 'Counted quantity', 'difference' => 'Difference',
         'reason' => 'Reason', 'lot' => 'Lot', 'auto_lot' => 'Automatic: earliest expiry first', 'expiry' => 'Expiry', 'no_expiry' => 'No expiry',
-        'loss' => 'Loss value', 'unit_cost' => 'Lot cost', 'none' => '—', 'in_base_unit' => 'in :unit', 'count_date' => 'Count date', 'all_reasons' => 'All reasons', 'choose_reason' => 'Choose a reason',
+        'loss' => 'Loss value', 'unit_cost' => 'Lot cost', 'none' => '—', 'in_base_unit' => 'in :unit', 'count_date' => 'Count date', 'all_reasons' => 'All reasons', 'void' => 'Cancelled', 'choose_reason' => 'Choose a reason',
         'lot_option' => ':expiry, :qty left', 'adjusted' => 'Adjusted', 'rows' => 'Counted products',
     ],
     'actions' => [

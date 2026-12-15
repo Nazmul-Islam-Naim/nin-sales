@@ -20,7 +20,7 @@ return [
         'type' => 'ধরন', 'all_types' => 'সব ধরন', 'source' => 'উৎস', 'all_sources' => 'সব উৎস', 'time' => 'সময়', 'quantity' => 'পরিমাণ',
         'user' => 'কে করেছেন', 'note' => 'নোট', 'date' => 'তারিখ', 'system_qty' => 'সিস্টেমের পরিমাণ', 'counted_qty' => 'গণনা করা পরিমাণ', 'difference' => 'পার্থক্য',
         'reason' => 'কারণ', 'lot' => 'লট', 'auto_lot' => 'স্বয়ংক্রিয়: আগে মেয়াদ শেষ হওয়া লট', 'expiry' => 'মেয়াদ', 'no_expiry' => 'মেয়াদ নেই',
-        'loss' => 'লোকসানের মূল্য', 'unit_cost' => 'লটের ক্রয়মূল্য', 'none' => '—', 'in_base_unit' => ':unit এককে', 'count_date' => 'গণনার তারিখ', 'all_reasons' => 'সব কারণ', 'choose_reason' => 'কারণ বাছুন',
+        'loss' => 'লোকসানের মূল্য', 'unit_cost' => 'লটের ক্রয়মূল্য', 'none' => '—', 'in_base_unit' => ':unit এককে', 'count_date' => 'গণনার তারিখ', 'all_reasons' => 'সব কারণ', 'void' => 'বাতিল', 'choose_reason' => 'কারণ বাছুন',
         'lot_option' => ':expiry, বাকি :qty', 'adjusted' => 'সমন্বয় হয়েছে', 'rows' => 'গণনা করা পণ্য',
     ],
     'actions' => [

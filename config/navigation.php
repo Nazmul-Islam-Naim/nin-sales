@@ -11,6 +11,7 @@ return [
         ['key' => 'pos', 'label' => 'nav.pos', 'url' => '#', 'icon' => 'cart', 'group' => 'main', 'permission' => 'pos.use'],
         ['key' => 'deposit', 'label' => 'nav.deposit', 'url' => '#', 'icon' => 'cash', 'group' => 'main', 'permission' => 'deposit.view'],
         ['key' => 'payment', 'label' => 'nav.payment', 'url' => '/payments', 'icon' => 'cash', 'group' => 'main', 'permission' => 'payment.view'],
+        ['key' => 'credit_note', 'label' => 'nav.credit_note', 'url' => '/credit-notes', 'icon' => 'rows', 'group' => 'main', 'permission' => 'credit_note.view'],
         ['key' => 'retailer', 'label' => 'nav.retailer', 'url' => '/retailers', 'icon' => 'store', 'group' => 'business', 'permission' => 'retailer.view'],
         ['key' => 'supplier', 'label' => 'nav.supplier', 'url' => '/suppliers', 'icon' => 'truck', 'group' => 'business', 'permission' => 'supplier.view'],
         ['key' => 'product', 'label' => 'nav.product', 'url' => '/products', 'icon' => 'box', 'group' => 'business', 'permission' => 'product.view'],

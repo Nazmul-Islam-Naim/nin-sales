@@ -4,11 +4,12 @@ namespace App\Providers;
 
 use App\Domain\Accounts\AccountBalanceSourceRegistry;
 use App\Domain\Accounts\TransferSource;
+use App\Domain\CreditNotes\ActiveCreditNoteCheck;
+use App\Domain\CreditNotes\CreditNoteSource;
 use App\Domain\Invoices\InvoiceDeliveryCheck;
 use App\Domain\Invoices\InvoiceReturnCheck;
 use App\Domain\Invoices\InvoiceSource;
 use App\Domain\Invoices\NoInvoiceDeliveryCheck;
-use App\Domain\Invoices\NoInvoiceReturnCheck;
 use App\Domain\Invoices\PaymentRecorder;
 use App\Domain\Payments\InvoicePaymentRecorder;
 use App\Domain\Payments\PaymentAccountSource;
@@ -34,6 +35,8 @@ use App\Models\Area;
 use App\Models\Brand;
 use App\Models\Damage;
 use App\Models\Category;
+use App\Models\CreditNote;
+use App\Models\CreditNoteItem;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\LoginLog;
@@ -68,7 +71,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(StockMovementWriter::class, StockWriter::class); // spec 011 real writer; NoStockMovementWriter stays as the spec 010 stub
         $this->app->bind(PurchaseReturnCheck::class, NoPurchaseReturnCheck::class); // spec 018 rebinds
         $this->app->bind(PaymentRecorder::class, InvoicePaymentRecorder::class); // spec 013 (NoPaymentRecorder stays as the old stub)
-        $this->app->bind(InvoiceReturnCheck::class, NoInvoiceReturnCheck::class); // spec 014/017 rebinds
+        $this->app->bind(InvoiceReturnCheck::class, ActiveCreditNoteCheck::class); // spec 014 (NoInvoiceReturnCheck stays as the old stub)
         $this->app->bind(InvoiceDeliveryCheck::class, NoInvoiceDeliveryCheck::class); // spec 019 rebinds
         // spec 007: later specs (invoice, payment, credit note) call ->register() on this registry from their own provider
         $this->app->singleton(BalanceSourceRegistry::class, function () {
@@ -76,6 +79,7 @@ class AppServiceProvider extends ServiceProvider
             $r->register(new OpeningDueSource);
             $r->register(new InvoiceSource); // spec 012
             $r->register(new PaymentSource); // spec 013
+            $r->register(new CreditNoteSource); // spec 014
 
             return $r;
         });
@@ -115,6 +119,8 @@ class AppServiceProvider extends ServiceProvider
             'account' => Account::class, 'account_transfer' => AccountTransfer::class,
             'purchase' => Purchase::class, 'purchase_item' => PurchaseItem::class, 'stock_lot' => StockLot::class, 'stock_count' => StockCount::class, 'damage' => Damage::class, 'supplier_payment' => SupplierPayment::class,
             'invoice' => Invoice::class, 'invoice_item' => InvoiceItem::class, 'payment' => Payment::class,
+            'credit_note' => CreditNote::class, 'credit_note_item' => CreditNoteItem::class,
+            'credit_note' => CreditNote::class, 'credit_note_item' => CreditNoteItem::class,
         ]);
 
         // docs/deploy.md: behind a proxy set TRUSTED_PROXIES so the real client IP is logged and throttled

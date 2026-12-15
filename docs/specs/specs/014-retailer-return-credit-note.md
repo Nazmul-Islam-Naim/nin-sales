@@ -1,7 +1,7 @@
 ---
 id: 014
 title: Retailer return and credit note
-status: draft
+status: built
 date: 2026-12-10
 instruction: docs/specs/instructions/014-retailer-return-credit-note.md
 ---
