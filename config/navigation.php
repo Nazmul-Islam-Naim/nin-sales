@@ -12,6 +12,7 @@ return [
         ['key' => 'retailer', 'label' => 'nav.retailer', 'url' => '/retailers', 'icon' => 'store', 'group' => 'business', 'permission' => 'retailer.view'],
         ['key' => 'supplier', 'label' => 'nav.supplier', 'url' => '/suppliers', 'icon' => 'truck', 'group' => 'business', 'permission' => 'supplier.view'],
         ['key' => 'product', 'label' => 'nav.product', 'url' => '/products', 'icon' => 'box', 'group' => 'business', 'permission' => 'product.view'],
+        ['key' => 'stock', 'label' => 'nav.stock', 'url' => '/stock', 'icon' => 'box', 'group' => 'business', 'permission' => 'stock.view'],
         ['key' => 'delivery', 'label' => 'nav.delivery', 'url' => '#', 'icon' => 'truck', 'group' => 'business', 'permission' => 'delivery.view'],
         ['key' => 'purchase', 'label' => 'nav.purchase', 'url' => '/purchases', 'icon' => 'in', 'group' => 'business', 'permission' => 'purchase.view'],
         ['key' => 'supplier_payment', 'label' => 'nav.supplier_payment', 'url' => '/supplier-payments', 'icon' => 'cash', 'group' => 'business', 'permission' => 'supplier_payment.view'],

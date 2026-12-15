@@ -1,3 +1,4 @@
+{{-- stock sections: contract: 011-stock v1 --}}
 @php
   $nm = fn ($bn, $en) => \App\Livewire\Products\Names::pick($bn, $en);
   $qty = fn ($v) => \App\Support\Numeric::format(rtrim(rtrim(number_format((float) $v, 3, '.', ''), '0'), '.'));
@@ -37,6 +38,7 @@
             <div><dt class="text-[13px] text-text-2">{{ __('products.category') }}</dt><dd>{{ $p->category ? $nm($p->category->name_bn, $p->category->name_en) : __('products.none') }}</dd></div>
             <div><dt class="text-[13px] text-text-2">{{ __('products.brand') }}</dt><dd>{{ $p->brand?->name ?? __('products.none') }}</dd></div>
             <div><dt class="text-[13px] text-text-2">{{ __('products.status') }}</dt><dd>@if ($p->is_active)<x-badge status="ok">{{ __('products.active') }}</x-badge>@else<x-badge status="bad">{{ __('products.inactive') }}</x-badge>@endif</dd></div>
+            @if ($showStock)<div><dt class="text-[13px] text-text-2">{{ __('products.stock') }}</dt><dd><span class="tnum font-semibold">{{ \App\Livewire\Stock\Fmt::qty($stockTotal) }}</span> <span class="text-text-2 text-[13px]">{{ $baseUnit }}</span> @include('livewire.stock._chip', ['s' => $stockStatus])</dd></div>@endif
             <div><dt class="text-[13px] text-text-2">{{ __('products.min_stock') }}</dt><dd class="tnum">{{ $qty($p->min_stock) }}</dd></div>
             <div><dt class="text-[13px] text-text-2">{{ __('products.tracks_expiry') }}</dt><dd>{{ $p->track_expiry ? __('products.yes') : __('products.no') }}</dd></div>
             <div><dt class="text-[13px] text-text-2">{{ __('products.website') }}</dt><dd>{{ $p->show_on_website ? __('products.yes') : __('products.no') }}</dd></div>
@@ -67,6 +69,58 @@
           @endforeach
         </x-table>
       </x-card>
+
+      @if ($showStock)
+        <x-card :title="__('stock.title.lots')" flush>
+          @if ($lots->isEmpty())
+            <p class="p-5 text-text-2">{{ __('stock.empty.lots') }}</p>
+          @else
+            <x-table :caption="__('stock.title.lots')" class="min-w-[420px]">
+              <x-slot:head>
+                <tr>
+                  <x-table.th>{{ __('stock.fields.expiry') }}</x-table.th>
+                  <x-table.th right>{{ __('stock.fields.quantity') }}</x-table.th>
+                  @if ($showCost)<x-table.th right>{{ __('stock.fields.unit_cost') }}</x-table.th>@endif
+                </tr>
+              </x-slot:head>
+              @foreach ($lots as $l)
+                @php($exp = $l->expiry_date ? \Carbon\Carbon::parse($l->expiry_date)->toDateString() : null)
+                <tr wire:key="lot-{{ $l->id }}">
+                  <x-table.td class="whitespace-nowrap">{{ $exp ? \App\Livewire\Stock\Fmt::date($exp) : __('stock.fields.no_expiry') }}@if ($exp && $exp < now()->toDateString()) <x-badge status="bad" class="ml-1">{{ __('stock.status.expired') }}</x-badge>@endif</x-table.td>
+                  <x-table.td right class="whitespace-nowrap font-semibold {{ (float) $l->quantity < 0 ? 'text-bad' : '' }}">{{ \App\Livewire\Stock\Fmt::qty($l->quantity) }}</x-table.td>
+                  @if ($showCost)<x-table.td right class="whitespace-nowrap">{{ \App\Support\Numeric::format('৳ '.number_format((float) $l->unit_cost, 4)) }}</x-table.td>@endif
+                </tr>
+              @endforeach
+            </x-table>
+          @endif
+        </x-card>
+
+        <x-card :title="__('stock.title.recent')" flush>
+          @if ($recent->isEmpty())
+            <p class="p-5 text-text-2">{{ __('stock.empty.recent') }}</p>
+          @else
+            <x-table :caption="__('stock.title.recent')" class="min-w-[560px]">
+              <x-slot:head>
+                <tr>
+                  <x-table.th>{{ __('stock.fields.time') }}</x-table.th>
+                  <x-table.th>{{ __('stock.fields.type') }}</x-table.th>
+                  <x-table.th right>{{ __('stock.fields.quantity') }}</x-table.th>
+                  <x-table.th>{{ __('stock.fields.user') }}</x-table.th>
+                </tr>
+              </x-slot:head>
+              @foreach ($recent as $m)
+                <tr wire:key="mv-{{ $m->id }}">
+                  <x-table.td class="whitespace-nowrap text-text-2">{{ \App\Support\Numeric::format($m->created_at, 'datetime') }}</x-table.td>
+                  <x-table.td class="whitespace-nowrap">{{ \Illuminate\Support\Facades\Lang::has('stock.types.'.$m->type) ? __('stock.types.'.$m->type) : $m->type }}</x-table.td>
+                  <x-table.td right class="whitespace-nowrap font-semibold {{ (float) $m->quantity < 0 ? 'text-bad' : 'text-ok' }}">{{ \App\Livewire\Stock\Fmt::signed($m->quantity) }}</x-table.td>
+                  <x-table.td class="break-words">{{ $moveUsers[$m->created_by] ?? '#'.$m->created_by }}</x-table.td>
+                </tr>
+              @endforeach
+            </x-table>
+            <p class="px-4 py-3 border-t border-line"><a href="/stock/movements?productId={{ $p->id }}" class="font-semibold text-primary-ink hover:underline">{{ __('stock.actions.view') }}</a></p>
+          @endif
+        </x-card>
+      @endif
 
       <x-card :title="__('products.price_history')" flush>
         @if ($history->isEmpty())

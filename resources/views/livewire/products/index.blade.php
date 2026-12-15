@@ -1,3 +1,4 @@
+{{-- stock column: contract: 011-stock v1 --}}
 @php
   $nm = fn ($bn, $en) => \App\Livewire\Products\Names::pick($bn, $en);
 @endphp
@@ -66,7 +67,7 @@
               <x-table.th right>{{ __('products.wholesale') }}</x-table.th>
               <x-table.th right>{{ __('products.mrp') }}</x-table.th>
               @if ($showCost)<x-table.th right>{{ __('products.avg_cost') }}</x-table.th>@endif
-              <x-table.th right>{{ __('products.stock') }}</x-table.th>
+              @if ($showStock)<x-table.th right>{{ __('products.stock') }}</x-table.th>@endif
               <x-table.th>{{ __('products.status') }}</x-table.th>
             </tr>
           </x-slot:head>
@@ -93,7 +94,17 @@
               @if ($showCost)
                 <x-table.td right class="whitespace-nowrap">{{ ($costs[$p->id] ?? null) !== null ? \App\Support\Numeric::format('৳ '.number_format((float) $costs[$p->id], 4)) : __('products.none') }}</x-table.td>
               @endif
-              <x-table.td right class="text-muted">{{ __('products.stock_placeholder') }}</x-table.td>
+              @if ($showStock)
+                @php($t = $totals[$p->id] ?? null)
+                <x-table.td right class="whitespace-nowrap">
+                  @if ($t)
+                    <span class="font-semibold">{{ \App\Livewire\Stock\Fmt::qty($t['qty']) }}</span> <span class="text-xs text-text-2">{{ $base?->unit_name }}</span>
+                    <span class="mt-0.5 block">@include('livewire.stock._chip', ['s' => $stockStatus[$p->id] ?? 'ok'])</span>
+                  @else
+                    <span class="text-muted">{{ __('products.stock_placeholder') }}</span>
+                  @endif
+                </x-table.td>
+              @endif
               <x-table.td>
                 @if ($p->is_active)<x-badge status="ok">{{ __('products.active') }}</x-badge>@else<x-badge status="bad">{{ __('products.inactive') }}</x-badge>@endif
               </x-table.td>

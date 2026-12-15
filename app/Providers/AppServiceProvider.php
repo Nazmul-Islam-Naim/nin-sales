@@ -6,7 +6,6 @@ use App\Domain\Accounts\AccountBalanceSourceRegistry;
 use App\Domain\Accounts\TransferSource;
 use App\Domain\Products\ProductUsage;
 use App\Domain\Purchases\NoPurchaseReturnCheck;
-use App\Domain\Purchases\NoStockMovementWriter;
 use App\Domain\Purchases\PurchaseProductUsage;
 use App\Domain\Purchases\PurchaseReturnCheck;
 use App\Domain\Purchases\PurchaseSource;
@@ -16,6 +15,7 @@ use App\Domain\Purchases\SupplierPaymentSource;
 use App\Domain\Retailers\BalanceSourceRegistry;
 use App\Domain\Retailers\OpeningDueSource;
 use App\Domain\Settings\SettingService;
+use App\Domain\Stock\StockWriter;
 use App\Domain\Suppliers\SupplierBalanceSourceRegistry;
 use App\Domain\Suppliers\SupplierOpeningDueSource;
 use App\Models\Account;
@@ -23,6 +23,7 @@ use App\Models\AccountTransfer;
 use App\Models\AuditLog;
 use App\Models\Area;
 use App\Models\Brand;
+use App\Models\Damage;
 use App\Models\Category;
 use App\Models\LoginLog;
 use App\Models\Permission;
@@ -33,6 +34,8 @@ use App\Models\PurchaseItem;
 use App\Models\Retailer;
 use App\Models\Role;
 use App\Models\Setting;
+use App\Models\StockCount;
+use App\Models\StockLot;
 use App\Models\Supplier;
 use App\Models\SupplierPayment;
 use App\Models\User;
@@ -50,7 +53,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(ProductUsage::class, PurchaseProductUsage::class); // spec 006 seam; spec 010 purchases are the first user (invoices/stock extend it later)
-        $this->app->bind(StockMovementWriter::class, NoStockMovementWriter::class); // spec 010: spec 011 rebinds to the real stock writer
+        $this->app->bind(StockMovementWriter::class, StockWriter::class); // spec 011 real writer; NoStockMovementWriter stays as the spec 010 stub
         $this->app->bind(PurchaseReturnCheck::class, NoPurchaseReturnCheck::class); // spec 018 rebinds
         // spec 007: later specs (invoice, payment, credit note) call ->register() on this registry from their own provider
         $this->app->singleton(BalanceSourceRegistry::class, function () {
@@ -92,7 +95,7 @@ class AppServiceProvider extends ServiceProvider
             'retailer' => Retailer::class, 'area' => Area::class,
             'supplier' => Supplier::class,
             'account' => Account::class, 'account_transfer' => AccountTransfer::class,
-            'purchase' => Purchase::class, 'purchase_item' => PurchaseItem::class, 'supplier_payment' => SupplierPayment::class,
+            'purchase' => Purchase::class, 'purchase_item' => PurchaseItem::class, 'stock_lot' => StockLot::class, 'stock_count' => StockCount::class, 'damage' => Damage::class, 'supplier_payment' => SupplierPayment::class,
         ]);
 
         // docs/deploy.md: behind a proxy set TRUSTED_PROXIES so the real client IP is logged and throttled

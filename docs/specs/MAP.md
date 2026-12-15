@@ -12,7 +12,7 @@
 | 008 | Supplier master | instructions/008-supplier-master.md | specs/008-supplier-master.md | creates | 2026-12-10 (built 2026-12-15) |
 | 009 | Cash and bank accounts | instructions/009-cash-bank-accounts.md | specs/009-cash-bank-accounts.md | creates | 2026-12-10 (built 2026-12-15) |
 | 010 | Purchase and supplier payment | instructions/010-purchase-and-supplier-payment.md | specs/010-purchase-and-supplier-payment.md | creates | 2026-12-10 (built 2026-12-15) |
-| 011 | Stock | instructions/011-stock.md | specs/011-stock.md | creates | 2026-12-10 |
+| 011 | Stock | instructions/011-stock.md | specs/011-stock.md | creates | 2026-12-10 (built 2026-12-15) |
 | 012 | Order and invoice | instructions/012-order-and-invoice.md | specs/012-order-and-invoice.md | creates | 2026-12-10 |
 | 013 | Payment collection | instructions/013-payment-collection.md | specs/013-payment-collection.md | creates | 2026-12-10 |
 | 014 | Retailer return and credit note | instructions/014-retailer-return-credit-note.md | specs/014-retailer-return-credit-note.md | creates | 2026-12-10 |

@@ -2,10 +2,14 @@
 
 namespace App\Livewire\Products;
 
-// contract: 006-product-master v1
+// contract: 006-product-master v1; stock sections: contract: 011-stock v1
 
 use App\Domain\Products\ProductRuleException;
 use App\Domain\Products\ProductService;
+use App\Domain\Stock\StockMovementQuery;
+use App\Domain\Stock\StockQuery;
+use App\Models\StockLot;
+use App\Models\User;
 use Illuminate\View\View;
 use Livewire\Component;
 
@@ -69,13 +73,33 @@ class Show extends Component
         return $this->redirect('/products');
     }
 
-    public function render(ProductService $products): View
+    public function render(ProductService $products, StockQuery $stock, StockMovementQuery $moves): View
     {
         $this->authorize('product.view');
         $user = auth()->user();
         $p = $products->find($this->productId, $user);
 
+        $showStock = $user->can('stock.view');
+        $lots = collect();
+        $recent = collect();
+        $total = null;
+        $status = 'ok';
+        if ($showStock) {
+            $total = $stock->totals([$p->id])[$p->id]['qty'] ?? '0';
+            $status = $stock->status($p, (string) $total);
+            // Read the lots straight from the model: the writer's lotsFor() needs a transaction.
+            $lots = StockLot::query()->where('product_id', $p->id)->where('quantity', '<>', 0)->orderByRaw('expiry_date is null')->orderBy('expiry_date')->orderBy('id')->get();
+            $recent = $moves->search(['product_id' => $p->id], 10)->getCollection();
+        }
+
         return view('livewire.products.show', [
+            'showStock' => $showStock,
+            'lots' => $lots,
+            'recent' => $recent,
+            'stockTotal' => $total,
+            'stockStatus' => $status,
+            'moveUsers' => User::query()->whereIn('id', $recent->pluck('created_by')->unique())->pluck('name', 'id'),
+            'baseUnit' => ($p->units->firstWhere('is_base', true) ?? $p->units->first())?->unit_name,
             'p' => $p,
             'units' => $p->units->sortByDesc('is_base')->values(),
             'history' => $products->priceHistory($p)->loadMissing('user'),

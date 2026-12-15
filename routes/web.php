@@ -12,6 +12,7 @@ use App\Livewire\Products;
 use App\Livewire\Purchases;
 use App\Livewire\Retailers;
 use App\Livewire\Settings;
+use App\Livewire\Stock;
 use App\Livewire\SupplierPayments;
 use App\Livewire\Suppliers;
 use App\Models\Role;
@@ -103,6 +104,12 @@ Route::middleware(['auth', NoStore::class])->group(function () {
     Route::get('/purchases/{purchase}', Purchases\Show::class)->name('purchases.show')->middleware('can:purchase.view');
     Route::get('/supplier-payments', SupplierPayments\Index::class)->name('supplier-payments.index')->middleware('can:supplier_payment.view');
     Route::get('/supplier-payments/create', SupplierPayments\Form::class)->name('supplier-payments.create')->middleware('can:supplier_payment.create');
+
+    // Stock (spec 011). No write routes for movements on purpose. Livewire actions re-check permissions.
+    Route::get('/stock', Stock\Index::class)->name('stock.index')->middleware('can:stock.view');
+    Route::get('/stock/movements', Stock\Movements::class)->name('stock.movements')->middleware('can:stock.view');
+    Route::get('/stock/counts', Stock\Counts::class)->name('stock.counts')->middleware('can:stock.adjust');
+    Route::get('/stock/damages', Stock\Damages::class)->name('stock.damages')->middleware('can:damage.create');
 
     if (app()->environment('local')) {
         Route::view('/dev/components', 'dev.components');

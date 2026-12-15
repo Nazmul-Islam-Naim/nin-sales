@@ -2,9 +2,10 @@
 
 namespace App\Livewire\Products;
 
-// contract: 006-product-master v1
+// contract: 006-product-master v1; stock column: contract: 011-stock v1
 
 use App\Domain\Products\ProductService;
+use App\Domain\Stock\StockQuery;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
@@ -50,7 +51,7 @@ class Index extends Component
         $term = trim($this->search);
         $q = Product::query()
             // avg_cost is deliberately never selected here; cost goes through ProductService::costFor only.
-            ->select(['id', 'sku', 'name_en', 'name_bn', 'category_id', 'brand_id', 'track_expiry', 'is_active', 'image_path'])
+            ->select(['id', 'sku', 'name_en', 'name_bn', 'category_id', 'brand_id', 'min_stock', 'track_expiry', 'is_active', 'image_path'])
             ->with(['category:id,name_bn,name_en', 'brand:id,name', 'units' => fn ($u) => $u->orderByDesc('is_base')->orderBy('qty_in_base')])
             ->orderBy('name_en');
 
@@ -75,7 +76,7 @@ class Index extends Component
         return $q;
     }
 
-    public function render(ProductService $products): View
+    public function render(ProductService $products, StockQuery $stock): View
     {
         $this->authorize('product.view');
         $user = auth()->user();
@@ -88,7 +89,19 @@ class Index extends Component
             }
         }
 
+        // One grouped query for the whole page, only for users who may see stock.
+        $showStock = $user->can('stock.view');
+        $totals = $showStock ? $stock->totals($list->pluck('id')->all()) : [];
+        $stockStatus = [];
+        foreach ($list as $p) {
+            $totals[$p->id] ??= ['qty' => '0', 'lots' => 0, 'nearest_expiry' => null]; // no lot yet = zero stock
+            $stockStatus[$p->id] = $showStock ? $stock->status($p, (string) $totals[$p->id]['qty']) : 'ok';
+        }
+
         return view('livewire.products.index', [
+            'showStock' => $showStock,
+            'totals' => $totals,
+            'stockStatus' => $stockStatus,
             'products' => $list,
             'costs' => $costs,
             'showCost' => $showCost,

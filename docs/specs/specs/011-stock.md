@@ -1,7 +1,7 @@
 ---
 id: 011
 title: Stock
-status: draft
+status: built
 date: 2026-12-10
 instruction: docs/specs/instructions/011-stock.md
 ---
