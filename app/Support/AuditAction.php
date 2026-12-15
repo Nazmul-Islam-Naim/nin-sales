@@ -75,6 +75,10 @@ final class AuditAction
 
     public const INVOICE_PRINTED = 'invoice.printed';
 
+    public const PRINTER_PROFILE_SAVED = 'printer_profile.saved';
+
+    public const PRINTER_PROFILE_DELETED = 'printer_profile.deleted';
+
     public const CREDIT_NOTE_VOIDED = 'credit_note.voided';
 
     public const SUPPLIER_RETURN_VOIDED = 'supplier_return.voided';

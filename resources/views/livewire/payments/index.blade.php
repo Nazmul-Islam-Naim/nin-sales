@@ -1,4 +1,4 @@
-{{-- contract: 013-payment-collection v1 --}}
+{{-- contract: 013-payment-collection v1 · print: 015-print-and-printer-profiles v1 --}}
 <div>
   <x-page-header :title="__('payments.title.index')" :subtitle="__('payments.subtitle.index')">
     @if ($canCreate)<x-button variant="primary" href="/payments/create"><x-icon name="plus" />{{ __('payments.actions.add') }}</x-button>@endif
@@ -86,7 +86,7 @@
                 @endif
               </x-table.td>
               <x-table.td class="break-words">{{ $users[$pay->created_by] ?? '' }}</x-table.td>
-              <x-table.td right>@if ($canReverse && ! $rev)<x-button variant="danger" wire:click="openReverse({{ $pay->id }})">{{ __('payments.actions.reverse') }}</x-button>@endif</x-table.td>
+              <x-table.td right><div class="flex justify-end gap-2"><x-print-button route="payments.receipt" :param="$pay->payment_no" :label="__('payments.actions.print_receipt')" />@if ($canReverse && ! $rev)<x-button variant="danger" wire:click="openReverse({{ $pay->id }})">{{ __('payments.actions.reverse') }}</x-button>@endif</div></x-table.td>
             </tr>
           @endforeach
         </x-table>

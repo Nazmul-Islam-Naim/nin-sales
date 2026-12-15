@@ -4,6 +4,7 @@ namespace App\Livewire\Settings;
 
 // contract: 025-settings-and-company-profile v1
 
+use App\Domain\Printing\PrinterProfileService;
 use App\Domain\Settings\BackupService;
 use App\Domain\Settings\SettingService;
 use App\Support\Numeric;
@@ -18,7 +19,7 @@ class Hub extends Component
         abort_unless(Gate::any(['settings.view', 'settings.manage']), 403);
     }
 
-    public function render(SettingService $settings, BackupService $backups): View
+    public function render(SettingService $settings, BackupService $backups, PrinterProfileService $printers): View
     {
         abort_unless(Gate::any(['settings.view', 'settings.manage']), 403);
         $can = fn (string $p) => auth()->user()->can($p);
@@ -35,7 +36,7 @@ class Hub extends Component
             ['users', 'user', '/users', 'user.manage', null],
             ['roles', 'key', '/roles', 'role.manage', null],
             ['vat', 'card', null, 'settings.vat', __('settings.hub.tax_mode', ['mode' => __('settings.tax_modes.'.$tax)])],
-            ['printer', 'doc', null, 'settings.printer', null],
+            ['printer', 'doc', '/settings/printer', 'settings.printer', $can('settings.printer') ? __('printing.hub_status', ['name' => $printers->default()->name]) : null],
         ];
 
         return view('livewire.settings.hub', [

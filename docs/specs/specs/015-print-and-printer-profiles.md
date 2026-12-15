@@ -1,7 +1,7 @@
 ---
 id: 015
 title: Print and printer profiles
-status: draft
+status: built
 date: 2026-12-10
 instruction: docs/specs/instructions/015-print-and-printer-profiles.md
 ---

@@ -5,6 +5,7 @@ use App\Http\Controllers\BackupController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\PrintController;
 use App\Http\Middleware\CanAny;
 use App\Http\Middleware\NoStore;
 use App\Livewire\Accounts;
@@ -63,6 +64,13 @@ Route::middleware(['auth', NoStore::class])->group(function () {
         Route::get('/settings/company', Settings\Company::class)->name('settings.company');
         Route::get('/settings/security', Settings\Security::class)->name('settings.security');
     });
+    // Printing (spec 015). Fixed path (test) before the parameterised ones; the controller records each real print.
+    Route::get('/settings/printer/test', [PrintController::class, 'test'])->name('settings.printer.test')->middleware('can:settings.printer');
+    Route::get('/settings/printer', Settings\Printer::class)->name('settings.printer')->middleware('can:settings.printer');
+    Route::get('/invoices/{invoice}/print', [PrintController::class, 'invoice'])->name('invoices.print')->middleware('can:invoice.print');
+    Route::get('/payments/{payment}/receipt', [PrintController::class, 'receipt'])->name('payments.receipt')->middleware('can:invoice.print');
+    Route::get('/credit-notes/{credit_note}/print', [PrintController::class, 'creditNote'])->name('credit-notes.print')->middleware('can:invoice.print');
+
     Route::middleware('can:settings.backup')->group(function () {
         Route::get('/settings/backup', Settings\Backup::class)->name('settings.backup');
         Route::get('/settings/backup/{name}/download', [BackupController::class, 'download'])->name('settings.backup.download');

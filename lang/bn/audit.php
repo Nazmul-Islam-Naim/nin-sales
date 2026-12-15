@@ -95,6 +95,8 @@ return [
         'invoice.price_changed' => 'ইনভয়েসে দাম বদল',
         'invoice.voided' => 'ইনভয়েস বাতিল',
         'invoice.printed' => 'ইনভয়েস প্রিন্ট',
+        'printer_profile.saved' => 'প্রিন্টার প্রোফাইল সংরক্ষণ',
+        'printer_profile.deleted' => 'প্রিন্টার প্রোফাইল মোছা',
         'product.price_changed' => 'পণ্যের দাম বদল',
         'product.cost_changed' => 'পণ্যের কেনা দাম বদল',
         'product.created' => 'পণ্য তৈরি',

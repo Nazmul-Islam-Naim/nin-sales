@@ -1,4 +1,4 @@
-{{-- contract: 013-payment-collection v1 --}}
+{{-- contract: 013-payment-collection v1 · print: 015-print-and-printer-profiles v1 --}}
 @php
   $money = fn ($v) => (float) $v < 0 ? '−'.\App\Support\Money::format(ltrim((string) $v, '-')) : \App\Support\Money::format($v);
 @endphp
@@ -13,7 +13,7 @@
       <p role="status" class="flex items-start gap-2 text-ok font-semibold"><x-icon name="check" class="mt-0.5 shrink-0" />{{ __('payments.title.done') }}: <span class="tnum">{{ $savedNo }}</span></p>
       <div class="mt-4 flex flex-wrap gap-3">
         <x-button variant="primary" wire:click="newCollection"><x-icon name="plus" />{{ __('payments.actions.new_collection') }}</x-button>
-        @if ($canPrint)<x-button href="{{ route('payments.receipt', $savedNo) }}"><x-icon name="doc" />{{ __('payments.actions.print_receipt') }}</x-button>@endif
+        @if ($canPrint)<x-print-button route="payments.receipt" :param="$savedNo" :label="__('payments.actions.print_receipt')" />@endif
         <x-button href="/payments">{{ __('payments.actions.back') }}</x-button>
       </div>
     </x-card>

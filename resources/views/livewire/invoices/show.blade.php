@@ -1,4 +1,4 @@
-{{-- contract: 012-order-and-invoice v1 --}}
+{{-- contract: 012-order-and-invoice v1 · print: 015-print-and-printer-profiles v1 --}}
 @php
   $isVoid = $inv->status === 'void';
   $due = bcsub((string) $inv->total, (string) $inv->paid_amount, 2);
@@ -13,7 +13,7 @@
 <div>
   <x-page-header :title="$inv->invoice_no" :subtitle="($retailer->shop_name ?? '').' · '.\App\Support\Numeric::format($inv->invoice_date, 'date')">
     <x-button href="/invoices"><x-icon name="chevron-down" class="rotate-90" />{{ __('invoices.actions.back') }}</x-button>
-    @if ($has('invoices.print'))<x-button href="{{ route('invoices.print', $inv->id) }}"><x-icon name="doc" />{{ __('invoices.actions.print') }}</x-button>@endif
+    <x-print-button route="invoices.print" :param="$inv->id" />
     @if (! $isVoid && $has('credit-notes.create'))<x-button href="{{ route('credit-notes.create', ['invoice' => $inv->id]) }}">{{ __('invoices.actions.return') }}</x-button>@endif
     @if (! $isVoid && $has('deliveries.create'))<x-button href="{{ route('deliveries.create', ['invoice' => $inv->id]) }}"><x-icon name="truck" />{{ __('invoices.actions.delivery') }}</x-button>@endif
     @if ($canVoid)<x-button variant="danger" wire:click="openVoid">{{ __('invoices.actions.void') }}</x-button>@endif

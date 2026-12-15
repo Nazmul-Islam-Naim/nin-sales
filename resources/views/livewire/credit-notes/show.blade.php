@@ -1,4 +1,4 @@
-{{-- contract: 014-retailer-return-credit-note v1 --}}
+{{-- contract: 014-retailer-return-credit-note v1 · print: 015-print-and-printer-profiles v1 --}}
 @php
   $isVoid = $cn->status === 'void';
   $money = fn ($v) => (float) $v < 0 ? '−'.\App\Support\Money::format(ltrim((string) $v, '-')) : \App\Support\Money::format($v);
@@ -13,6 +13,7 @@
 <div>
   <x-page-header :title="$cn->credit_note_no" :subtitle="($retailer->shop_name ?? '').' · '.\App\Support\Numeric::format($cn->note_date, 'date')">
     <x-button href="/credit-notes"><x-icon name="chevron-down" class="rotate-90" />{{ __('credit_notes.actions.back') }}</x-button>
+    <x-print-button route="credit-notes.print" :param="$cn->credit_note_no" />
     @if ($canVoid)<x-button variant="danger" wire:click="openVoid">{{ __('credit_notes.actions.void') }}</x-button>@endif
   </x-page-header>
 

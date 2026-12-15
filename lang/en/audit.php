@@ -95,6 +95,8 @@ return [
         'invoice.price_changed' => 'Invoice price changed',
         'invoice.voided' => 'Invoice voided',
         'invoice.printed' => 'Invoice printed',
+        'printer_profile.saved' => 'Printer profile saved',
+        'printer_profile.deleted' => 'Printer profile deleted',
         'product.price_changed' => 'Product price changed',
         'product.cost_changed' => 'Product cost changed',
         'product.created' => 'Product created',
