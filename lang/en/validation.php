@@ -40,6 +40,7 @@ return [
         'sku' => 'SKU', 'name_en' => 'English name', 'name_bn' => 'Bangla name', 'category_id' => 'category', 'brand_id' => 'brand',
         'min_stock' => 'minimum stock', 'unit_name' => 'unit name', 'qty_in_base' => 'quantity in base unit', 'mrp' => 'MRP',
         'wholesale_price' => 'wholesale price', 'barcode' => 'barcode', 'description' => 'description', 'image' => 'image',
+        'shop_name' => 'shop name', 'owner_name' => 'owner name', 'address' => 'address', 'area_id' => 'area', 'credit_limit' => 'credit limit', 'opening_due' => 'opening due', 'opening_date' => 'opening due date', 'opening_due_reason' => 'reason',
         'density' => 'row density',
     ],
 ];

@@ -9,7 +9,7 @@ return [
         ['key' => 'order', 'label' => 'nav.order', 'url' => '#', 'icon' => 'doc', 'group' => 'main', 'permission' => 'order.create'],
         ['key' => 'pos', 'label' => 'nav.pos', 'url' => '#', 'icon' => 'cart', 'group' => 'main', 'permission' => 'pos.use'],
         ['key' => 'deposit', 'label' => 'nav.deposit', 'url' => '#', 'icon' => 'cash', 'group' => 'main', 'permission' => 'deposit.view'],
-        ['key' => 'retailer', 'label' => 'nav.retailer', 'url' => '#', 'icon' => 'store', 'group' => 'business', 'permission' => 'retailer.view'],
+        ['key' => 'retailer', 'label' => 'nav.retailer', 'url' => '/retailers', 'icon' => 'store', 'group' => 'business', 'permission' => 'retailer.view'],
         ['key' => 'product', 'label' => 'nav.product', 'url' => '/products', 'icon' => 'box', 'group' => 'business', 'permission' => 'product.view'],
         ['key' => 'delivery', 'label' => 'nav.delivery', 'url' => '#', 'icon' => 'truck', 'group' => 'business', 'permission' => 'delivery.view'],
         ['key' => 'purchase', 'label' => 'nav.purchase', 'url' => '#', 'icon' => 'in', 'group' => 'business', 'permission' => 'purchase.view'],

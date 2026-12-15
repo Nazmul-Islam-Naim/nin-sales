@@ -8,6 +8,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Middleware\CanAny;
 use App\Http\Middleware\NoStore;
 use App\Livewire\Products;
+use App\Livewire\Retailers;
 use App\Livewire\Settings;
 use App\Models\Role;
 use App\Models\User;
@@ -68,6 +69,14 @@ Route::middleware(['auth', NoStore::class])->group(function () {
         Route::get('/products/{product}/edit', Products\Form::class)->name('products.edit')->whereNumber('product');
     });
     Route::get('/products/{product}', Products\Show::class)->name('products.show')->middleware('can:product.view')->whereNumber('product');
+
+    // /retailers/create before {retailer}. Livewire actions re-check permissions.
+    Route::middleware('can:retailer.view')->get('/retailers', Retailers\Index::class)->name('retailers.index');
+    Route::middleware('can:retailer.update')->group(function () {
+        Route::get('/retailers/create', Retailers\Form::class)->name('retailers.create');
+        Route::get('/retailers/{retailer}/edit', Retailers\Form::class)->name('retailers.edit')->whereNumber('retailer');
+    });
+    Route::get('/retailers/{retailer}', Retailers\Show::class)->name('retailers.show')->middleware('can:retailer.view')->whereNumber('retailer');
 
     if (app()->environment('local')) {
         Route::view('/dev/components', 'dev.components');

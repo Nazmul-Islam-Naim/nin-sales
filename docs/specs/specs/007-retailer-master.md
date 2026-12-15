@@ -1,7 +1,7 @@
 ---
 id: 007
 title: Retailer master
-status: draft
+status: built
 date: 2026-12-10
 instruction: docs/specs/instructions/007-retailer-master.md
 ---

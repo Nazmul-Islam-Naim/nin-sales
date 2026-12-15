@@ -8,7 +8,7 @@
 | 004 | User management | instructions/004-user-management.md | specs/004-user-management.md | creates | 2026-12-10 (built 2026-12-14) |
 | 005 | Audit log | instructions/005-audit-log.md | specs/005-audit-log.md | creates | 2026-12-10 (built 2026-12-14) |
 | 006 | Product master | instructions/006-product-master.md | specs/006-product-master.md | creates | 2026-12-10 (built 2026-12-14) |
-| 007 | Retailer master | instructions/007-retailer-master.md | specs/007-retailer-master.md | creates | 2026-12-10 |
+| 007 | Retailer master | instructions/007-retailer-master.md | specs/007-retailer-master.md | creates | 2026-12-10 (built 2026-12-15) |
 | 008 | Supplier master | instructions/008-supplier-master.md | specs/008-supplier-master.md | creates | 2026-12-10 |
 | 009 | Cash and bank accounts | instructions/009-cash-bank-accounts.md | specs/009-cash-bank-accounts.md | creates | 2026-12-10 |
 | 010 | Purchase and supplier payment | instructions/010-purchase-and-supplier-payment.md | specs/010-purchase-and-supplier-payment.md | creates | 2026-12-10 |

@@ -1,0 +1,198 @@
+<?php
+
+namespace App\Livewire\Retailers;
+
+// contract: 007-retailer-master v1
+
+use App\Domain\Retailers\RetailerRuleException;
+use App\Domain\Retailers\RetailerService;
+use App\Models\Area;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
+use Livewire\Component;
+
+class Form extends Component
+{
+    /** service keys => component property, so service errors land on the right field */
+    private const MAP = [
+        'shop_name' => 'shopName', 'owner_name' => 'ownerName', 'phone' => 'phone', 'address' => 'address', 'area_id' => 'areaId',
+        'credit_limit' => 'creditLimit', 'opening_due' => 'openingDue', 'opening_date' => 'openingDate',
+        'reason' => 'reason', 'opening_due_reason' => 'reason',
+    ];
+
+    #[Locked]
+    public ?int $retailerId = null;
+
+    public string $code = '';
+
+    public string $shopName = '';
+
+    public string $ownerName = '';
+
+    public string $phone = '';
+
+    public string $address = '';
+
+    public string $areaId = '';
+
+    public string $creditLimit = '0';
+
+    public string $openingDue = '0';
+
+    public string $openingDate = '';
+
+    public bool $isActive = true;
+
+    public string $reason = '';
+
+    /** values as loaded; used to decide whether the reason field is needed and to ignore forged credit limit input */
+    #[Locked]
+    public string $origLimit = '0';
+
+    #[Locked]
+    public string $origDue = '0';
+
+    public function mount(mixed $retailer = null): void
+    {
+        $this->authorize('retailer.update');
+        if ($retailer !== null) {
+            $this->load((int) (is_object($retailer) ? $retailer->getKey() : $retailer));
+        }
+    }
+
+    private function load(int $id): void
+    {
+        $r = app(RetailerService::class)->find($id);
+        $this->retailerId = (int) $r->id;
+        $this->code = (string) $r->code;
+        $this->shopName = (string) $r->shop_name;
+        $this->ownerName = (string) $r->owner_name;
+        $this->phone = (string) $r->phone;
+        $this->address = (string) $r->address;
+        $this->areaId = (string) ($r->area_id ?? '');
+        $this->creditLimit = $this->origLimit = (string) $r->credit_limit;
+        $this->openingDue = $this->origDue = (string) $r->opening_due;
+        $this->openingDate = $r->opening_date ? $r->opening_date->format('Y-m-d') : '';
+        $this->isActive = (bool) $r->is_active;
+        $this->reason = '';
+    }
+
+    /** Accept Bangla digits and thousands separators in numeric inputs. */
+    private function num(string $v): string
+    {
+        return str_replace(',', '', strtr(trim($v), ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9']));
+    }
+
+    private function dueChanged(): bool
+    {
+        $n = $this->num($this->openingDue);
+
+        return $this->retailerId !== null && is_numeric($n) && number_format((float) $n, 2, '.', '') !== number_format((float) $this->origDue, 2, '.', '');
+    }
+
+    #[On('area-created')]
+    public function selectArea(int $id): void
+    {
+        $this->areaId = (string) $id;
+    }
+
+    protected function rules(): array
+    {
+        return [
+            'shopName' => ['required', 'string', 'max:150'],
+            'ownerName' => ['nullable', 'string', 'max:100'],
+            'phone' => ['required', 'string', 'max:20'],
+            'address' => ['nullable', 'string', 'max:255'],
+            'areaId' => ['nullable', 'integer', 'exists:areas,id,deleted_at,NULL'],
+            'creditLimit' => ['required', 'numeric', 'min:0', 'max:999999999999.99'],
+            'openingDue' => ['required', 'numeric', 'min:-999999999999.99', 'max:999999999999.99'],
+            'openingDate' => ['nullable', 'date'],
+            'reason' => [$this->dueChanged() ? 'required' : 'nullable', 'string', 'max:255'],
+        ];
+    }
+
+    protected function validationAttributes(): array
+    {
+        return [
+            'shopName' => __('retailers.shop_name'), 'ownerName' => __('retailers.owner_name'), 'phone' => __('retailers.phone'),
+            'address' => __('retailers.address'), 'areaId' => __('retailers.area'), 'creditLimit' => __('retailers.credit_limit'),
+            'openingDue' => __('retailers.opening_due'), 'openingDate' => __('retailers.opening_date'), 'reason' => __('retailers.reason'),
+        ];
+    }
+
+    public function save(RetailerService $svc): void
+    {
+        $this->authorize('retailer.update');
+        $this->resetErrorBag();
+        $canLimit = auth()->user()->can('retailer.credit_limit');
+        $this->creditLimit = $canLimit ? $this->num($this->creditLimit) : ($this->retailerId === null ? '0' : $this->origLimit); // forged input ignored
+        $this->openingDue = $this->num($this->openingDue);
+        $this->phone = trim($this->phone);
+        try {
+            $this->validate();
+        } catch (ValidationException $e) {
+            $this->setErrorBag($e->validator->errors());
+            $this->addError('form', __('retailers.save_failed'));
+
+            return;
+        }
+
+        $data = [
+            'shop_name' => trim($this->shopName),
+            'owner_name' => trim($this->ownerName) ?: null,
+            'phone' => $this->phone,
+            'address' => trim($this->address) ?: null,
+            'area_id' => $this->areaId !== '' ? (int) $this->areaId : null,
+            'credit_limit' => $this->creditLimit,
+            'opening_due' => $this->openingDue,
+            'opening_date' => $this->openingDate !== '' ? $this->openingDate : null,
+            'is_active' => $this->isActive,
+        ];
+        $user = auth()->user();
+        try {
+            if ($this->retailerId === null) {
+                $r = $svc->create($data, $user);
+                $created = true;
+            } else {
+                $r = $svc->update($svc->find($this->retailerId), $data, $this->dueChanged() ? trim($this->reason) : null, $user);
+                $created = false;
+            }
+        } catch (ValidationException $e) {
+            foreach ($e->errors() as $key => $msgs) {
+                $this->addError(self::MAP[$key] ?? 'form', $msgs[0]);
+            }
+
+            return;
+        } catch (AuthorizationException) {
+            $this->addError('form', __('retailers.limit_forbidden'));
+
+            return;
+        } catch (RetailerRuleException $e) {
+            $this->addError('form', __($e->getMessage()));
+
+            return;
+        }
+
+        $this->load((int) $r->id);
+        if ($created) {
+            $this->js("history.replaceState(null, '', '/retailers/{$this->retailerId}/edit')");
+        }
+        $this->dispatch('toast', type: 'ok', message: __($created ? 'retailers.created' : 'retailers.saved'));
+    }
+
+    public function render(RetailerService $svc): View
+    {
+        $this->authorize('retailer.update');
+        $dup = trim($this->shopName) !== '' ? $svc->duplicateHint(trim($this->shopName), $this->areaId !== '' ? (int) $this->areaId : null, $this->retailerId) : null;
+
+        return view('livewire.retailers.form', [
+            'areas' => Area::query()->orderBy('name')->get(['id', 'name']),
+            'canLimit' => auth()->user()->can('retailer.credit_limit'),
+            'needReason' => $this->dueChanged(),
+            'dup' => $dup,
+        ])->extends('layouts.app')->layoutData(['title' => __($this->retailerId ? 'retailers.edit_title' : 'retailers.create_title')]);
+    }
+}

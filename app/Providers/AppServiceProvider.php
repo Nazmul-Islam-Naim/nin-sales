@@ -4,14 +4,18 @@ namespace App\Providers;
 
 use App\Domain\Products\NoProductUsage;
 use App\Domain\Products\ProductUsage;
+use App\Domain\Retailers\BalanceSourceRegistry;
+use App\Domain\Retailers\OpeningDueSource;
 use App\Domain\Settings\SettingService;
 use App\Models\AuditLog;
+use App\Models\Area;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\LoginLog;
 use App\Models\Permission;
 use App\Models\Product;
 use App\Models\ProductUnit;
+use App\Models\Retailer;
 use App\Models\Role;
 use App\Models\Setting;
 use App\Models\User;
@@ -29,6 +33,13 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(ProductUsage::class, NoProductUsage::class); // spec 006: replaced when invoices/purchases exist
+        // spec 007: later specs (invoice, payment, credit note) call ->register() on this registry from their own provider
+        $this->app->singleton(BalanceSourceRegistry::class, function () {
+            $r = new BalanceSourceRegistry;
+            $r->register(new OpeningDueSource);
+
+            return $r;
+        });
         $this->app->singleton(SettingService::class); // request-local cache lives on the instance
     }
 
@@ -42,6 +53,7 @@ class AppServiceProvider extends ServiceProvider
             'user' => User::class, 'role' => Role::class, 'permission' => Permission::class,
             'audit_log' => AuditLog::class, 'login_log' => LoginLog::class, 'setting' => Setting::class,
             'product' => Product::class, 'product_unit' => ProductUnit::class, 'category' => Category::class, 'brand' => Brand::class,
+            'retailer' => Retailer::class, 'area' => Area::class,
         ]);
 
         // docs/deploy.md: behind a proxy set TRUSTED_PROXIES so the real client IP is logged and throttled

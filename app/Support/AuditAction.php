@@ -125,6 +125,22 @@ final class AuditAction
 
     public const BRAND_DELETED = 'brand.deleted';
 
+    public const RETAILER_CREATED = 'retailer.created';
+
+    public const RETAILER_UPDATED = 'retailer.updated';
+
+    public const RETAILER_DEACTIVATED = 'retailer.deactivated';
+
+    public const RETAILER_REACTIVATED = 'retailer.reactivated';
+
+    public const RETAILER_DELETED = 'retailer.deleted';
+
+    public const AREA_CREATED = 'area.created';
+
+    public const AREA_UPDATED = 'area.updated';
+
+    public const AREA_DELETED = 'area.deleted';
+
     /** @return list<string> */
     public static function all(): array
     {
