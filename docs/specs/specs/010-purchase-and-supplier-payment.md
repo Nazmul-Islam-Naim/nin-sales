@@ -1,7 +1,7 @@
 ---
 id: 010
 title: Purchase and supplier payment
-status: draft
+status: built
 date: 2026-12-10
 instruction: docs/specs/instructions/010-purchase-and-supplier-payment.md
 ---

@@ -9,8 +9,10 @@ use App\Http\Middleware\CanAny;
 use App\Http\Middleware\NoStore;
 use App\Livewire\Accounts;
 use App\Livewire\Products;
+use App\Livewire\Purchases;
 use App\Livewire\Retailers;
 use App\Livewire\Settings;
+use App\Livewire\SupplierPayments;
 use App\Livewire\Suppliers;
 use App\Models\Role;
 use App\Models\User;
@@ -94,6 +96,13 @@ Route::middleware(['auth', NoStore::class])->group(function () {
     Route::get('/accounts/transfers', Accounts\Transfers::class)->name('transfers.index')->middleware('can:account.transfer');
     Route::get('/accounts/{account}/edit', Accounts\Form::class)->name('accounts.edit')->middleware('can:account.manage')->whereNumber('account');
     Route::get('/accounts/{account}', Accounts\Show::class)->name('accounts.show')->middleware('can:account.view')->whereNumber('account');
+
+    // Purchases and supplier payments (spec 010). Fixed paths before {purchase}. No edit/delete route exists on purpose.
+    Route::middleware('can:purchase.view')->get('/purchases', Purchases\Index::class)->name('purchases.index');
+    Route::get('/purchases/create', Purchases\Form::class)->name('purchases.create')->middleware('can:purchase.create');
+    Route::get('/purchases/{purchase}', Purchases\Show::class)->name('purchases.show')->middleware('can:purchase.view');
+    Route::get('/supplier-payments', SupplierPayments\Index::class)->name('supplier-payments.index')->middleware('can:supplier_payment.view');
+    Route::get('/supplier-payments/create', SupplierPayments\Form::class)->name('supplier-payments.create')->middleware('can:supplier_payment.create');
 
     if (app()->environment('local')) {
         Route::view('/dev/components', 'dev.components');

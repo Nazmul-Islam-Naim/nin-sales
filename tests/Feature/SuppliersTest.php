@@ -172,11 +172,13 @@ class SuppliersTest extends TestCase
         $s = $this->supplier(['opening_due' => '50']);
         app(SupplierBalanceSourceRegistry::class)->register(new FakeSupplierSource('10.00', '0.00'));
         $sources = app(SupplierBalanceSourceRegistry::class)->all();
-        $this->assertCount(2, $sources);
+        $this->assertCount(4, $sources); // opening due, purchase and payment (spec 010), fake
         foreach ($sources as $src) {
             $rows = iterator_to_array($src->entries($s->id, Carbon::parse('2000-01-01'), Carbon::parse('2099-01-01')), false);
             $this->assertContainsOnlyInstancesOf(LedgerEntry::class, $rows);
-            $this->assertNotEmpty($rows);
+            if ($src instanceof \App\Domain\Suppliers\SupplierOpeningDueSource || $src instanceof FakeSupplierSource) {
+                $this->assertNotEmpty($rows); // purchase and payment sources have no rows for this supplier
+            }
         }
     }
 

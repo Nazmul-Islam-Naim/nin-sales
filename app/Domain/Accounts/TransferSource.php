@@ -43,7 +43,7 @@ class TransferSource implements AccountBalanceSource
     {
         $transfers = AccountTransfer::with(['from:id,name', 'to:id,name'])
             ->where(fn ($q) => $q->whereIn('from_account_id', $ids)->orWhereIn('to_account_id', $ids))
-            ->whereBetween('transfer_date', [$from->toDateString(), $to->toDateString()])
+            ->whereDate('transfer_date', '>=', $from->toDateString())->whereDate('transfer_date', '<=', $to->toDateString())
             ->orderBy('transfer_date')->orderBy('id')->get();
 
         foreach ($transfers as $t) {
