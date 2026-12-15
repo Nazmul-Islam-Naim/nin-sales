@@ -1,7 +1,7 @@
 ---
 id: 013
 title: Payment collection
-status: draft
+status: built
 date: 2026-12-10
 instruction: docs/specs/instructions/013-payment-collection.md
 ---

@@ -9,6 +9,7 @@ use App\Http\Middleware\CanAny;
 use App\Http\Middleware\NoStore;
 use App\Livewire\Accounts;
 use App\Livewire\Invoices;
+use App\Livewire\Payments;
 use App\Livewire\Products;
 use App\Livewire\Purchases;
 use App\Livewire\Retailers;
@@ -116,6 +117,10 @@ Route::middleware(['auth', NoStore::class])->group(function () {
     Route::get('/invoices', Invoices\Index::class)->name('invoices.index')->middleware('can:invoice.view');
     Route::get('/orders/create', Invoices\Form::class)->name('orders.create')->middleware('can:invoice.create');
     Route::get('/invoices/{invoice}', Invoices\Show::class)->name('invoices.show')->middleware('can:invoice.view');
+
+    // Payment collection (spec 013). No edit/update/delete route exists on purpose; fixed path only.
+    Route::get('/payments', Payments\Index::class)->name('payments.index')->middleware('can:payment.view');
+    Route::get('/payments/create', Payments\Form::class)->name('payments.create')->middleware('can:payment.create');
 
     if (app()->environment('local')) {
         Route::view('/dev/components', 'dev.components');

@@ -191,7 +191,7 @@ class RetailersTest extends TestCase
         foreach (app(BalanceSourceRegistry::class)->all() as $s) {
             $rows = iterator_to_array($s->entries($r->id, Carbon::parse('2000-01-01'), Carbon::parse('2099-01-01')), false);
             $this->assertContainsOnlyInstancesOf(LedgerEntry::class, $rows);
-            $s instanceof \App\Domain\Invoices\InvoiceSource || $this->assertNotEmpty($rows); // spec 012: no invoice yet => no rows
+            $s instanceof \App\Domain\Invoices\InvoiceSource || $s instanceof \App\Domain\Payments\PaymentSource || $this->assertNotEmpty($rows); // specs 012/013: no invoice or payment yet => no rows
         }
     }
 

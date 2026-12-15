@@ -14,7 +14,7 @@
 | 010 | Purchase and supplier payment | instructions/010-purchase-and-supplier-payment.md | specs/010-purchase-and-supplier-payment.md | creates | 2026-12-10 (built 2026-12-15) |
 | 011 | Stock | instructions/011-stock.md | specs/011-stock.md | creates | 2026-12-10 (built 2026-12-15) |
 | 012 | Order and invoice | instructions/012-order-and-invoice.md | specs/012-order-and-invoice.md | creates | 2026-12-10 (built 2026-12-15) |
-| 013 | Payment collection | instructions/013-payment-collection.md | specs/013-payment-collection.md | creates | 2026-12-10 |
+| 013 | Payment collection | instructions/013-payment-collection.md | specs/013-payment-collection.md | creates | 2026-12-10 (built 2026-12-15) |
 | 014 | Retailer return and credit note | instructions/014-retailer-return-credit-note.md | specs/014-retailer-return-credit-note.md | creates | 2026-12-10 |
 | 015 | Print and printer profiles | instructions/015-print-and-printer-profiles.md | specs/015-print-and-printer-profiles.md | creates | 2026-12-10 |
 | 016 | POS (counter billing) | instructions/016-pos.md | specs/016-pos.md | creates | 2026-12-10 |
