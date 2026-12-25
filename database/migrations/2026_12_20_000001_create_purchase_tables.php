@@ -12,7 +12,7 @@ return new class extends Migration
         Schema::create('purchases', function (Blueprint $table) {
             $table->id();
             $table->string('purchase_no', 30)->unique();
-            $table->foreignId('supplier_id')->constrained('suppliers')->index();
+            $table->foreignId('supplier_id')->index()->constrained('suppliers');
             $table->date('purchase_date')->index();
             $table->string('supplier_invoice_no', 50)->nullable()->index();
             $table->decimal('subtotal', 14, 2);
@@ -31,7 +31,7 @@ return new class extends Migration
 
         Schema::create('purchase_items', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('purchase_id')->constrained('purchases')->index();
+            $table->foreignId('purchase_id')->index()->constrained('purchases');
             $table->foreignId('product_unit_id')->constrained('product_units');
             $table->decimal('quantity', 14, 3);
             $table->decimal('base_qty', 14, 3);
@@ -46,7 +46,7 @@ return new class extends Migration
         Schema::create('supplier_payments', function (Blueprint $table) {
             $table->id();
             $table->string('payment_no', 30)->unique();
-            $table->foreignId('supplier_id')->constrained('suppliers')->index();
+            $table->foreignId('supplier_id')->index()->constrained('suppliers');
             $table->foreignId('purchase_id')->nullable()->constrained('purchases');
             $table->decimal('amount', 14, 2);
             $table->foreignId('account_id')->constrained('accounts');

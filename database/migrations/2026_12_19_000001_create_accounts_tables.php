@@ -27,8 +27,8 @@ return new class extends Migration
         Schema::create('account_transfers', function (Blueprint $table) {
             $table->id();
             $table->string('transfer_no', 30)->unique();
-            $table->foreignId('from_account_id')->constrained('accounts')->index();
-            $table->foreignId('to_account_id')->constrained('accounts')->index();
+            $table->foreignId('from_account_id')->index()->constrained('accounts');
+            $table->foreignId('to_account_id')->index()->constrained('accounts');
             $table->decimal('amount', 14, 2);
             $table->date('transfer_date')->index();
             $table->enum('status', ['active', 'void'])->default('active')->index();

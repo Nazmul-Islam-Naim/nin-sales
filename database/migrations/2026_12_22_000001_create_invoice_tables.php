@@ -53,8 +53,8 @@ return new class extends Migration
 
         Schema::create('invoice_items', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('invoice_id')->constrained('invoices')->index();
-            $table->foreignId('product_unit_id')->constrained('product_units')->index();
+            $table->foreignId('invoice_id')->index()->constrained('invoices');
+            $table->foreignId('product_unit_id')->index()->constrained('product_units');
             $table->foreignId('stock_lot_id')->nullable()->constrained('stock_lots');
             $table->decimal('quantity', 14, 3);
             $table->decimal('base_qty', 14, 3);

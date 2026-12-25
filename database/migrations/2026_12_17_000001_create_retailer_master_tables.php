@@ -28,7 +28,7 @@ return new class extends Migration
             $table->string('owner_name', 100)->nullable();
             $table->string('phone', 20)->unique(); // normalised 01XXXXXXXXX
             $table->string('address', 255)->nullable();
-            $table->foreignId('area_id')->nullable()->constrained('areas')->index();
+            $table->foreignId('area_id')->nullable()->index()->constrained('areas');
             $table->decimal('credit_limit', 14, 2)->default(0);
             $table->decimal('opening_due', 14, 2)->default(0);
             $table->date('opening_date')->nullable();
