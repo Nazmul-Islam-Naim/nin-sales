@@ -16,5 +16,6 @@ final readonly class InvoiceData
         public ?string $note = null,
         public ?string $token = null,
         public bool $confirmedOverLimit = false,
+        public string $source = 'order',
     ) {}
 }

@@ -8,7 +8,7 @@ return [
         ['key' => 'dashboard', 'label' => 'nav.dashboard', 'url' => '/', 'icon' => 'home', 'group' => 'main', 'permission' => 'dashboard.view'],
         ['key' => 'order', 'label' => 'nav.order', 'url' => '/orders/create', 'icon' => 'doc', 'group' => 'main', 'permission' => 'invoice.create'],
         ['key' => 'invoice', 'label' => 'nav.invoice', 'url' => '/invoices', 'icon' => 'rows', 'group' => 'main', 'permission' => 'invoice.view'],
-        ['key' => 'pos', 'label' => 'nav.pos', 'url' => '#', 'icon' => 'cart', 'group' => 'main', 'permission' => 'pos.use'],
+        ['key' => 'pos', 'label' => 'nav.pos', 'url' => '/pos', 'icon' => 'cart', 'group' => 'main', 'permission' => 'pos.use'],
         ['key' => 'deposit', 'label' => 'nav.deposit', 'url' => '#', 'icon' => 'cash', 'group' => 'main', 'permission' => 'deposit.view'],
         ['key' => 'payment', 'label' => 'nav.payment', 'url' => '/payments', 'icon' => 'cash', 'group' => 'main', 'permission' => 'payment.view'],
         ['key' => 'credit_note', 'label' => 'nav.credit_note', 'url' => '/credit-notes', 'icon' => 'rows', 'group' => 'main', 'permission' => 'credit_note.view'],

@@ -109,7 +109,8 @@
     </main>
   </div>
 
-  <x-toast />
+  {{-- POS keeps its save button bottom right, so toasts go left there --}}
+  <x-toast :side="request()->routeIs('pos.index') ? 'left-4' : 'right-4'" />
   @if (session('status'))
     <div x-data x-init="$nextTick(() => $dispatch('toast', { type: 'ok', message: @js(__('auth.status.' . session('status'))) }))"></div>
   @endif

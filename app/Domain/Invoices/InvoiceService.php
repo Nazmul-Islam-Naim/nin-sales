@@ -171,6 +171,10 @@ class InvoiceService
             $err['items'] = __('invoices.errors.no_items');
         }
 
+        if (! in_array($d->source, ['order', 'pos'], true)) {
+            $hard['source'] = __('validation.in', ['attribute' => 'source']);
+        }
+
         $canPrice = Gate::forUser($by)->allows('invoice.change_price');
         $unitRows = ProductUnit::with('product')->whereIn('id', array_filter(array_map(fn ($i) => (int) ($i['product_unit_id'] ?? 0), $d->items)))->get()->keyBy('id');
         $rows = [];
@@ -179,6 +183,7 @@ class InvoiceService
             $unit = $unitRows[(int) ($i['product_unit_id'] ?? 0)] ?? null;
             if (! $unit || ! $unit->product || ! $unit->product->is_active) {
                 $err["items.$n.product_unit_id"] = __('invoices.errors.product_inactive');
+
                 continue;
             }
             $qty = trim((string) ($i['quantity'] ?? ''));
@@ -186,21 +191,25 @@ class InvoiceService
             $disc = trim((string) ($i['discount_amount'] ?? '')) ?: '0';
             if (! preg_match('/^\d{1,11}(\.\d{1,3})?$/', $qty) || bccomp($qty, '0', 3) <= 0) {
                 $err["items.$n.quantity"] = __('invoices.errors.quantity_positive');
+
                 continue;
             }
             if (! preg_match('/^\d{1,12}(\.\d{1,2})?$/', $price)) {
                 $err["items.$n.unit_price"] = __('invoices.errors.price_invalid');
+
                 continue;
             }
             $gross = AverageCost::round(bcmul($qty, $price, 5), 2);
             if (! preg_match('/^\d{1,12}(\.\d{1,2})?$/', $disc) || bccomp($disc, $gross, 2) > 0) {
                 $err["items.$n.discount_amount"] = __('invoices.errors.discount_invalid');
+
                 continue;
             }
             $list = bcadd((string) $unit->wholesale_price, '0', 2);
             $changed = bccomp($price, $list, 2) !== 0;
             if ($changed && ! $canPrice) {
                 $hard["items.$n.unit_price"] = __('invoices.errors.price_forbidden');
+
                 continue;
             }
             $disc = bcadd($disc, '0', 2);
@@ -333,7 +342,7 @@ class InvoiceService
         $serial = NumberAllocator::next('invoice'); // inside the transaction: a rollback gives the number back
         $invoice = Invoice::create([
             'invoice_no' => 'INV-'.str_pad((string) $serial, 6, '0', STR_PAD_LEFT), 'fiscal_year' => null, 'serial' => $serial,
-            'retailer_id' => $v['retailer']->id, 'invoice_date' => $d->date, 'source' => 'order',
+            'retailer_id' => $v['retailer']->id, 'invoice_date' => $d->date, 'source' => $d->source,
             'subtotal' => $v['subtotal'], 'discount_type' => $v['discount_type'], 'discount_value' => $v['discount_value'],
             'discount_total' => $v['discount_total'], 'vat_total' => '0.00', 'total' => $v['total'], 'paid_amount' => $v['paid'],
             'due_before' => $snap['due_before'], 'credit_limit_snapshot' => $snap['limit'], 'over_limit' => $snap['over'],

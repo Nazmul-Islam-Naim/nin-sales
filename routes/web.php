@@ -12,6 +12,7 @@ use App\Livewire\Accounts;
 use App\Livewire\CreditNotes;
 use App\Livewire\Invoices;
 use App\Livewire\Payments;
+use App\Livewire\Pos;
 use App\Livewire\Products;
 use App\Livewire\Purchases;
 use App\Livewire\Retailers;
@@ -126,6 +127,9 @@ Route::middleware(['auth', NoStore::class])->group(function () {
     Route::get('/invoices', Invoices\Index::class)->name('invoices.index')->middleware('can:invoice.view');
     Route::get('/orders/create', Invoices\Form::class)->name('orders.create')->middleware('can:invoice.create');
     Route::get('/invoices/{invoice}', Invoices\Show::class)->name('invoices.show')->middleware('can:invoice.view');
+
+    // POS (spec 016): counter billing over the same invoice service. Livewire actions re-check permissions.
+    Route::get('/pos', Pos\Index::class)->name('pos.index')->middleware(['can:pos.use', 'can:invoice.create']);
 
     // Payment collection (spec 013). No edit/update/delete route exists on purpose; fixed path only.
     Route::get('/payments', Payments\Index::class)->name('payments.index')->middleware('can:payment.view');
