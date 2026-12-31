@@ -13,7 +13,7 @@ class BackupRun extends Command
 {
     protected $signature = 'backup:run';
 
-    protected $description = 'DB dump + zip of storage/app/uploads into storage/backups, keep 7 days';
+    protected $description = 'DB dump + zip of uploads and receipts into storage/backups, keep 7 days';
 
     public function handle(): int
     {
@@ -95,10 +95,13 @@ class BackupRun extends Command
             throw new \RuntimeException('cannot create zip');
         }
         $zip->addEmptyDir('uploads'); // ensures a zip is written even when empty
-        $src = storage_path('app/uploads');
-        if (is_dir($src)) {
+        // Public uploads and the private expense receipts. Other private files (Livewire temp uploads) stay out.
+        foreach (['uploads' => storage_path('app/uploads'), 'receipts' => storage_path('app/private/receipts')] as $folder => $src) {
+            if (! is_dir($src)) {
+                continue;
+            }
             foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($src, \FilesystemIterator::SKIP_DOTS)) as $f) {
-                $zip->addFile($f->getPathname(), 'uploads/'.substr($f->getPathname(), strlen($src) + 1));
+                $zip->addFile($f->getPathname(), $folder.'/'.str_replace('\\', '/', substr($f->getPathname(), strlen($src) + 1)));
             }
         }
         $zip->close();

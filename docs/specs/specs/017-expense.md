@@ -1,7 +1,7 @@
 ---
 id: 017
 title: Expense
-status: draft
+status: built
 date: 2026-12-10
 instruction: docs/specs/instructions/017-expense.md
 ---

@@ -33,6 +33,10 @@ final class AuditAction
 
     public const EXPENSE_VOIDED = 'expense.voided';
 
+    public const EXPENSE_CATEGORY_SAVED = 'expense_category.saved';
+
+    public const EXPENSE_CATEGORY_DELETED = 'expense_category.deleted';
+
     public const TRANSFER_CREATED = 'transfer.created';
 
     public const TRANSFER_VOIDED = 'transfer.voided';
@@ -157,7 +161,7 @@ final class AuditAction
 
     public const ACCOUNT_DELETED = 'account.deleted';
 
-    public const AREA_CREATED ='area.created';
+    public const AREA_CREATED = 'area.created';
 
     public const AREA_UPDATED = 'area.updated';
 

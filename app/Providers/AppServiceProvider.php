@@ -6,6 +6,7 @@ use App\Domain\Accounts\AccountBalanceSourceRegistry;
 use App\Domain\Accounts\TransferSource;
 use App\Domain\CreditNotes\ActiveCreditNoteCheck;
 use App\Domain\CreditNotes\CreditNoteSource;
+use App\Domain\Expenses\ExpenseAccountSource;
 use App\Domain\Invoices\InvoiceDeliveryCheck;
 use App\Domain\Invoices\InvoiceReturnCheck;
 use App\Domain\Invoices\InvoiceSource;
@@ -30,13 +31,15 @@ use App\Domain\Suppliers\SupplierBalanceSourceRegistry;
 use App\Domain\Suppliers\SupplierOpeningDueSource;
 use App\Models\Account;
 use App\Models\AccountTransfer;
-use App\Models\AuditLog;
 use App\Models\Area;
+use App\Models\AuditLog;
 use App\Models\Brand;
-use App\Models\Damage;
 use App\Models\Category;
 use App\Models\CreditNote;
 use App\Models\CreditNoteItem;
+use App\Models\Damage;
+use App\Models\Expense;
+use App\Models\ExpenseCategory;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\LoginLog;
@@ -98,6 +101,7 @@ class AppServiceProvider extends ServiceProvider
             $r->register(new TransferSource);
             $r->register(new SupplierPaymentAccountSource);
             $r->register(new PaymentAccountSource); // spec 013
+            $r->register(new ExpenseAccountSource); // spec 017
 
             return $r;
         });
@@ -117,6 +121,7 @@ class AppServiceProvider extends ServiceProvider
             'retailer' => Retailer::class, 'area' => Area::class,
             'supplier' => Supplier::class,
             'account' => Account::class, 'account_transfer' => AccountTransfer::class,
+            'expense' => Expense::class, 'expense_category' => ExpenseCategory::class,
             'purchase' => Purchase::class, 'purchase_item' => PurchaseItem::class, 'stock_lot' => StockLot::class, 'stock_count' => StockCount::class, 'damage' => Damage::class, 'supplier_payment' => SupplierPayment::class,
             'invoice' => Invoice::class, 'invoice_item' => InvoiceItem::class, 'payment' => Payment::class,
             'credit_note' => CreditNote::class, 'credit_note_item' => CreditNoteItem::class,

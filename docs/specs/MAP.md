@@ -18,7 +18,7 @@
 | 014 | Retailer return and credit note | instructions/014-retailer-return-credit-note.md | specs/014-retailer-return-credit-note.md | creates | 2026-12-10 (built 2026-12-15) |
 | 015 | Print and printer profiles | instructions/015-print-and-printer-profiles.md | specs/015-print-and-printer-profiles.md | creates | 2026-12-10 (built 2026-12-15) |
 | 016 | POS (counter billing) | instructions/016-pos.md | specs/016-pos.md | creates | 2026-12-10 (built 2026-12-31) |
-| 017 | Expense | instructions/017-expense.md | specs/017-expense.md | creates | 2026-12-10 |
+| 017 | Expense | instructions/017-expense.md | specs/017-expense.md | creates | 2026-12-10 (built 2026-12-31) |
 | 018 | Supplier return and debit note | instructions/018-supplier-return-debit-note.md | specs/018-supplier-return-debit-note.md | creates | 2026-12-10 |
 | 019 | Delivery and trips | instructions/019-delivery-and-trips.md | specs/019-delivery-and-trips.md | creates | 2026-12-10 |
 | 020 | Recurring expense | instructions/020-recurring-expense.md | specs/020-recurring-expense.md | creates | 2026-12-10 |

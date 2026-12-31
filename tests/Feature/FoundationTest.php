@@ -56,6 +56,8 @@ class FoundationTest extends TestCase
         app()->useStoragePath($tmp);
 
         try {
+            File::ensureDirectoryExists($tmp.'/app/private/receipts/2026/12');
+            File::put($tmp.'/app/private/receipts/2026/12/r.pdf', 'receipt');
             $dir = storage_path('backups');
             $old = "$dir/db-old-test.sql";
             touch($old, strtotime('-8 days'));
@@ -64,7 +66,10 @@ class FoundationTest extends TestCase
 
             $this->assertFileDoesNotExist($old);
             $this->assertNotEmpty(glob("$dir/db-2*.sql"));
-            $this->assertNotEmpty(glob("$dir/uploads-*.zip"));
+            $zip = new \ZipArchive;
+            $zip->open(glob("$dir/uploads-*.zip")[0]);
+            $this->assertNotFalse($zip->locateName('receipts/2026/12/r.pdf'));
+            $zip->close();
             $this->assertNull(Cache::get('backup.failed'));
         } finally {
             app()->useStoragePath($orig);

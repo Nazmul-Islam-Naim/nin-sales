@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\BackupController;
+use App\Http\Controllers\ExpenseReceiptController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\LoginController;
@@ -10,6 +11,7 @@ use App\Http\Middleware\CanAny;
 use App\Http\Middleware\NoStore;
 use App\Livewire\Accounts;
 use App\Livewire\CreditNotes;
+use App\Livewire\Expenses;
 use App\Livewire\Invoices;
 use App\Livewire\Payments;
 use App\Livewire\Pos;
@@ -139,6 +141,13 @@ Route::middleware(['auth', NoStore::class])->group(function () {
     Route::get('/credit-notes', CreditNotes\Index::class)->name('credit-notes.index')->middleware('can:credit_note.view');
     Route::get('/credit-notes/create', CreditNotes\Form::class)->name('credit-notes.create')->middleware('can:credit_note.create');
     Route::get('/credit-notes/{credit_note}', CreditNotes\Show::class)->name('credit-notes.show')->middleware('can:credit_note.view');
+
+    // Expenses (spec 017). No edit/delete route exists on purpose; fixed paths before {expense}.
+    Route::get('/expenses', Expenses\Index::class)->name('expenses.index')->middleware('can:expense.view');
+    Route::get('/expenses/create', Expenses\Form::class)->name('expenses.create')->middleware('can:expense.create');
+    Route::get('/expenses/categories', Expenses\Categories::class)->name('expenses.categories')->middleware('can:expense.manage');
+    Route::get('/expenses/{expense}', Expenses\Show::class)->name('expenses.show')->middleware('can:expense.view');
+    Route::get('/expenses/{expense}/receipt', ExpenseReceiptController::class)->name('expenses.receipt')->middleware('can:expense.view');
 
     if (app()->environment('local')) {
         Route::view('/dev/components', 'dev.components');

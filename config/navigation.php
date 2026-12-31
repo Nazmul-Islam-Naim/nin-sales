@@ -21,7 +21,7 @@ return [
         ['key' => 'supplier_payment', 'label' => 'nav.supplier_payment', 'url' => '/supplier-payments', 'icon' => 'cash', 'group' => 'business', 'permission' => 'supplier_payment.view'],
         ['key' => 'accounts', 'label' => 'nav.accounts', 'url' => '/accounts', 'icon' => 'cash', 'group' => 'accounts', 'permission' => 'account.view'],
         ['key' => 'cashbook', 'label' => 'nav.cashbook', 'url' => '#', 'icon' => 'book', 'group' => 'accounts', 'permission' => 'cashbook.view'],
-        ['key' => 'expense', 'label' => 'nav.expense', 'url' => '#', 'icon' => 'card', 'group' => 'accounts', 'permission' => 'expense.view'],
+        ['key' => 'expense', 'label' => 'nav.expense', 'url' => '/expenses', 'icon' => 'card', 'group' => 'accounts', 'permission' => 'expense.view'],
         ['key' => 'report', 'label' => 'nav.report', 'url' => '#', 'icon' => 'chart', 'group' => 'accounts', 'permission' => 'report.view'],
         ['key' => 'account', 'label' => 'nav.account', 'url' => '/account', 'icon' => 'user', 'group' => 'admin', 'permission' => null],
         ['key' => 'roles', 'label' => 'nav.roles', 'url' => '/roles', 'icon' => 'shield', 'group' => 'admin', 'permission' => 'role.manage'],
