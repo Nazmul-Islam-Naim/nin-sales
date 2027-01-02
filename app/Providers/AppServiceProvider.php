@@ -47,6 +47,7 @@ use App\Models\Damage;
 use App\Models\Delivery;
 use App\Models\DeliveryStatusLog;
 use App\Models\DeliveryTrip;
+use App\Models\DueReminder;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\ImportLog;
@@ -154,7 +155,7 @@ class AppServiceProvider extends ServiceProvider
             'staff' => Staff::class, 'salary_payment' => SalaryPayment::class,
             'purchase' => Purchase::class, 'purchase_item' => PurchaseItem::class, 'stock_lot' => StockLot::class, 'stock_count' => StockCount::class, 'damage' => Damage::class, 'supplier_payment' => SupplierPayment::class,
             'invoice' => Invoice::class, 'invoice_item' => InvoiceItem::class, 'payment' => Payment::class,
-            'quotation' => Quotation::class, 'website_request' => WebsiteRequest::class, 'credit_approval' => CreditApproval::class,
+            'quotation' => Quotation::class, 'website_request' => WebsiteRequest::class, 'credit_approval' => CreditApproval::class, 'due_reminder' => DueReminder::class,
             'credit_note' => CreditNote::class, 'credit_note_item' => CreditNoteItem::class,
             'delivery' => Delivery::class, 'delivery_trip' => DeliveryTrip::class, 'delivery_status_log' => DeliveryStatusLog::class,
             'vat_category' => VatCategory::class, 'vat_rate_history' => VatRateHistory::class,

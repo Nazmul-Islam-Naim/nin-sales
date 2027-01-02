@@ -10,6 +10,7 @@
     <x-button href="/retailers"><x-icon name="chevron-down" class="rotate-90" />{{ __('retailers.back') }}</x-button>
     @if (\Illuminate\Support\Facades\Route::has('orders.create'))<x-button variant="primary" href="{{ route('orders.create', ['retailer' => $r->id]) }}"><x-icon name="cart" />{{ __('retailers.new_order') }}</x-button>@endif
     @if (\Illuminate\Support\Facades\Route::has('payments.create'))<x-button href="{{ route('payments.create', ['retailer' => $r->id]) }}"><x-icon name="cash" />{{ __('retailers.collect_payment') }}</x-button>@endif
+    @can('reminder.send')@if ((float) $due > 0)<x-button href="{{ route('reminders.index', ['retailer' => $r->id]) }}"><x-icon name="clock" />{{ __('reminders.remind') }}</x-button>@endif @endcan
     @if ($canUpdate)
       <x-button href="/retailers/{{ $r->id }}/edit"><x-icon name="edit" />{{ __('retailers.edit') }}</x-button>
       @if ($r->is_active)

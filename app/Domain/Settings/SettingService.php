@@ -38,6 +38,16 @@ class SettingService
             'default_language' => ['string', 'bn', ['required', 'in:bn,en'], false],
             'website_enabled' => ['string', '0', ['required', 'in:0,1'], false], // spec 029
             'credit_limit_mode' => ['string', 'warn', ['required', 'in:warn,approval,block'], false], // spec 031
+            // spec 032
+            'reminder_template' => ['string', 'প্রিয় {shop}, আপনার কাছে আমাদের বাকি {due} টাকা। সুবিধামতো পরিশোধ করলে উপকৃত হব। ধন্যবাদ, {company}', $s(500), false],
+            'sms_enabled' => ['string', '0', ['required', 'in:0,1'], false],
+            'sms_url' => ['string', '', $s(300), false],
+            'sms_method' => ['string', 'post', ['required', 'in:get,post'], false],
+            'sms_phone_field' => ['string', 'to', ['required', 'string', 'max:50'], false],
+            'sms_text_field' => ['string', 'message', ['required', 'string', 'max:50'], false],
+            'sms_phone_prefix' => ['string', '0', ['required', 'in:0,88'], false],
+            'sms_params' => ['string', '', $s(6000), true], // encrypted, holds the API key
+            'sms_success' => ['string', '', $s(100), false],
             'login_max_attempts' => ['int', 5, ['required', 'integer', 'between:3,10'], false],
             'login_lock_minutes' => ['int', 15, ['required', 'integer', 'between:5,60'], false],
             'expiry_warning_days' => ['int', 30, ['required', 'integer', 'between:1,180'], false],

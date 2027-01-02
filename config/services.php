@@ -28,6 +28,9 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // spec 032: true only to test against a fake SMS company on this computer
+    'sms' => ['allow_local' => (bool) env('SMS_ALLOW_LOCAL', false)],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

@@ -65,6 +65,7 @@ class PermissionSeeder extends Seeder
         'report.supplier' => ['সরবরাহকারী রিপোর্ট', 'Supplier report'],
         'report.vat' => ['ভ্যাট রিপোর্ট', 'VAT report'],
         'report.view' => ['রিপোর্ট হাব দেখা', 'View report hub'],
+        'reminder.send' => ['বাকির তাগাদা পাঠানো', 'Send due reminders'],
         'retailer.credit_limit' => ['ক্রেডিট লিমিট বদল', 'Change credit limit'],
         'retailer.update' => ['রিটেইলার যোগ/বদল', 'Create and edit retailers'],
         'retailer.view' => ['রিটেইলার দেখা', 'View retailers'],

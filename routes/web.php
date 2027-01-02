@@ -29,6 +29,7 @@ use App\Livewire\Pos;
 use App\Livewire\Products;
 use App\Livewire\Purchases;
 use App\Livewire\Quotations;
+use App\Livewire\Reminders;
 use App\Livewire\Reports;
 use App\Livewire\Retailers;
 use App\Livewire\Salary;
@@ -91,6 +92,7 @@ Route::middleware(['auth', NoStore::class])->group(function () {
     Route::get('/settings', Settings\Hub::class)->name('settings.index')->middleware(CanAny::class.':settings.view,settings.manage');
     Route::middleware('can:settings.manage')->group(function () {
         Route::get('/settings/company', Settings\Company::class)->name('settings.company');
+        Route::get('/settings/reminders', Settings\Reminders::class)->name('settings.reminders');
         Route::get('/settings/credit', Settings\Credit::class)->name('settings.credit');
         Route::get('/settings/website', Settings\Website::class)->name('settings.website');
         Route::get('/settings/security', Settings\Security::class)->name('settings.security');
@@ -170,6 +172,12 @@ Route::middleware(['auth', NoStore::class])->group(function () {
     Route::get('/quotations/create', Quotations\Form::class)->name('quotations.create')->middleware('can:quotation.create');
     Route::get('/quotations/{quotation}', Quotations\Show::class)->name('quotations.show')->middleware('can:quotation.view')->whereNumber('quotation');
     Route::get('/quotations/{quotation}/print', [PrintController::class, 'quotation'])->name('quotations.print')->middleware('can:quotation.view')->whereNumber('quotation');
+
+    // Due reminders (spec 032).
+    Route::middleware('can:reminder.send')->group(function () {
+        Route::get('/reminders', Reminders\Index::class)->name('reminders.index');
+        Route::get('/reminders/history', Reminders\History::class)->name('reminders.history');
+    });
 
     // Credit approvals (spec 031): approvers see all, others their own.
     Route::get('/credit-approvals', CreditApprovals\Index::class)->name('credit-approvals.index')->middleware(CanAny::class.':credit.approve,invoice.create');

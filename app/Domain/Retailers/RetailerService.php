@@ -132,8 +132,9 @@ class RetailerService
         $sort = in_array($filters['sort'] ?? 'code', ['due', 'code', 'shop_name'], true) ? ($filters['sort'] ?? 'code') : 'code';
         $hasDue = ! empty($filters['has_due']);
         $over = ! empty($filters['over_limit']);
+        $min = $filters['min_due'] ?? null;
 
-        if (! $hasDue && ! $over && $sort !== 'due') {
+        if (! $hasDue && ! $over && $min === null && $sort !== 'due') {
             $p = $q->orderBy($sort, $dir)->orderBy('id')->paginate($perPage);
             $bal = $this->balance->for($p->getCollection()->pluck('id')->all());
             $p->getCollection()->each(fn ($r) => $r->balance = $bal[$r->id]);
@@ -146,7 +147,7 @@ class RetailerService
         $all = $q->orderBy('code')->get();
         $bal = $this->balance->for($all->pluck('id')->all());
         $all->each(fn ($r) => $r->balance = $bal[$r->id]);
-        $all = $all->filter(fn ($r) => (! $hasDue || bccomp($r->balance['due'], '0', 2) > 0) && (! $over || $r->balance['over_limit']));
+        $all = $all->filter(fn ($r) => (! $hasDue || bccomp($r->balance['due'], '0', 2) > 0) && (! $over || $r->balance['over_limit']) && ($min === null || bccomp($r->balance['due'], (string) $min, 2) >= 0));
         if ($sort === 'due') {
             $all = $all->sort(fn ($a, $b) => (bccomp($a->balance['due'], $b->balance['due'], 2) ?: $a->id <=> $b->id) * ($dir === 'desc' ? -1 : 1));
         } else {

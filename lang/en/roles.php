@@ -37,6 +37,7 @@ return [
         'product' => 'Product',
         'purchase' => 'Purchase',
         'report' => 'Report',
+        'reminder' => 'Due reminder',
         'retailer' => 'Retailer',
         'role' => 'Role',
         'salary' => 'Salary',

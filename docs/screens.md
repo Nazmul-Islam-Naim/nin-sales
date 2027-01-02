@@ -203,3 +203,11 @@
 |---|---|---|---|
 | W11 | বাকি অনুমোদনের তালিকা | `/credit-approvals` | `credit.approve` (সব) বা `invoice.create` (শুধু নিজের) |
 | W12 | ক্রেডিট লিমিটের নিয়ম | `/settings/credit` | `settings.manage` |
+
+### বাকির তাগাদা (spec 032)
+
+| # | স্ক্রিন | URL | অনুমতি |
+|---|---|---|---|
+| W13 | বাকির তাগাদা | `/reminders` | `reminder.send` |
+| W14 | তাগাদার ইতিহাস | `/reminders/history` | `reminder.send` |
+| W15 | তাগাদা ও SMS সেটিংস | `/settings/reminders` | `settings.manage` |

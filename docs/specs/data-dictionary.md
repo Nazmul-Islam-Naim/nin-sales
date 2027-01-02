@@ -871,6 +871,22 @@ Spec 031। ক্রেডিট লিমিটের বেশি বাক�
 | decision_note | varchar(255) | yes | no | — | — | নাকচের কারণ |
 | invoice_id | bigint | yes | no | — | Invoice.id | যে বিক্রিতে লেগেছে |
 
+### DueReminder
+Spec 032। দোকানকে পাঠানো বাকির তাগাদা।
+
+| field | type | nullable | unique | default | references | notes |
+|---|---|---|---|---|---|---|
+| id | bigint | no | yes (pk) | — | — | |
+| retailer_id | bigint | no | no | — | Retailer.id | |
+| channel | enum(whatsapp,sms) | no | no | — | — | |
+| phone | varchar(20) | no | no | — | — | snapshot |
+| message | varchar(500) | no | no | — | — | যা পাঠানো হয়েছে |
+| due_amount | decimal(14,2) | no | no | — | — | snapshot |
+| parts | tinyint | no | no | 1 | — | কত SMS-এর খরচ (আনুমানিক) |
+| status | enum(opened,sending,sent,failed,unknown) | no | no | — | — | ২ মিনিটের পুরোনো sending মানে unknown |
+| response | varchar(255) | yes | no | — | — | কোম্পানির উত্তর, key বাদ দিয়ে |
+| sent_by | bigint | no | no | — | User.id | |
+
 ---
 
 ## Excel template ও field-এর মিল
@@ -894,3 +910,4 @@ Spec 031। ক্রেডিট লিমিটের বেশি বাক�
 - v6 (2027-01-02): spec 029: নতুন WebsiteRequest ও WebsiteRequestItem, Setting key `website_enabled`।
 - v7 (2027-01-02): spec 030: নতুন Quotation ও QuotationItem, WebsiteRequest-এ retailer_id, invoice_id, staff_note, handled_by, handled_at।
 - v8 (2027-01-02): spec 031: নতুন CreditApproval, Setting key `credit_limit_mode`, permission `credit.approve`।
+- v9 (2027-01-02): spec 032: নতুন DueReminder, Setting key `reminder_template` ও `sms_*` (`sms_params` encrypted), permission `reminder.send`।

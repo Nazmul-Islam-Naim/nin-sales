@@ -37,6 +37,7 @@ return [
         'product' => 'পণ্য',
         'purchase' => 'ক্রয়',
         'report' => 'রিপোর্ট',
+        'reminder' => 'বাকির তাগাদা',
         'retailer' => 'রিটেইলার',
         'role' => 'রোল',
         'salary' => 'বেতন',
