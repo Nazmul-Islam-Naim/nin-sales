@@ -7,6 +7,7 @@ use App\Models\AccountTransfer;
 use App\Models\User;
 use App\Support\AuditAction;
 use App\Support\AuditService;
+use App\Support\Numeric;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -54,7 +55,7 @@ class TransferService
             throw ValidationException::withMessages(['reason' => __('accounts.errors.void_reason_required')]);
         }
         if (mb_strlen($reason) > 255) {
-            throw ValidationException::withMessages(['reason' => __('validation.max.string', ['attribute' => __('validation.attributes.reason'), 'max' => 255])]);
+            throw ValidationException::withMessages(['reason' => __('validation.max.string', ['attribute' => __('validation.attributes.reason'), 'max' => Numeric::format(255)])]);
         }
 
         return DB::transaction(function () use ($t, $reason, $by) {

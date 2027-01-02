@@ -244,6 +244,9 @@ class CreditNotesTest extends TestCase
 
         $e = $this->errors(fn () => $this->ret($inv, [[$it, '3']]));
         $this->assertArrayHasKey('items.0.quantity', $e);
+        app()->setLocale('bn');
+        $this->assertStringEndsWith('সর্বোচ্চ ২।', $this->errors(fn () => $this->ret($inv, [[$it, '3']]))['items.0.quantity'][0]);
+        app()->setLocale('en');
         $this->assertSame(1, CreditNote::count());
         $this->assertSame($before, $this->counter());
         $this->assertSame('98.000', $this->qty($lot));

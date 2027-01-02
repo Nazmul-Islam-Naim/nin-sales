@@ -195,13 +195,13 @@ class CreditNotesUiTest extends TestCase
         $id = $this->item($inv)->id;
 
         $c = $this->form($inv)->set("qty.$id", '3')->call('save');
-        $msg = __('credit_notes.errors.exceeds_returnable', ['item' => 'Limit Soap', 'remaining' => '2.000']);
+        $msg = __('credit_notes.errors.exceeds_returnable', ['item' => 'Limit Soap', 'remaining' => '2']);
         $c->assertSet('savedNo', '')->assertSee($msg);
         $html = $c->html();
         $this->assertStringNotContainsString(':item', $html);
         $this->assertStringNotContainsString(':remaining', $html);
         $this->assertStringContainsString('Limit Soap', $msg);
-        $this->assertStringContainsString('2.000', $msg);
+        $this->assertStringContainsString('at most 2.', $msg);
         $this->assertSame(1, CreditNote::count());
         $this->assertSame('98.000', (string) $lot->fresh()->quantity);
 

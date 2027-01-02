@@ -6,6 +6,7 @@ use App\Models\ImportLog;
 use App\Models\User;
 use App\Support\AuditAction;
 use App\Support\AuditService;
+use App\Support\Numeric;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -133,7 +134,7 @@ class ImportService
                 default => null,
             };
             $reason === null && report($e);
-            throw new ImportException($row !== null && $reason !== null ? 'imports.errors.failed_row' : 'imports.errors.failed', ['row' => (string) $row, 'reason' => (string) $reason], $e);
+            throw new ImportException($row !== null && $reason !== null ? 'imports.errors.failed_row' : 'imports.errors.failed', ['row' => Numeric::format((string) $row), 'reason' => (string) $reason], $e);
         }
         $oldErrors && Storage::disk('local')->delete($oldErrors);
 

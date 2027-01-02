@@ -15,6 +15,7 @@ use App\Models\SupplierPayment;
 use App\Models\User;
 use App\Support\AuditAction;
 use App\Support\AuditService;
+use App\Support\Numeric;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
@@ -61,7 +62,7 @@ class PurchaseService
             throw ValidationException::withMessages(['reason' => __('purchases.errors.reason_required')]);
         }
         if (mb_strlen($reason) > 255) {
-            throw ValidationException::withMessages(['reason' => __('validation.max.string', ['attribute' => __('validation.attributes.reason'), 'max' => 255])]);
+            throw ValidationException::withMessages(['reason' => __('validation.max.string', ['attribute' => __('validation.attributes.reason'), 'max' => Numeric::format(255)])]);
         }
 
         return DB::transaction(function () use ($p, $reason, $by) {
@@ -136,10 +137,10 @@ class PurchaseService
             $err['date'] = __('purchases.errors.date_invalid');
         }
         if (mb_strlen((string) $d->supplierInvoiceNo) > 50) {
-            $err['supplier_invoice_no'] = __('validation.max.string', ['attribute' => 'supplier_invoice_no', 'max' => 50]);
+            $err['supplier_invoice_no'] = __('validation.max.string', ['attribute' => 'supplier_invoice_no', 'max' => Numeric::format(50)]);
         }
         if (mb_strlen((string) $d->note) > 255) {
-            $err['note'] = __('validation.max.string', ['attribute' => 'note', 'max' => 255]);
+            $err['note'] = __('validation.max.string', ['attribute' => 'note', 'max' => Numeric::format(255)]);
         }
         if (! $d->items) {
             $err['items'] = __('purchases.errors.no_items');

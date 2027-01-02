@@ -17,6 +17,7 @@ use App\Models\StockLot;
 use App\Models\User;
 use App\Support\AuditAction;
 use App\Support\AuditService;
+use App\Support\Numeric;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
@@ -233,7 +234,7 @@ class CreditNoteService
                 $remaining = bcsub(bcadd((string) $it->quantity, '0', 3), $prior[$id]['qty'], 3);
                 if (bccomp($qty, $remaining, 3) > 0) {
                     $name = $it->unit->product->name_bn ?: $it->unit->product->name_en;
-                    $err["items.$n.quantity"] = __('credit_notes.errors.exceeds_returnable', ['item' => $name, 'remaining' => $remaining]);
+                    $err["items.$n.quantity"] = __('credit_notes.errors.exceeds_returnable', ['item' => $name, 'remaining' => Numeric::format(rtrim(rtrim($remaining, '0'), '.') ?: '0')]);
                 } else {
                     [$credit, $base, $vat] = $this->line($it, $qty, $net[$id], $prior[$id]);
                     $lines[$id] = ['item' => $it, 'quantity' => $qty, 'credit' => $credit, 'base' => $base, 'vat' => $vat, 'mode' => $mode];

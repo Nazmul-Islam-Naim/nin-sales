@@ -6,6 +6,7 @@ use App\Models\Staff;
 use App\Models\User;
 use App\Support\AuditAction;
 use App\Support\AuditService;
+use App\Support\Numeric;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -92,7 +93,7 @@ class StaffService
         }
         foreach (['name' => 100, 'phone' => 20, 'designation' => 60] as $field => $max) {
             if (mb_strlen((string) $values[$field]) > $max) {
-                $err[$field] = __('salary.errors.too_long', ['max' => $max]);
+                $err[$field] = __('salary.errors.too_long', ['max' => Numeric::format($max)]);
             }
         }
         if (! preg_match('/^\d{1,12}(\.\d{1,2})?$/', $values['monthly_salary']) || bccomp($values['monthly_salary'], '0', 2) <= 0) {

@@ -22,6 +22,7 @@ return [
     'image' => 'The :attribute must be an image.',
     'mimes' => 'The :attribute must be a file of type: :values.',
     'uploaded' => 'The :attribute failed to upload.',
+    'digits_between' => 'The :attribute must be between :min and :max digits.',
     'between' => ['numeric' => 'The :attribute must be between :min and :max.'],
     'different' => 'The :attribute and :other must be different.',
     'gt' => ['numeric' => 'The :attribute must be greater than :value.'],

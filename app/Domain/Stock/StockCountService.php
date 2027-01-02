@@ -8,6 +8,7 @@ use App\Models\StockLot;
 use App\Models\User;
 use App\Support\AuditAction;
 use App\Support\AuditService;
+use App\Support\Numeric;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -40,7 +41,7 @@ class StockCountService
         }
         $reason = $reason === null || trim($reason) === '' ? null : trim($reason);
         if (mb_strlen((string) $reason) > 255) {
-            $err['reason'] = __('validation.max.string', ['attribute' => 'reason', 'max' => 255]);
+            $err['reason'] = __('validation.max.string', ['attribute' => 'reason', 'max' => Numeric::format(255)]);
         }
         if ($err) {
             throw ValidationException::withMessages($err);
@@ -61,7 +62,7 @@ class StockCountService
     {
         Gate::forUser($by)->authorize('stock.adjust');
 
-        return DB::transaction(function () use ($row, $by) {
+        return DB::transaction(function () use ($row) {
             $fresh = StockCount::lockForUpdate()->findOrFail($row->id);
             if ($fresh->adjusted) {
                 throw new StockRuleException('stock.errors.already_adjusted');

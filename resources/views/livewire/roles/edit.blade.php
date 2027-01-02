@@ -59,7 +59,7 @@
     @unless ($readonly)
       <div class="sticky bottom-0 z-10 bg-bg py-3 mt-4 max-w-[960px] flex flex-wrap items-center gap-3 border-t border-line">
         <x-button type="submit" variant="primary" wire:loading.attr="disabled" wire:target="save">{{ __('common.save') }}</x-button>
-        <span class="text-[13px] text-text-2">{{ __('roles.selected_count', ['n' => count($selected)]) }}</span>
+        <span class="text-[13px] text-text-2">{{ __('roles.selected_count', ['n' => \App\Support\Numeric::format(count($selected))]) }}</span>
       </div>
     @endunless
   </form>

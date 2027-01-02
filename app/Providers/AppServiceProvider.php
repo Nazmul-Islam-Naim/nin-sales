@@ -75,10 +75,12 @@ use App\Models\SupplierReturnItem;
 use App\Models\User;
 use App\Models\VatCategory;
 use App\Models\VatRateHistory;
+use App\Support\Numeric;
 use App\Support\Permissions;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -159,6 +161,11 @@ class AppServiceProvider extends ServiceProvider
         $proxies = config('auth_login.trusted_proxies');
         if ($proxies) {
             TrustProxies::at($proxies === '*' ? '*' : explode(',', $proxies));
+        }
+
+        // Limits inside validation messages use the digits of the current language, like every other number.
+        foreach (['min' => [':min'], 'max' => [':max'], 'between' => [':min', ':max'], 'digits_between' => [':min', ':max'], 'gt' => [':value']] as $rule => $places) {
+            Validator::replacer($rule, fn (string $message, string $attribute, string $name, array $limits): string => str_replace($places, array_map(Numeric::format(...), $limits), $message));
         }
 
         // Every `module.action` ability is a permission gate. Super Admin passes all, unseeded keys are denied.

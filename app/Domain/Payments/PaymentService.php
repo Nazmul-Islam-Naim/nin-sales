@@ -13,6 +13,7 @@ use App\Models\Retailer;
 use App\Models\User;
 use App\Support\AuditAction;
 use App\Support\AuditService;
+use App\Support\Numeric;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -57,7 +58,7 @@ class PaymentService
             $err['paid_on'] = __('payments.errors.future_date');
         }
         if ($note !== null && mb_strlen($note) > 255) {
-            $err['note'] = __('validation.max.string', ['attribute' => 'note', 'max' => 255]);
+            $err['note'] = __('validation.max.string', ['attribute' => 'note', 'max' => Numeric::format(255)]);
         }
         if ($err) {
             throw ValidationException::withMessages($err);
@@ -126,7 +127,7 @@ class PaymentService
             throw ValidationException::withMessages(['reason' => __('payments.errors.reason_required')]);
         }
         if (mb_strlen($reason) > 255) {
-            throw ValidationException::withMessages(['reason' => __('validation.max.string', ['attribute' => __('validation.attributes.reason'), 'max' => 255])]);
+            throw ValidationException::withMessages(['reason' => __('validation.max.string', ['attribute' => __('validation.attributes.reason'), 'max' => Numeric::format(255)])]);
         }
 
         return DB::transaction(fn () => $this->reverseNow($p, $reason, $by));

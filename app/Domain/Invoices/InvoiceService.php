@@ -77,7 +77,7 @@ class InvoiceService
             throw ValidationException::withMessages(['reason' => __('invoices.errors.reason_required')]);
         }
         if (mb_strlen($reason) > 255) {
-            throw ValidationException::withMessages(['reason' => __('validation.max.string', ['attribute' => __('validation.attributes.reason'), 'max' => 255])]);
+            throw ValidationException::withMessages(['reason' => __('validation.max.string', ['attribute' => __('validation.attributes.reason'), 'max' => Numeric::format(255)])]);
         }
 
         return DB::transaction(function () use ($i, $reason, $by) {
@@ -171,7 +171,7 @@ class InvoiceService
             $err['date'] = __('invoices.errors.date_invalid');
         }
         if (mb_strlen((string) $d->note) > 255) {
-            $err['note'] = __('validation.max.string', ['attribute' => 'note', 'max' => 255]);
+            $err['note'] = __('validation.max.string', ['attribute' => 'note', 'max' => Numeric::format(255)]);
         }
         if (! $d->items) {
             $err['items'] = __('invoices.errors.no_items');

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Imports;
 
+use App\Support\Numeric;
 use Illuminate\Support\Carbon;
 
 /** One file row being checked: raw text in, clean data plus reasons out. Column names are the file headers. */
@@ -27,13 +28,19 @@ class RowCheck
     /** @param array<string, string|int> $params */
     public function fail(string $column, string $key, array $params = []): void
     {
-        $this->errors[] = $column.': '.__('imports.reasons.'.$key, $params);
+        $this->errors[] = $column.': '.__('imports.reasons.'.$key, $this->shown($params));
     }
 
     /** @param array<string, string|int> $params */
     public function warn(string $column, string $key, array $params = []): void
     {
-        $this->warnings[] = $column.': '.__('imports.reasons.'.$key, $params);
+        $this->warnings[] = $column.': '.__('imports.reasons.'.$key, $this->shown($params));
+    }
+
+    /** Counts follow the language; names are shown as written. */
+    private function shown(array $params): array
+    {
+        return array_map(fn (string|int $p): string => is_int($p) ? Numeric::format($p) : $p, $params);
     }
 
     public function text(string $column, int $max, bool $required = false): ?string

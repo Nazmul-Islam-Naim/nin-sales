@@ -22,6 +22,7 @@ return [
     'image' => ':attribute একটি ছবি হতে হবে।',
     'mimes' => ':attribute অবশ্যই :values ধরনের ফাইল হতে হবে।',
     'uploaded' => ':attribute আপলোড করা যায়নি।',
+    'digits_between' => ':attribute :min থেকে :max অঙ্কের হতে হবে।',
     'between' => ['numeric' => ':attribute অবশ্যই :min থেকে :max এর মধ্যে হতে হবে।'],
     'different' => ':attribute ও :other আলাদা হতে হবে।',
     'gt' => ['numeric' => ':attribute অবশ্যই :value-এর চেয়ে বড় হতে হবে।'],

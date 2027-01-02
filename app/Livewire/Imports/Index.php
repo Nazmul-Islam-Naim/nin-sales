@@ -8,6 +8,7 @@ use App\Domain\Imports\ImportException;
 use App\Domain\Imports\ImportPreview;
 use App\Domain\Imports\ImportService;
 use App\Domain\Imports\RowCheck;
+use App\Support\Numeric;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -89,7 +90,7 @@ class Index extends Component
         }
         $this->reset('logId', 'preview');
         $this->result = ['id' => $log->id, 'type' => $log->import_type, 'success' => $log->success_rows, 'failed' => $log->failed_rows, 'errors' => $log->error_file_path !== null];
-        $this->dispatch('toast', type: 'ok', message: __('imports.toast.applied', ['n' => $log->success_rows]));
+        $this->dispatch('toast', type: 'ok', message: __('imports.toast.applied', ['n' => Numeric::format($log->success_rows)]));
     }
 
     public function cancel(): void

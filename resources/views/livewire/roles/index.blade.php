@@ -30,7 +30,7 @@
                     <a href="/roles/{{ $id }}" class="font-semibold text-text hover:text-primary-ink rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ring)] break-words">{{ data_get($r, 'name') }}</a>
                     @if (data_get($r, 'is_system'))<x-badge status="info">{{ __('roles.system') }}</x-badge>@endif
                   </div>
-                  <p class="text-[13px] text-text-2 mt-1">{{ __('roles.permission_count', ['n' => data_get($r, 'permissions_count')]) }} &middot; {{ __('roles.user_count', ['n' => data_get($r, 'users_count')]) }}</p>
+                  <p class="text-[13px] text-text-2 mt-1">{{ __('roles.permission_count', ['n' => \App\Support\Numeric::format((int) data_get($r, 'permissions_count'))]) }} &middot; {{ __('roles.user_count', ['n' => \App\Support\Numeric::format((int) data_get($r, 'users_count'))]) }}</p>
                 @endif
               </div>
 

@@ -8,6 +8,7 @@ use App\Models\StockLot;
 use App\Models\User;
 use App\Support\AuditAction;
 use App\Support\AuditService;
+use App\Support\Numeric;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -34,7 +35,7 @@ class DamageService
         }
         $note = $note === null || trim($note) === '' ? null : trim($note);
         if (mb_strlen((string) $note) > 255) {
-            $err['note'] = __('validation.max.string', ['attribute' => 'note', 'max' => 255]);
+            $err['note'] = __('validation.max.string', ['attribute' => 'note', 'max' => Numeric::format(255)]);
         }
         if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || ! checkdate((int) substr($date, 5, 2), (int) substr($date, 8, 2), (int) substr($date, 0, 4))) {
             $err['date'] = __('validation.date', ['attribute' => 'date']);

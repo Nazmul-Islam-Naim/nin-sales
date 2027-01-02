@@ -2,6 +2,7 @@
 
 namespace App\Domain\Imports;
 
+use App\Support\Numeric;
 use DOMElement;
 use DOMNode;
 use Generator;
@@ -52,7 +53,7 @@ class SheetReader
                 continue;
             }
             if (count($rows) >= self::MAX_ROWS) {
-                throw new ImportException('imports.errors.too_many_rows', ['max' => self::MAX_ROWS]);
+                throw new ImportException('imports.errors.too_many_rows', ['max' => Numeric::format(self::MAX_ROWS)]);
             }
             $row = [];
             foreach ($headers as $i => $h) {

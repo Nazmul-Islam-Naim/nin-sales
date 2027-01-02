@@ -10,6 +10,7 @@ use App\Models\SupplierPayment;
 use App\Models\User;
 use App\Support\AuditAction;
 use App\Support\AuditService;
+use App\Support\Numeric;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -70,7 +71,7 @@ class SupplierPaymentService
             throw ValidationException::withMessages(['reason' => __('purchases.errors.reason_required')]);
         }
         if (mb_strlen($reason) > 255) {
-            throw ValidationException::withMessages(['reason' => __('validation.max.string', ['attribute' => __('validation.attributes.reason'), 'max' => 255])]);
+            throw ValidationException::withMessages(['reason' => __('validation.max.string', ['attribute' => __('validation.attributes.reason'), 'max' => Numeric::format(255)])]);
         }
 
         return DB::transaction(fn () => $this->reverseNow($p, $reason, $by));

@@ -10,6 +10,7 @@ use App\Models\Staff;
 use App\Models\User;
 use App\Support\AuditAction;
 use App\Support\AuditService;
+use App\Support\Numeric;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -55,7 +56,7 @@ class SalaryService
         Gate::forUser($by)->authorize('salary.pay');
         $reason = trim($reason);
         if ($reason === '' || mb_strlen($reason) > 255) {
-            throw ValidationException::withMessages(['reason' => $reason === '' ? __('salary.errors.reason_required') : __('salary.errors.too_long', ['max' => 255])]);
+            throw ValidationException::withMessages(['reason' => $reason === '' ? __('salary.errors.reason_required') : __('salary.errors.too_long', ['max' => Numeric::format(255)])]);
         }
 
         return DB::transaction(function () use ($payment, $reason, $by) {
@@ -123,7 +124,7 @@ class SalaryService
             $err['date'] = __('salary.errors.date_future');
         }
         if (mb_strlen($note) > 255) {
-            $err['note'] = __('salary.errors.too_long', ['max' => 255]);
+            $err['note'] = __('salary.errors.too_long', ['max' => Numeric::format(255)]);
         }
         if ($err) {
             throw ValidationException::withMessages($err);
