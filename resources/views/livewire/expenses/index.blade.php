@@ -4,6 +4,7 @@
 @endphp
 <div>
   <x-page-header :title="__('expenses.title.index')" :subtitle="__('expenses.subtitle.index')">
+    <x-button href="/expenses/recurring"><x-icon name="clock" />{{ __('recurring.actions.open') }}</x-button>
     @if ($canManage)<x-button href="/expenses/categories"><x-icon name="gear" />{{ __('expenses.actions.categories') }}</x-button>@endif
     @if ($canCreate)<x-button variant="primary" href="/expenses/create"><x-icon name="plus" />{{ __('expenses.actions.add') }}</x-button>@endif
   </x-page-header>

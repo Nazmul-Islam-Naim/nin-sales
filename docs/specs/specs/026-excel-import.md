@@ -1,7 +1,7 @@
 ---
 id: 026
 title: Excel import
-status: draft
+status: built
 date: 2026-12-10
 instruction: docs/specs/instructions/026-excel-import.md
 ---

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Stock\DamageService;
 use App\Domain\Stock\StockCountService;
 use App\Domain\Stock\StockWriter;
 use App\Livewire\Products as PR;
@@ -94,7 +95,7 @@ class StockUiTest extends TestCase
         app(StockCountService::class)->addRow($p->id, '7', 'recount', '2026-12-15', $u);
         $this->actingAs($u);
         $this->actingAs($u);
-        app(\App\Domain\Stock\DamageService::class)->create($p->id, null, '2', 'broken', null, '2026-12-15', $u);
+        app(DamageService::class)->create($p->id, null, '2', 'broken', null, '2026-12-15', $u);
 
         foreach ($this->locales() as $loc) {
             app()->setLocale($loc);
@@ -124,8 +125,8 @@ class StockUiTest extends TestCase
         Livewire::actingAs($viewer)->test(S\Counts::class)->assertForbidden();
         Livewire::actingAs($viewer)->test(S\Damages::class)->assertForbidden();
 
-        $this->actingAs($none)->get('/')->assertOk()->assertDontSee('href="/stock"', false);
-        $this->actingAs($viewer)->get('/')->assertOk()->assertSee('href="/stock"', false);
+        $this->actingAs($none)->get('/account')->assertOk()->assertDontSee('href="/stock"', false);
+        $this->actingAs($viewer)->get('/account')->assertOk()->assertSee('href="/stock"', false);
     }
 
     public function test_products_pages_hide_stock_without_stock_view(): void
@@ -252,7 +253,7 @@ class StockUiTest extends TestCase
     {
         $p = $this->product('Soap');
         $this->recv($p, '10', null, '4');
-        app(\App\Domain\Stock\DamageService::class)->create($p->id, null, '3', 'broken', null, '2026-12-15', $this->boss());
+        app(DamageService::class)->create($p->id, null, '3', 'broken', null, '2026-12-15', $this->boss());
         $loss = __('stock.fields.loss');
 
         Livewire::actingAs($this->userWith(['damage.create']))->test(S\Damages::class)->assertOk()->assertSee('Soap')->assertDontSee($loss);

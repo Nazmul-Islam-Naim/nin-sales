@@ -9,6 +9,7 @@ use App\Models\Invoice;
 use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\StockCount;
+use App\Models\SupplierReturn;
 use App\Models\User;
 use Illuminate\View\View;
 use Livewire\Attributes\Url;
@@ -82,6 +83,7 @@ class Movements extends Component
             'users' => User::query()->whereIn('id', $list->pluck('created_by')->unique())->pluck('name', 'id'),
             'purchaseNos' => Purchase::query()->whereIn('id', $ref('purchase'))->pluck('purchase_no', 'id'),
             'invoiceNos' => Invoice::query()->whereIn('id', $ref('invoice'))->pluck('invoice_no', 'id'),
+            'returnNos' => SupplierReturn::query()->whereIn('id', $ref('supplier_return'))->pluck('return_no', 'id'),
             'canInvoice' => $user->can('invoice.view'),
             'countDates' => StockCount::query()->whereIn('id', $ref('stock_count'))->pluck('count_date', 'id'),
             'canPurchase' => $user->can('purchase.view'),

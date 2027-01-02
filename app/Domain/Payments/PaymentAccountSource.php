@@ -30,12 +30,17 @@ class PaymentAccountSource implements AccountBalanceSource
 
     public function entries(array $ids, Carbon $from, Carbon $to): iterable
     {
-        $rows = Payment::whereIn('account_id', $ids)
-            ->whereDate('paid_on', '>=', $from->toDateString())->whereDate('paid_on', '<=', $to->toDateString())
-            ->orderBy('paid_on')->orderBy('id')->get();
+        // Plain rows, not models: collections are the bulk of a cash book and a month can hold thousands.
+        $rows = Payment::join('retailers as r', 'r.id', '=', 'payments.retailer_id')->whereIn('payments.account_id', $ids)
+            ->whereDate('payments.paid_on', '>=', $from->toDateString())->whereDate('payments.paid_on', '<=', $to->toDateString())
+            ->orderBy('payments.paid_on')->orderBy('payments.id')
+            ->toBase()->get(['payments.id', 'payments.account_id', 'payments.payment_no', 'payments.amount', 'payments.paid_on', 'payments.created_at', 'payments.status', 'r.shop_name']);
+        $days = [];
 
         foreach ($rows as $p) {
-            yield new CashEntry($p->account_id, Carbon::parse($p->paid_on->toDateString()), $p->created_at->copy(), 'Payment '.$p->payment_no, bcadd((string) $p->amount, '0', 2), '0.00', 'payment', $p->id, $p->status === 'reversed');
+            $day = $days[$p->paid_on] ??= Carbon::parse(substr((string) $p->paid_on, 0, 10));
+
+            yield new CashEntry((int) $p->account_id, $day->copy(), Carbon::parse($p->created_at), __('accounts.entry_payment', ['no' => $p->payment_no, 'name' => $p->shop_name]), bcadd((string) $p->amount, '0', 2), '0.00', 'payment', (int) $p->id, $p->status === 'reversed', '/payments?q='.$p->payment_no, 'payment.view');
         }
     }
 }

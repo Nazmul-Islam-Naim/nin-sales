@@ -1,7 +1,7 @@
 ---
 id: 022
 title: Staff and salary
-status: draft
+status: built
 date: 2026-12-10
 instruction: docs/specs/instructions/022-staff-and-salary.md
 ---

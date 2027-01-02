@@ -74,6 +74,7 @@
   <x-card :title="__('credit_notes.title.totals')" class="mb-5">
     <dl class="ml-auto max-w-sm text-[14.5px]">
       <div class="flex justify-between gap-3 py-1"><dt class="text-text-2">{{ __('credit_notes.fields.subtotal') }}</dt><dd class="tnum">{{ \App\Support\Money::format($cn->subtotal) }}</dd></div>
+      @if ((float) $cn->vat_total > 0)<div class="flex justify-between gap-3 py-1"><dt class="text-text-2">{{ __($cn->invoice?->prices_include_vat ? 'vat.fields.vat_included' : 'vat.fields.vat') }}</dt><dd class="tnum">{{ \App\Support\Money::format($cn->vat_total) }}</dd></div>@endif
       <div class="flex justify-between gap-3 py-1 font-semibold border-t border-line"><dt>{{ __('credit_notes.fields.total') }}</dt><dd class="tnum">{{ \App\Support\Money::format($cn->total) }}</dd></div>
       @if ($dueNow !== null)
         <div class="flex justify-between gap-3 py-1 mt-2 border-t border-line"><dt class="text-text-2">{{ (float) $dueNow < 0 ? __('credit_notes.fields.advance') : __('credit_notes.fields.due_now') }}</dt><dd class="tnum">{{ $money($dueNow) }}</dd></div>

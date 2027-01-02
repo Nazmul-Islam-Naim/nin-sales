@@ -23,13 +23,14 @@ class SupplierService
 
     public function __construct(private AuditService $audit, private SupplierBalance $balance, private SupplierBalanceSourceRegistry $sources) {}
 
-    public function create(array $data, User $by): Supplier
+    /** $code is given by the import only (spec 026); everyone else gets the next number. */
+    public function create(array $data, User $by, ?string $code = null): Supplier
     {
         $this->authorize($by);
         $d = $this->validated($data + ['opening_due' => '0', 'is_active' => true]);
 
-        return DB::transaction(function () use ($d) {
-            $s = Supplier::create($d + ['code' => $this->nextCode()]);
+        return DB::transaction(function () use ($d, $code) {
+            $s = Supplier::create($d + ['code' => $code ?? $this->nextCode()]);
             $this->audit->record(AuditAction::SUPPLIER_CREATED, $s, [], $d + ['code' => $s->code]);
 
             return $s;
@@ -93,6 +94,7 @@ class SupplierService
         if ($loose === '') {
             return null;
         }
+
         // ponytail: scans names in PHP; fine for hundreds of suppliers, add a normalised column if it grows.
         return Supplier::query()->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
             ->get(['id', 'name', 'code'])
@@ -223,10 +225,15 @@ class SupplierService
     /** Next S-000001; counter row is locked inside the caller's transaction and never reused. */
     private function nextCode(): string
     {
-        DB::table('counters')->insertOrIgnore(['name' => 'supplier', 'value' => 0]);
-        $v = DB::table('counters')->where('name', 'supplier')->lockForUpdate()->value('value') + 1;
+        if (DB::table('counters')->where('name', 'supplier')->doesntExist()) { // see NumberAllocator: INSERT IGNORE on an existing row invites a deadlock
+            DB::table('counters')->insertOrIgnore(['name' => 'supplier', 'value' => 0]);
+        }
+        $v = (int) DB::table('counters')->where('name', 'supplier')->lockForUpdate()->value('value');
+        do { // an imported code may already hold this number
+            $code = sprintf('S-%06d', ++$v);
+        } while (Supplier::withTrashed()->where('code', $code)->exists());
         DB::table('counters')->where('name', 'supplier')->update(['value' => $v]);
 
-        return sprintf('S-%06d', $v);
+        return $code;
     }
 }

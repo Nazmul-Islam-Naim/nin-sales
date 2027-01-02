@@ -6,6 +6,8 @@ namespace App\Livewire\Products;
 
 use App\Domain\Products\ProductRuleException;
 use App\Domain\Products\ProductService;
+use App\Domain\Vat\TaxSettings;
+use App\Domain\Vat\VatCategoryService;
 use App\Models\Brand;
 use App\Models\Category;
 use Illuminate\Validation\ValidationException;
@@ -21,7 +23,7 @@ class Form extends Component
 
     /** snake_case service keys => component property (used to route service errors back to fields) */
     private const MAP = [
-        'sku' => 'sku', 'name_en' => 'nameEn', 'name_bn' => 'nameBn', 'category_id' => 'categoryId', 'brand_id' => 'brandId',
+        'sku' => 'sku', 'name_en' => 'nameEn', 'name_bn' => 'nameBn', 'category_id' => 'categoryId', 'brand_id' => 'brandId', 'vat_category_id' => 'vatCategoryId',
         'min_stock' => 'minStock', 'track_expiry' => 'trackExpiry', 'show_on_website' => 'showOnWebsite', 'description' => 'description',
         'is_active' => 'isActive', 'image' => 'image',
     ];
@@ -38,8 +40,8 @@ class Form extends Component
 
     public string $brandId = '';
 
-    /** Kept as loaded (the VAT picker stays hidden until spec 024, tax mode off). */
-    public ?int $vatCategoryId = null;
+    /** Hidden and kept as loaded while the tax mode is off. */
+    public string $vatCategoryId = '';
 
     public string $minStock = '0';
 
@@ -85,7 +87,7 @@ class Form extends Component
         $this->nameBn = (string) $p->name_bn;
         $this->categoryId = (string) ($p->category_id ?? '');
         $this->brandId = (string) ($p->brand_id ?? '');
-        $this->vatCategoryId = $p->vat_category_id !== null ? (int) $p->vat_category_id : null;
+        $this->vatCategoryId = (string) $p->vat_category_id;
         $this->minStock = $this->trim((string) $p->min_stock);
         $this->trackExpiry = (bool) $p->track_expiry;
         $this->showOnWebsite = (bool) $p->show_on_website;
@@ -168,6 +170,7 @@ class Form extends Component
             'nameBn' => ['nullable', 'string', 'max:150'],
             'categoryId' => ['required', 'integer', 'exists:categories,id,deleted_at,NULL'],
             'brandId' => ['nullable', 'integer', 'exists:brands,id,deleted_at,NULL'],
+            'vatCategoryId' => ['nullable', 'integer', 'exists:vat_categories,id'],
             'minStock' => ['required', 'numeric', 'min:0'],
             'description' => ['nullable', 'string', 'max:2000'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
@@ -236,7 +239,7 @@ class Form extends Component
             'name_bn' => trim($this->nameBn) ?: null,
             'category_id' => (int) $this->categoryId,
             'brand_id' => $this->brandId !== '' ? (int) $this->brandId : null,
-            'vat_category_id' => $this->vatCategoryId,
+            'vat_category_id' => $this->vatCategoryId !== '' ? (int) $this->vatCategoryId : null,
             'min_stock' => $this->minStock,
             'track_expiry' => $this->trackExpiry,
             'show_on_website' => $this->showOnWebsite,
@@ -287,6 +290,7 @@ class Form extends Component
         return view('livewire.products.form', [
             'categories' => Names::categoryOptions(Category::query()->orderBy('sort_order')->orderBy('name_en')->get(['id', 'parent_id', 'name_bn', 'name_en'])),
             'brands' => Brand::query()->orderBy('name')->get(['id', 'name']),
+            'vatCategories' => app(TaxSettings::class)->isOn() ? app(VatCategoryService::class)->options($this->vatCategoryId !== '' ? (int) $this->vatCategoryId : null) : null,
             'imageUrl' => $this->imagePath !== '' ? asset('storage/'.ltrim($this->imagePath, '/')) : null,
             'preview' => $this->image && ! $this->getErrorBag()->has('image') ? $this->image->temporaryUrl() : null,
             'canAdd' => count($this->units) < self::MAX_UNITS,

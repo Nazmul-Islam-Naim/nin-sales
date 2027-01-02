@@ -1,7 +1,7 @@
 ---
 id: 023
 title: Cash book and day-end cash count
-status: draft
+status: built
 date: 2026-12-10
 instruction: docs/specs/instructions/023-cash-book-and-cash-count.md
 ---

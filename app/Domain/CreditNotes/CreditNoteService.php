@@ -36,6 +36,9 @@ use Illuminate\Validation\ValidationException;
  *   credit          = net - sum(earlier active credits of that item)       for the return that completes the item (remainder rule)
  * and never more than net - earlier credits, so total credit over all returns never exceeds what the retailer paid.
  * base_qty follows the same partial / remainder rule (3 dp).
+ *
+ * VAT (spec 024): taken from the original item, round(vat_amount * returned base / base_qty, 2), remainder rule as above. With prices that
+ * include VAT the credit already holds it. Otherwise `total` above means invoice.total - invoice.vat_total and the VAT is added on top.
  */
 class CreditNoteService
 {
@@ -54,7 +57,7 @@ class CreditNoteService
         $inv = Invoice::find($invoiceId);
         $due = $inv ? ($this->balance->for([$inv->retailer_id])[$inv->retailer_id]['due'] ?? '0.00') : '0.00';
         $lines = [];
-        $total = '0.00';
+        $subtotal = $vatTotal = '0.00';
         if ($inv && $inv->status === 'active') {
             [$byId, $net, $prior] = $this->context($inv, false);
             foreach ($items as $row) {
@@ -68,13 +71,15 @@ class CreditNoteService
                 if (bccomp(bcadd($prior[$id]['qty'], $qty, 3), bcadd((string) $it->quantity, '0', 3), 3) > 0) {
                     continue;
                 }
-                [$credit, $base] = $this->line($it, $qty, $net[$id], $prior[$id]);
-                $lines[$id] = ['invoice_item_id' => $id, 'credit' => $credit, 'base_qty' => $base];
-                $total = bcadd($total, $credit, 2);
+                [$credit, $base, $vat] = $this->line($it, $qty, $net[$id], $prior[$id]);
+                $lines[$id] = ['invoice_item_id' => $id, 'credit' => $credit, 'base_qty' => $base, 'vat' => $vat];
+                $subtotal = bcadd($subtotal, $credit, 2);
+                $vatTotal = bcadd($vatTotal, $vat, 2);
             }
         }
+        $total = $inv?->prices_include_vat ? $subtotal : bcadd($subtotal, $vatTotal, 2);
 
-        return ['lines' => array_values($lines), 'subtotal' => $total, 'total' => $total, 'due_before' => $due, 'due_after' => bcsub($due, $total, 2), 'advance' => bccomp(bcsub($due, $total, 2), '0', 2) < 0];
+        return ['lines' => array_values($lines), 'subtotal' => $subtotal, 'vat_total' => $vatTotal, 'vat_included' => (bool) $inv?->prices_include_vat, 'total' => $total, 'due_before' => $due, 'due_after' => bcsub($due, $total, 2), 'advance' => bccomp(bcsub($due, $total, 2), '0', 2) < 0];
     }
 
     /** @return list<array{invoice_item_id:int, sold:string, returned:string, remaining:string}> quantities in the sold unit, active notes only */
@@ -184,7 +189,7 @@ class CreditNoteService
         Gate::forUser($by)->authorize('credit_note.view');
         $cost = Gate::forUser($by)->allows('product.view_cost');
         $w = CreditNote::with([
-            'retailer', 'invoice:id,invoice_no', 'creator:id,name', 'voider:id,name', 'items',
+            'retailer', 'invoice:id,invoice_no,vat_mode_snapshot,prices_include_vat', 'creator:id,name', 'voider:id,name', 'items',
             'items.invoiceItem' => fn ($q) => $cost ? $q : $q->select(InvoiceItem::PUBLIC_COLUMNS),
             'items.invoiceItem.unit.product' => fn ($q) => $cost ? $q->withTrashed() : $q->withTrashed()->select(Product::PUBLIC_COLUMNS),
         ]);
@@ -230,8 +235,8 @@ class CreditNoteService
                     $name = $it->unit->product->name_bn ?: $it->unit->product->name_en;
                     $err["items.$n.quantity"] = __('credit_notes.errors.exceeds_returnable', ['item' => $name, 'remaining' => $remaining]);
                 } else {
-                    [$credit, $base] = $this->line($it, $qty, $net[$id], $prior[$id]);
-                    $lines[$id] = ['item' => $it, 'quantity' => $qty, 'credit' => $credit, 'base' => $base, 'mode' => $mode];
+                    [$credit, $base, $vat] = $this->line($it, $qty, $net[$id], $prior[$id]);
+                    $lines[$id] = ['item' => $it, 'quantity' => $qty, 'credit' => $credit, 'base' => $base, 'vat' => $vat, 'mode' => $mode];
                 }
             }
         }
@@ -242,12 +247,14 @@ class CreditNoteService
             throw ValidationException::withMessages($err);
         }
 
-        $total = array_reduce($lines, fn ($c, $l) => bcadd($c, $l['credit'], 2), '0.00');
+        $subtotal = array_reduce($lines, fn ($c, $l) => bcadd($c, $l['credit'], 2), '0.00');
+        $vatTotal = array_reduce($lines, fn ($c, $l) => bcadd($c, $l['vat'], 2), '0.00');
+        $total = $inv->prices_include_vat ? $subtotal : bcadd($subtotal, $vatTotal, 2);
         $serial = NumberAllocator::next('credit_note'); // inside the transaction: a rollback gives the number back
         $no = 'CN-'.str_pad((string) $serial, 6, '0', STR_PAD_LEFT);
         $note = CreditNote::create([
             'credit_note_no' => $no, 'retailer_id' => $inv->retailer_id, 'invoice_id' => $inv->id, 'note_date' => $date,
-            'subtotal' => $total, 'vat_total' => '0.00', 'total' => $total, 'status' => 'active', 'reason' => $reason,
+            'subtotal' => $subtotal, 'vat_total' => $vatTotal, 'total' => $total, 'status' => 'active', 'reason' => $reason,
             'created_by' => $by->id, 'idempotency_token' => $token,
         ]);
 
@@ -256,7 +263,7 @@ class CreditNoteService
             $it = $l['item'];
             CreditNoteItem::create([
                 'credit_note_id' => $note->id, 'invoice_item_id' => $it->id, 'quantity' => $l['quantity'], 'base_qty' => $l['base'],
-                'unit_price' => bcadd((string) $it->unit_price, '0', 2), 'vat_amount' => '0.00', 'line_total' => $l['credit'], 'restock' => $l['mode'],
+                'unit_price' => bcadd((string) $it->unit_price, '0', 2), 'vat_amount' => $l['vat'], 'line_total' => $l['credit'], 'restock' => $l['mode'],
             ]);
             $cost = bcadd((string) $it->cost_at_sale, '0', 4);
             if ($l['mode'] === 'restock') {
@@ -279,13 +286,13 @@ class CreditNoteService
     /**
      * Invoice items (keyed by id, locked when asked), net paid per item, and the earlier active returns per item.
      *
-     * @return array{0: Collection<int, InvoiceItem>, 1: array<int,string>, 2: array<int, array{qty:string, credit:string, base:string}>}
+     * @return array{0: Collection<int, InvoiceItem>, 1: array<int,string>, 2: array<int, array{qty:string, credit:string, base:string, vat:string}>}
      */
     private function context(Invoice $inv, bool $lock): array
     {
         $items = InvoiceItem::where('invoice_id', $inv->id)->orderBy('id')->when($lock, fn ($q) => $q->lockForUpdate())->with('unit.product')->get()->keyBy('id');
         $sum = $items->reduce(fn ($c, $i) => bcadd($c, (string) $i->line_total, 2), '0.00');
-        $total = bcadd((string) $inv->total, '0', 2);
+        $total = $inv->prices_include_vat ? bcadd((string) $inv->total, '0', 2) : bcsub((string) $inv->total, (string) $inv->vat_total, 2);
         $net = [];
         $cum = '0.00';
         $prev = '0.00';
@@ -296,18 +303,18 @@ class CreditNoteService
             $prev = $r;
         }
 
-        $prior = $items->map(fn () => ['qty' => '0.000', 'credit' => '0.00', 'base' => '0.000'])->all();
+        $prior = $items->map(fn () => ['qty' => '0.000', 'credit' => '0.00', 'base' => '0.000', 'vat' => '0.00'])->all();
         $rows = DB::table('credit_note_items as ci')->join('credit_notes as c', 'c.id', '=', 'ci.credit_note_id')
             ->where('c.status', 'active')->whereIn('ci.invoice_item_id', $items->keys())->groupBy('ci.invoice_item_id')
-            ->selectRaw('ci.invoice_item_id as id, sum(ci.quantity) as q, sum(ci.line_total) as l, sum(ci.base_qty) as b')->get();
+            ->selectRaw('ci.invoice_item_id as id, sum(ci.quantity) as q, sum(ci.line_total) as l, sum(ci.base_qty) as b, sum(ci.vat_amount) as v')->get();
         foreach ($rows as $r) {
-            $prior[$r->id] = ['qty' => bcadd((string) $r->q, '0', 3), 'credit' => bcadd((string) $r->l, '0', 2), 'base' => bcadd((string) $r->b, '0', 3)];
+            $prior[$r->id] = ['qty' => bcadd((string) $r->q, '0', 3), 'credit' => bcadd((string) $r->l, '0', 2), 'base' => bcadd((string) $r->b, '0', 3), 'vat' => bcadd((string) $r->v, '0', 2)];
         }
 
         return [$items->all(), $net, $prior];
     }
 
-    /** @return array{0:string, 1:string} credit (2 dp) and base_qty (3 dp) for returning $qty now; see the class comment. */
+    /** @return array{0:string, 1:string, 2:string} credit (2 dp), base_qty (3 dp) and VAT (2 dp) for returning $qty now; see the class comment. */
     private function line(InvoiceItem $it, string $qty, string $net, array $prior): array
     {
         $sold = bcadd((string) $it->quantity, '0', 3);
@@ -315,13 +322,18 @@ class CreditNoteService
         $leftCredit = bccomp(bcsub($net, $prior['credit'], 2), '0', 2) > 0 ? bcsub($net, $prior['credit'], 2) : '0.00';
         $leftBase = bccomp(bcsub($baseSold, $prior['base'], 3), '0', 3) > 0 ? bcsub($baseSold, $prior['base'], 3) : '0.000';
 
+        $leftVat = bcsub((string) $it->vat_amount, $prior['vat'], 2);
+
         if (bccomp(bcadd($prior['qty'], $qty, 3), $sold, 3) === 0) { // the return that completes the item takes the remainder
-            return [$leftCredit, $leftBase];
+            return [$leftCredit, $leftBase, $leftVat];
         }
         $credit = AverageCost::round(bcdiv(bcmul($net, $qty, 6), $sold, 6), 2);
         $base = AverageCost::round(bcdiv(bcmul($baseSold, $qty, 6), $sold, 6), 3);
 
-        return [bccomp($credit, $leftCredit, 2) > 0 ? $leftCredit : $credit, bccomp($base, $leftBase, 3) > 0 ? $leftBase : $base];
+        $base = bccomp($base, $leftBase, 3) > 0 ? $leftBase : $base;
+        $vat = AverageCost::round(bcdiv(bcmul((string) $it->vat_amount, $base, 6), $baseSold, 6), 2);
+
+        return [bccomp($credit, $leftCredit, 2) > 0 ? $leftCredit : $credit, $base, bccomp($vat, $leftVat, 2) > 0 ? $leftVat : $vat];
     }
 
     private function isDate(string $s): bool

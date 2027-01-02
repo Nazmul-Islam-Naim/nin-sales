@@ -26,7 +26,7 @@ return [
     'actions' => [
         'add' => 'নতুন ক্রয়', 'save' => 'ক্রয় সেভ করুন', 'saving' => 'সেভ হচ্ছে', 'cancel' => 'বাতিল', 'void' => 'বাতিল করুন', 'confirm_void' => 'ক্রয় বাতিল করুন',
         'reverse' => 'ফেরত', 'confirm_reverse' => 'পেমেন্ট ফেরত দিন', 'pay_supplier' => 'সরবরাহকারীকে পেমেন্ট', 'back' => 'ক্রয় তালিকায় ফিরুন',
-        'back_payments' => 'পেমেন্ট তালিকায় ফিরুন', 'remove_row' => 'সারি মুছুন', 'new_payment' => 'নতুন পেমেন্ট', 'save_payment' => 'পেমেন্ট সেভ করুন', 'clear' => 'বদলান',
+        'back_payments' => 'পেমেন্ট তালিকায় ফিরুন', 'remove_row' => 'সারি মুছুন', 'new_payment' => 'নতুন পেমেন্ট', 'save_payment' => 'পেমেন্ট সেভ করুন', 'return' => 'পণ্য ফেরত', 'clear' => 'বদলান',
     ],
     'status' => ['active' => 'সক্রিয়', 'void' => 'বাতিল', 'reversed' => 'ফেরত'],
     'warnings' => [
@@ -43,6 +43,7 @@ return [
         'no_items' => 'কমপক্ষে একটি পণ্য যোগ করুন।',
         'date_invalid' => 'সঠিক তারিখ দিন।',
         'quantity_positive' => 'পরিমাণ শূন্যের বেশি হতে হবে।',
+        'vat_invalid' => 'সঠিক ভ্যাটের অঙ্ক দিন।',
         'cost_invalid' => 'ইউনিট খরচ ঋণাত্মক হতে পারবে না।',
         'paid_invalid' => 'সঠিক পরিশোধের পরিমাণ লিখুন।',
         'paid_exceeds_total' => 'পরিশোধ মোটের চেয়ে বেশি হতে পারবে না।',

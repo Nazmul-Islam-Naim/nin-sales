@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\Product;
 use App\Models\ProductUnit;
 use App\Models\User;
+use App\Models\VatCategory;
 use App\Support\AuditAction;
 use App\Support\AuditService;
 use Illuminate\Http\UploadedFile;
@@ -83,6 +84,11 @@ class ProductService
                 $after = $p->getDirty();
                 $before = array_intersect_key($p->getOriginal(), $after);
                 $p->save();
+                if (array_key_exists('vat_category_id', $after)) {
+                    $name = fn ($id) => $id ? VatCategory::whereKey($id)->value('name') : null;
+                    $this->audit->record(AuditAction::VAT_PRODUCT_CATEGORY_CHANGED, $p, ['vat_category' => $name($before['vat_category_id'] ?? null)], ['vat_category' => $name($after['vat_category_id']), 'sku' => $p->sku]);
+                    unset($after['vat_category_id'], $before['vat_category_id']);
+                }
                 if ($after || $changed) {
                     $this->audit->record(AuditAction::PRODUCT_UPDATED, $p, $before, $after + ($changed ? ['units' => 'changed'] : []));
                 }
@@ -197,7 +203,7 @@ class ProductService
             'name_bn' => ['nullable', 'string', 'max:150'],
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->whereNull('deleted_at')],
             'brand_id' => ['nullable', 'integer', Rule::exists('brands', 'id')->whereNull('deleted_at')],
-            'vat_category_id' => ['nullable', 'integer'],
+            'vat_category_id' => ['nullable', 'integer', Rule::exists('vat_categories', 'id')],
             'min_stock' => ['nullable', 'numeric', 'min:0', 'max:99999999999'],
             'track_expiry' => ['boolean'],
             'show_on_website' => ['boolean'],

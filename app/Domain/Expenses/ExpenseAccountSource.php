@@ -37,7 +37,7 @@ class ExpenseAccountSource implements AccountBalanceSource
         foreach ($rows as $e) {
             $category = app()->getLocale() === 'bn' ? ($e->category->name_bn ?? $e->category->name_en) : $e->category->name_en;
 
-            yield new CashEntry($e->account_id, Carbon::parse($e->expense_date->toDateString()), $e->created_at->copy(), $category.' '.$e->expense_no, '0.00', bcadd((string) $e->amount, '0', 2), 'expense', $e->id, $e->status === 'void');
+            yield new CashEntry($e->account_id, Carbon::parse($e->expense_date->toDateString()), $e->created_at->copy(), $category.' '.$e->expense_no, '0.00', bcadd((string) $e->amount, '0', 2), 'expense', $e->id, $e->status === 'void', '/expenses/'.$e->expense_no, 'expense.view');
         }
     }
 }

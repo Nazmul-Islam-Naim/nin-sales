@@ -6,6 +6,7 @@ namespace App\Livewire\Invoices;
 
 use App\Domain\Invoices\InvoiceRuleException;
 use App\Domain\Invoices\InvoiceService;
+use App\Models\Delivery;
 use App\Models\Product;
 use App\Models\ProductUnit;
 use App\Models\StockLot;
@@ -115,6 +116,9 @@ class Show extends Component
             'showCost' => $showCost,
             'cost' => $cost,
             'canVoid' => $u->can('invoice.void') && $inv->status !== 'void',
+            'delivery' => Delivery::where('invoice_id', $inv->id)->first(['id', 'status']),
+            'canOpenDelivery' => $u->can('delivery.view'),
+            'canDeliver' => $u->can('delivery.update') && $inv->status !== 'void',
             'saved' => (bool) session('invoice_saved'),
         ])->extends('layouts.app')->layoutData(['title' => __('invoices.title.show')]);
     }

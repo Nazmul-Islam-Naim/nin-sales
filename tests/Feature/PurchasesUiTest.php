@@ -225,9 +225,9 @@ class PurchasesUiTest extends TestCase
         Livewire::actingAs($none)->test(SP\Index::class)->assertForbidden();
         Livewire::actingAs($none)->test(SP\Form::class)->assertForbidden();
 
-        $this->actingAs($none)->get('/')->assertOk()
+        $this->actingAs($none)->get('/account')->assertOk()
             ->assertDontSee('href="/purchases"', false)->assertDontSee('href="/supplier-payments"', false);
-        $this->actingAs($this->boss())->get('/')->assertOk()
+        $this->actingAs($this->boss())->get('/account')->assertOk()
             ->assertSee('href="/purchases"', false)->assertSee('href="/supplier-payments"', false);
     }
 

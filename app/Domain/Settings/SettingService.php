@@ -30,6 +30,8 @@ class SettingService
             'logo_path' => ['string', null, ['nullable', 'string', 'max:255'], false],
             'bin' => ['string', null, ['nullable', 'digits_between:9,13'], false],
             'tax_mode' => ['string', 'off', ['required', 'in:off,registered,turnover'], false],
+            'prices_include_vat' => ['string', '0', ['required', 'in:0,1'], false],
+            'turnover_tax_rate' => ['string', '4.00', ['required', 'regex:/^\d{1,2}(\.\d{1,2})?$/'], false],
             'currency_symbol' => ['string', '৳', ['required', 'string', 'max:5'], false],
             'invoice_footer' => ['string', '', $s(500), false],
             'invoice_language' => ['string', 'bn', ['required', 'in:bn,en'], false],
@@ -78,8 +80,8 @@ class SettingService
         $this->set($key, self::registry()[$key][1] ?? throw new InvalidArgumentException("Unknown setting [$key]"), $by);
     }
 
-    /** One transaction; one audit row per changed key (the key rides in old/new values; see audit()). */
-    public function setMany(array $values, User $by): void
+    /** One transaction; one audit row per changed key (the key rides in old/new values; see audit()). The VAT screen passes its own action. */
+    public function setMany(array $values, User $by, string $action = AuditAction::SETTINGS_CHANGED): void
     {
         $reg = self::registry();
         foreach (array_keys($values) as $key) {
@@ -95,7 +97,7 @@ class SettingService
         }
 
         try {
-            DB::transaction(function () use ($values, $by, $reg) {
+            DB::transaction(function () use ($values, $by, $reg, $action) {
                 foreach ($values as $key => $value) {
                     $old = $this->get($key);
                     $new = $this->cast($reg[$key], $value);
@@ -103,7 +105,7 @@ class SettingService
                         continue;
                     }
                     Setting::updateOrCreate(['key' => $key], ['value' => $new === null ? null : (string) $new, 'updated_by' => $by->id]);
-                    $this->audit($key, $old, $new, $reg[$key][3]);
+                    $this->audit($key, $old, $new, $reg[$key][3], $action);
                 }
             });
         } finally {
@@ -116,10 +118,10 @@ class SettingService
      * Setting (entity_type 'setting', entity_id null) and the key is the field name inside old/new values.
      * A secret key records only the key name, never the values.
      */
-    private function audit(string $key, mixed $old, mixed $new, bool $secret): void
+    private function audit(string $key, mixed $old, mixed $new, bool $secret, string $action = AuditAction::SETTINGS_CHANGED): void
     {
         $this->audit->record(
-            AuditAction::SETTINGS_CHANGED,
+            $action,
             new Setting,
             $secret ? [] : [$key => $old],
             $secret ? ['key' => $key] : [$key => $new],

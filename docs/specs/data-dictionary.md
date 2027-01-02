@@ -87,6 +87,7 @@ Seed করা, Admin বদলায় না।
 | owner_name | varchar(100) | yes | no | — | — | |
 | phone | varchar(20) | no | yes | — | — | |
 | address | varchar(255) | yes | no | — | — | |
+| bin | varchar(20) | yes | no | — | — | দোকানের BIN, নিবন্ধিত মোডে দেখা যায় |
 | area_id | bigint | yes | no | — | Area.id | |
 | credit_limit | decimal(14,2) | no | no | 0 | — | পার হলে শুধু warning |
 | opening_due | decimal(14,2) | no | no | 0 | — | Excel import থেকে; ঋণাত্মক = advance |
@@ -253,6 +254,7 @@ Insert-only। `updated_at` নেই।
 | total | decimal(14,2) | no | no | — | — | |
 | paid_amount | decimal(14,2) | no | no | 0 | — | তৎক্ষণাৎ পরিশোধ; >০ হলে একটা SupplierPayment (account সহ) স্বয়ংক্রিয় তৈরি হয় |
 | status | enum(active,void) | no | no | active | — | |
+| vat_mode_snapshot | enum(off,registered,turnover) | no | no | off | — | সেভের সময়ের কর মোড |
 | void_reason | varchar(255) | yes | no | — | — | |
 | voided_by | bigint | yes | no | — | User.id | |
 | voided_at | datetime | yes | no | — | — | |
@@ -298,6 +300,7 @@ Insert-only। `updated_at` নেই।
 | supplier_id | bigint | no | no | — | Supplier.id | |
 | purchase_id | bigint | no | no | — | Purchase.id | |
 | return_date | date | no | no | — | — | |
+| vat_total | decimal(14,2) | no | no | 0 | — | ফেরত পণ্যের VAT, total-এর ভেতরে |
 | total | decimal(14,2) | no | no | — | — | supplier due কমায় |
 | status | enum(active,void) | no | no | active | — | |
 | reason | varchar(255) | yes | no | — | — | |
@@ -315,6 +318,7 @@ Insert-only। `updated_at` নেই।
 | quantity | decimal(14,3) | no | no | — | — | |
 | base_qty | decimal(14,3) | no | no | — | — | stock কমে |
 | unit_cost | decimal(14,4) | no | no | — | — | |
+| vat_amount | decimal(14,2) | no | no | 0 | — | line_total-এর বাইরে |
 | line_total | decimal(14,2) | no | no | — | — | |
 
 ---
@@ -530,7 +534,7 @@ Seed (ডিফল্ট, বদলানো যায়): Standard ১৫%, Tr
 | vat_category_id | bigint | no | no | — | VatCategory.id | |
 | rate | decimal(5,2) | no | no | — | — | |
 | effective_from | date | no | no | — | — | |
-| created_by | bigint | no | no | — | User.id | |
+| created_by | bigint | yes | no | — | User.id | null = seed |
 
 Insert-only, মোছা যায় না। বর্তমান রেট = `effective_from ≤ আজ` এর মধ্যে সবচেয়ে নতুন। Unique: (`vat_category_id`, `effective_from`)।
 

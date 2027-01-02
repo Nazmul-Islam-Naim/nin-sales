@@ -1,6 +1,7 @@
 {{-- contract: 012-order-and-invoice v1 · print: 015-print-and-printer-profiles v1 --}}
 @php
   $isVoid = $inv->status === 'void';
+  $hasVat = (float) $inv->vat_total > 0;
   $due = bcsub((string) $inv->total, (string) $inv->paid_amount, 2);
   $dueAfter = bcsub(bcadd((string) $inv->due_before, (string) $inv->total, 2), (string) $inv->paid_amount, 2);
   $pname = function ($item) use ($units, $products) {
@@ -15,7 +16,7 @@
     <x-button href="/invoices"><x-icon name="chevron-down" class="rotate-90" />{{ __('invoices.actions.back') }}</x-button>
     <x-print-button route="invoices.print" :param="$inv->id" />
     @if (! $isVoid && $has('credit-notes.create'))<x-button href="{{ route('credit-notes.create', ['invoice' => $inv->id]) }}">{{ __('invoices.actions.return') }}</x-button>@endif
-    @if (! $isVoid && $has('deliveries.create'))<x-button href="{{ route('deliveries.create', ['invoice' => $inv->id]) }}"><x-icon name="truck" />{{ __('invoices.actions.delivery') }}</x-button>@endif
+    @if ($canDeliver && ! $delivery)<x-button href="{{ route('deliveries.create', ['invoice' => $inv->id]) }}"><x-icon name="truck" />{{ __('invoices.actions.delivery') }}</x-button>@endif
     @if ($canVoid)<x-button variant="danger" wire:click="openVoid">{{ __('invoices.actions.void') }}</x-button>@endif
   </x-page-header>
 
@@ -40,6 +41,10 @@
     <x-card :title="__('invoices.fields.status')">
       @if ($isVoid)<x-badge status="bad">{{ __('invoices.status.void') }}</x-badge>@else<x-badge status="ok">{{ __('invoices.status.active') }}</x-badge>@endif
       @if ($inv->over_limit)<x-badge status="accent" class="ml-1">{{ __('invoices.status.over_limit') }}</x-badge>@endif
+      @if ($delivery)
+        <p class="mt-3 text-[13px] text-text-2">{{ __('invoices.actions.delivery') }}:
+          @if ($canOpenDelivery)<a href="/deliveries/{{ $delivery->id }}" class="hover:underline"><x-delivery-status :status="$delivery->status" /></a>@else<x-delivery-status :status="$delivery->status" />@endif</p>
+      @endif
     </x-card>
   </div>
 
@@ -66,6 +71,7 @@
           <x-table.th right>{{ __('invoices.fields.unit_price') }}</x-table.th>
           <x-table.th right>{{ __('invoices.fields.line_discount') }}</x-table.th>
           <x-table.th right>{{ __('invoices.fields.line_total') }}</x-table.th>
+          @if ($hasVat)<x-table.th right>{{ __('vat.fields.vat') }}</x-table.th>@endif
           @if ($showCost)<x-table.th right>{{ __('invoices.fields.cost') }}</x-table.th><x-table.th right>{{ __('invoices.fields.profit') }}</x-table.th>@endif
         </tr>
       </x-slot:head>
@@ -78,9 +84,10 @@
           <x-table.td right class="tnum whitespace-nowrap">{{ \App\Support\Money::format($it->unit_price) }}</x-table.td>
           <x-table.td right class="tnum whitespace-nowrap">{{ \App\Support\Money::format($it->discount_amount) }}</x-table.td>
           <x-table.td right class="tnum whitespace-nowrap font-semibold">{{ \App\Support\Money::format($it->line_total) }}</x-table.td>
+          @if ($hasVat)<x-table.td right class="tnum whitespace-nowrap">{{ \App\Support\Money::format($it->vat_amount) }} <span class="text-[12.5px] text-text-2">({{ $qty($it->vat_rate) }}%)</span></x-table.td>@endif
           @if ($showCost)
             <x-table.td right class="tnum whitespace-nowrap">{{ \App\Support\Money::format($cost['lines'][$it->id]) }}</x-table.td>
-            <x-table.td right class="tnum whitespace-nowrap">{{ \App\Support\Money::format(bcsub((string) $it->line_total, $cost['lines'][$it->id], 2)) }}</x-table.td>
+            <x-table.td right class="tnum whitespace-nowrap">{{ \App\Support\Money::format(bcsub(bcsub((string) $it->line_total, $inv->prices_include_vat ? (string) $it->vat_amount : '0', 2), $cost['lines'][$it->id], 2)) }}</x-table.td>
           @endif
         </tr>
       @endforeach
@@ -91,12 +98,13 @@
     <dl class="ml-auto max-w-sm text-[14.5px]">
       <div class="flex justify-between gap-3 py-1"><dt class="text-text-2">{{ __('invoices.fields.subtotal') }}</dt><dd class="tnum">{{ \App\Support\Money::format($inv->subtotal) }}</dd></div>
       <div class="flex justify-between gap-3 py-1"><dt class="text-text-2">{{ __('invoices.fields.discount') }}</dt><dd class="tnum">{{ \App\Support\Money::format($inv->discount_total) }}</dd></div>
+      @if ((float) $inv->vat_total > 0)<div class="flex justify-between gap-3 py-1"><dt class="text-text-2">{{ __($inv->prices_include_vat ? 'vat.fields.vat_included' : 'vat.fields.vat') }}</dt><dd class="tnum">{{ \App\Support\Money::format($inv->vat_total) }}</dd></div>@endif
       <div class="flex justify-between gap-3 py-1 font-semibold border-t border-line"><dt>{{ __('invoices.fields.total') }}</dt><dd class="tnum">{{ \App\Support\Money::format($inv->total) }}</dd></div>
       <div class="flex justify-between gap-3 py-1"><dt class="text-text-2">{{ __('invoices.fields.paid') }}</dt><dd class="tnum">{{ \App\Support\Money::format($inv->paid_amount) }}</dd></div>
       <div class="flex justify-between gap-3 py-1 font-semibold border-t border-line"><dt>{{ __('invoices.fields.due') }}</dt><dd class="tnum">{{ \App\Support\Money::format($due) }}</dd></div>
       @if ($showCost)
         <div class="flex justify-between gap-3 py-1 mt-2 border-t border-line"><dt class="text-text-2">{{ __('invoices.fields.cost') }}</dt><dd class="tnum">{{ \App\Support\Money::format($cost['total']) }}</dd></div>
-        <div class="flex justify-between gap-3 py-1 font-semibold"><dt>{{ __('invoices.fields.profit') }}</dt><dd class="tnum">{{ \App\Support\Money::format(bcsub((string) $inv->total, $cost['total'], 2)) }}</dd></div>
+        <div class="flex justify-between gap-3 py-1 font-semibold"><dt>{{ __('invoices.fields.profit') }}</dt><dd class="tnum">{{ \App\Support\Money::format(bcsub(bcsub((string) $inv->total, (string) $inv->vat_total, 2), $cost['total'], 2)) }}</dd></div>
       @endif
     </dl>
   </x-card>

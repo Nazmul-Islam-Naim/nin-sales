@@ -19,14 +19,14 @@
 | 015 | Print and printer profiles | instructions/015-print-and-printer-profiles.md | specs/015-print-and-printer-profiles.md | creates | 2026-12-10 (built 2026-12-15) |
 | 016 | POS (counter billing) | instructions/016-pos.md | specs/016-pos.md | creates | 2026-12-10 (built 2026-12-31) |
 | 017 | Expense | instructions/017-expense.md | specs/017-expense.md | creates | 2026-12-10 (built 2026-12-31) |
-| 018 | Supplier return and debit note | instructions/018-supplier-return-debit-note.md | specs/018-supplier-return-debit-note.md | creates | 2026-12-10 |
-| 019 | Delivery and trips | instructions/019-delivery-and-trips.md | specs/019-delivery-and-trips.md | creates | 2026-12-10 |
-| 020 | Recurring expense | instructions/020-recurring-expense.md | specs/020-recurring-expense.md | creates | 2026-12-10 |
-| 021 | Other income and owner money | instructions/021-other-income-and-owner-money.md | specs/021-other-income-and-owner-money.md | creates | 2026-12-10 |
-| 022 | Staff and salary | instructions/022-staff-and-salary.md | specs/022-staff-and-salary.md | creates | 2026-12-10 |
-| 023 | Cash book and day-end cash count | instructions/023-cash-book-and-cash-count.md | specs/023-cash-book-and-cash-count.md | creates | 2026-12-10 |
-| 024 | VAT and tax mode | instructions/024-vat-and-tax-mode.md | specs/024-vat-and-tax-mode.md | creates | 2026-12-10 |
+| 018 | Supplier return and debit note | instructions/018-supplier-return-debit-note.md | specs/018-supplier-return-debit-note.md | creates | 2026-12-10 (built 2027-01-01) |
+| 019 | Delivery and trips | instructions/019-delivery-and-trips.md | specs/019-delivery-and-trips.md | creates | 2026-12-10 (built 2027-01-01) |
+| 020 | Recurring expense | instructions/020-recurring-expense.md | specs/020-recurring-expense.md | creates | 2026-12-10 (built 2027-01-01) |
+| 021 | Other income and owner money | instructions/021-other-income-and-owner-money.md | specs/021-other-income-and-owner-money.md | creates | 2026-12-10 (built 2027-01-01) |
+| 022 | Staff and salary | instructions/022-staff-and-salary.md | specs/022-staff-and-salary.md | creates | 2026-12-10 (built 2027-01-01) |
+| 023 | Cash book and day-end cash count | instructions/023-cash-book-and-cash-count.md | specs/023-cash-book-and-cash-count.md | creates | 2026-12-10 (built 2027-01-01) |
+| 024 | VAT and tax mode | instructions/024-vat-and-tax-mode.md | specs/024-vat-and-tax-mode.md | creates | 2026-12-10 (built 2027-01-01) |
 | 025 | Settings and company profile | instructions/025-settings-and-company-profile.md | specs/025-settings-and-company-profile.md | creates | 2026-12-10 (built 2026-12-14) |
-| 026 | Excel import | instructions/026-excel-import.md | specs/026-excel-import.md | creates | 2026-12-10 |
-| 027 | Reports | instructions/027-reports.md | specs/027-reports.md | creates | 2026-12-10 |
-| 028 | Dashboard | instructions/028-dashboard.md | specs/028-dashboard.md | creates | 2026-12-10 |
+| 026 | Excel import | instructions/026-excel-import.md | specs/026-excel-import.md | creates | 2026-12-10 (built 2027-01-01) |
+| 027 | Reports | instructions/027-reports.md | specs/027-reports.md | creates | 2026-12-10 (built 2027-01-01) |
+| 028 | Dashboard | instructions/028-dashboard.md | specs/028-dashboard.md | creates | 2026-12-10 (built 2027-01-01) |

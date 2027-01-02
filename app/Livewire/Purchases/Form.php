@@ -10,8 +10,12 @@ use App\Domain\Purchases\PurchaseData;
 use App\Domain\Purchases\PurchaseRuleException;
 use App\Domain\Purchases\PurchaseService;
 use App\Domain\Suppliers\SupplierBalance;
+use App\Domain\Vat\TaxSettings;
+use App\Domain\Vat\VatService;
+use App\Models\Product;
 use App\Models\ProductUnit;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -29,7 +33,7 @@ class Form extends Component
 
     public string $productSearch = '';
 
-    /** @var list<array{unit_id:string,product_id:int,name:string,sku:string,track_expiry:bool,units:list<array{id:int,name:string,qty:string}>,quantity:string,unit_cost:string,expiry:string}> */
+    /** @var list<array{unit_id:string,product_id:int,name:string,sku:string,track_expiry:bool,vat_category_id:?int,units:list<array{id:int,name:string,qty:string}>,quantity:string,unit_cost:string,expiry:string,vat:?string}> vat null = the suggested amount */
     public array $rows = [];
 
     public string $paidNow = '';
@@ -50,7 +54,7 @@ class Form extends Component
     public function addProduct(int $unitId): void
     {
         $this->authorize('purchase.create');
-        $u = ProductUnit::with(['product' => fn ($q) => $q->select(\App\Models\Product::PUBLIC_COLUMNS)])->find($unitId);
+        $u = ProductUnit::with(['product' => fn ($q) => $q->select(Product::PUBLIC_COLUMNS)])->find($unitId);
         if (! $u || ! $u->product || ! $u->product->is_active) {
             return;
         }
@@ -65,10 +69,10 @@ class Form extends Component
         $p = $u->product;
         $this->rows[] = [
             'unit_id' => (string) $u->id, 'product_id' => $p->id, 'name' => app()->getLocale() === 'bn' ? ($p->name_bn ?: $p->name_en) : ($p->name_en ?: $p->name_bn),
-            'sku' => (string) $p->sku, 'track_expiry' => (bool) $p->track_expiry,
+            'sku' => (string) $p->sku, 'track_expiry' => (bool) $p->track_expiry, 'vat_category_id' => $p->vat_category_id,
             'units' => ProductUnit::where('product_id', $p->id)->orderByDesc('is_base')->orderBy('qty_in_base')->get()
                 ->map(fn ($x) => ['id' => $x->id, 'name' => $x->unit_name, 'qty' => rtrim(rtrim((string) $x->qty_in_base, '0'), '.')])->all(),
-            'quantity' => '1', 'unit_cost' => '', 'expiry' => '',
+            'quantity' => '1', 'unit_cost' => '', 'expiry' => '', 'vat' => null,
         ];
         $this->afterAdd(array_key_last($this->rows));
     }
@@ -87,6 +91,16 @@ class Form extends Component
         }
     }
 
+    /** What the supplier's invoice says. An empty field means no VAT. */
+    public function setVat(int $i, string $amount): void
+    {
+        $this->authorize('purchase.create');
+        if (isset($this->rows[$i])) {
+            $this->rows[$i]['vat'] = $this->num($amount) === '' ? '0' : $this->num($amount);
+            $this->resetErrorBag("rows.$i.vat_amount");
+        }
+    }
+
     public function removeRow(int $i): void
     {
         unset($this->rows[$i]);
@@ -94,7 +108,7 @@ class Form extends Component
         $this->resetErrorBag();
     }
 
-    /** @return array{lines:list<string>,subtotal:string} preview only; the service is the authority */
+    /** @return array{lines:list<string>,subtotal:string,vats:list<string>,vat:string} preview only; the service is the authority */
     private function totals(): array
     {
         $lines = [];
@@ -107,7 +121,15 @@ class Form extends Component
             $sub = bcadd($sub, $line, 2);
         }
 
-        return ['lines' => $lines, 'subtotal' => $sub];
+        $vats = app(VatService::class)->suggestPurchaseVat(
+            array_map(fn ($l, $r) => ['net' => $l, 'category_id' => $r['vat_category_id']], $lines, $this->rows),
+            Carbon::hasFormat($this->date, 'Y-m-d') ? Carbon::parse($this->date) : now(),
+        );
+        foreach ($this->rows as $i => $r) {
+            $vats[$i] = $r['vat'] ?? $vats[$i];
+        }
+
+        return ['lines' => $lines, 'subtotal' => $sub, 'vats' => $vats, 'vat' => array_reduce($vats, fn ($c, $v) => bcadd($c, $this->isAmount($v) ? $v : '0', 2), '0.00')];
     }
 
     public function save(PurchaseService $svc): mixed
@@ -127,7 +149,7 @@ class Form extends Component
                 $this->addError("rows.$i.unit_cost", __('purchases.errors.unit_cost'));
                 $bad = true;
             }
-            $items[] = ['product_unit_id' => (int) $r['unit_id'], 'quantity' => $q, 'unit_cost' => $c, 'expiry_date' => $r['track_expiry'] && $r['expiry'] !== '' ? $r['expiry'] : null];
+            $items[] = ['product_unit_id' => (int) $r['unit_id'], 'quantity' => $q, 'unit_cost' => $c, 'expiry_date' => $r['track_expiry'] && $r['expiry'] !== '' ? $r['expiry'] : null] + ($r['vat'] === null ? [] : ['vat_amount' => $r['vat']]);
         }
         $paid = $this->num($this->paidNow) === '' ? '0' : $this->num($this->paidNow);
         if (! $this->isAmount($paid)) {
@@ -186,7 +208,11 @@ class Form extends Component
             'lines' => $t['lines'],
             'subtotal' => $t['subtotal'],
             'paidShown' => $paid,
-            'dueAfter' => bcsub($t['subtotal'], $paid, 2),
+            'taxOn' => app(TaxSettings::class)->isOn(),
+            'vats' => $t['vats'],
+            'vatTotal' => $t['vat'],
+            'total' => bcadd($t['subtotal'], $t['vat'], 2),
+            'dueAfter' => bcsub(bcadd($t['subtotal'], $t['vat'], 2), $paid, 2),
             'supplierDue' => $due,
         ])->extends('layouts.app')->layoutData(['title' => __('purchases.title.create')]);
     }

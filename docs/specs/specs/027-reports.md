@@ -1,7 +1,7 @@
 ---
 id: 027
 title: Reports
-status: draft
+status: built
 date: 2026-12-10
 instruction: docs/specs/instructions/027-reports.md
 ---

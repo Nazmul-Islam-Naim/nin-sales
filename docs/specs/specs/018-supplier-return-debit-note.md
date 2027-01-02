@@ -1,7 +1,7 @@
 ---
 id: 018
 title: Supplier return and debit note
-status: draft
+status: built
 date: 2026-12-10
 instruction: docs/specs/instructions/018-supplier-return-debit-note.md
 ---

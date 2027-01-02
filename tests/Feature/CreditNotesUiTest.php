@@ -22,6 +22,7 @@ use App\Models\Role;
 use App\Models\StockLot;
 use App\Models\User;
 use App\Support\Money;
+use App\Support\Numeric;
 use App\Support\Permissions;
 use Carbon\Carbon;
 use Database\Seeders\PermissionSeeder;
@@ -135,7 +136,7 @@ class CreditNotesUiTest extends TestCase
         // sold 10, returned 4, remaining 6 are all shown in the row
         $row = $this->rowOf($html, 'Prefill Soap');
         foreach (['10', '4', '6'] as $n) {
-            $this->assertStringContainsString(\App\Support\Numeric::format($n), $row, "missing $n");
+            $this->assertStringContainsString(Numeric::format($n), $row, "missing $n");
         }
     }
 
@@ -394,9 +395,9 @@ class CreditNotesUiTest extends TestCase
         Livewire::actingAs($viewer)->test(C\Form::class)->assertForbidden();
 
         // nav
-        $this->actingAs($none)->get('/')->assertOk()->assertDontSee('href="/credit-notes"', false);
-        $this->actingAs($viewer)->get('/')->assertOk()->assertSee('href="/credit-notes"', false);
-        $this->actingAs($this->boss)->get('/')->assertOk()->assertSee('href="/credit-notes"', false);
+        $this->actingAs($none)->get('/account')->assertOk()->assertDontSee('href="/credit-notes"', false);
+        $this->actingAs($viewer)->get('/account')->assertOk()->assertSee('href="/credit-notes"', false);
+        $this->actingAs($this->boss)->get('/account')->assertOk()->assertSee('href="/credit-notes"', false);
     }
 
     // 12

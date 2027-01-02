@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Purchase extends Model
 {
     protected $fillable = [
-        'purchase_no', 'supplier_id', 'purchase_date', 'supplier_invoice_no', 'subtotal', 'vat_total', 'total', 'paid_amount',
+        'purchase_no', 'supplier_id', 'purchase_date', 'supplier_invoice_no', 'subtotal', 'vat_total', 'total', 'paid_amount', 'vat_mode_snapshot',
         'status', 'void_reason', 'voided_by', 'voided_at', 'note', 'idempotency_token', 'created_by',
     ];
 

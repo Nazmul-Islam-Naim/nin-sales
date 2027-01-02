@@ -368,9 +368,9 @@ class PosUiTest extends TestCase
         $none = $this->userWith(['product.view']);
 
         $this->actingAs($seller)->get('/pos')->assertOk()->assertSee('x-data="pos(', false);
-        $this->actingAs($seller)->get('/')->assertOk()->assertSee('href="/pos"', false);
+        $this->actingAs($seller)->get('/account')->assertOk()->assertSee('href="/pos"', false);
         $this->actingAs($none)->get('/pos')->assertForbidden();
-        $this->actingAs($none)->get('/')->assertOk()->assertDontSee('href="/pos"', false);
+        $this->actingAs($none)->get('/account')->assertOk()->assertDontSee('href="/pos"', false);
         $this->pos($none)->assertForbidden();
 
         auth()->logout();

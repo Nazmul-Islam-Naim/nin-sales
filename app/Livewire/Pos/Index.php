@@ -12,6 +12,7 @@ use App\Domain\Invoices\PosLookup;
 use App\Domain\Printing\PrinterProfileService;
 use App\Domain\Retailers\RetailerBalance;
 use App\Domain\Retailers\RetailerService;
+use App\Domain\Vat\TaxSettings;
 use App\Livewire\Invoices\UiHelpers;
 use App\Models\Area;
 use App\Models\Retailer;
@@ -147,12 +148,13 @@ class Index extends Component
         ];
     }
 
-    public function render(PrinterProfileService $profiles): View
+    public function render(PrinterProfileService $profiles, TaxSettings $tax): View
     {
         $this->guard();
         $user = auth()->user();
 
         return view('livewire.pos.index', [
+            'vatIncluded' => $tax->pricesIncludeVat(),
             'canPrice' => $user->can('invoice.change_price'),
             'canQuickAdd' => $user->can('retailer.update'),
             'profiles' => $user->can('invoice.print') ? $profiles->all() : collect(),

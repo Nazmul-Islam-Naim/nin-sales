@@ -31,6 +31,7 @@ return [
         'already_void' => 'এই স্থানান্তর আগেই বাতিল হয়েছে।',
         'inactive_account' => 'নিষ্ক্রিয় বা মোছা অ্যাকাউন্টে স্থানান্তর করা যায় না।',
     ],
+    'entry_payment' => 'টাকা আদায় :no, :name', 'entry_supplier_payment' => 'সরবরাহকারীকে পেমেন্ট :no, :name',
     'transfer_entry_in' => ':account থেকে স্থানান্তর (:no)', 'transfer_entry_out' => ':account-এ স্থানান্তর (:no)',
     'warnings' => ['negative_balance' => 'পাঠানোর অ্যাকাউন্ট এখন ঋণাত্মক। স্থানান্তর সংরক্ষণ হয়েছে।'],
 

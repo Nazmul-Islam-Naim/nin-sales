@@ -392,7 +392,7 @@ class PaymentsTest extends TestCase
         $this->assertSame(['20.00', '30.00'], $in('2026-12-10', '2026-12-15')); // both ends inclusive
         $this->assertSame(['10.00'], $in('2026-12-01', '2026-12-01'));
         $e = iterator_to_array($src->entries([$cash->id], Carbon::parse('2026-12-10'), Carbon::parse('2026-12-10')), false)[0];
-        $this->assertSame(['Payment PAY-000002', '0.00', 'payment', $cash->id], [$e->description, $e->out, $e->sourceType, $e->accountId]);
+        $this->assertSame(['Collection PAY-000002, '.$r->shop_name, '0.00', 'payment', $cash->id], [$e->description, $e->out, $e->sourceType, $e->accountId]);
         $this->assertSame('2026-12-10', $e->date->toDateString());
 
         $this->assertSame('30.00', $src->totals([$cash->id], Carbon::parse('2026-12-10'))[$cash->id]['in']);

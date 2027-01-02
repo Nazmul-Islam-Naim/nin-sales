@@ -170,6 +170,7 @@ return [
         'income.created' => 'Other income added',
         'income.voided' => 'Other income voided',
         'recurring_expense.created' => 'Recurring expense created',
+        'recurring_expense.updated' => 'Recurring expense changed',
         'settings.changed' => 'Settings changed',
         'import.completed' => 'Import completed',
         'backup.downloaded' => 'Backup downloaded',

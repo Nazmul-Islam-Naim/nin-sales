@@ -31,6 +31,7 @@ return [
         'already_void' => 'This transfer is already void.',
         'inactive_account' => 'An inactive or deleted account cannot be used for a transfer.',
     ],
+    'entry_payment' => 'Collection :no, :name', 'entry_supplier_payment' => 'Supplier payment :no, :name',
     'transfer_entry_in' => 'Transfer in from :account (:no)', 'transfer_entry_out' => 'Transfer out to :account (:no)',
     'warnings' => ['negative_balance' => 'The origin account is now negative. The transfer was saved.'],
 

@@ -1,7 +1,7 @@
 ---
 id: 028
 title: Dashboard
-status: draft
+status: built
 date: 2026-12-10
 instruction: docs/specs/instructions/028-dashboard.md
 ---

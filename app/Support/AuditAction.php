@@ -101,6 +101,8 @@ final class AuditAction
 
     public const RECURRING_EXPENSE_CREATED = 'recurring_expense.created';
 
+    public const RECURRING_EXPENSE_UPDATED = 'recurring_expense.updated';
+
     public const SALARY_REVERSED = 'salary.reversed';
 
     public const VAT_SETTINGS_CHANGED = 'vat.settings_changed';

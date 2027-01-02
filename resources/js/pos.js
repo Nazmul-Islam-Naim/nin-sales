@@ -84,7 +84,25 @@ document.addEventListener('alpine:init', () => {
                 const value = paisa(this.discountValue);
                 return lines + (this.discountType === 'percent' ? Math.round(((this.subtotal - lines) * value) / 10000) : value);
             },
-            get total() { return this.subtotal - this.discountTotal; },
+            // same split as VatService::shareDiscount: in proportion, the remainder on the last line
+            get vatTotal() {
+                const nets = this.rows.map((r) => this.lineTotal(r));
+                const sum = nets.reduce((t, n) => t + n, 0);
+                const discount = Math.max(this.discountTotal - this.rows.reduce((t, r) => t + paisa(r.discount), 0), 0);
+                if (sum <= 0) return 0;
+                const part = (n) => Math.round((n * discount) / sum);
+                let left = discount;
+                let shares = nets.map((n, i) => { const s = i === nets.length - 1 ? left : part(n); left -= s; return s; });
+                if (shares.at(-1) < 0 || shares.at(-1) > nets.at(-1)) {
+                    let run = 0;
+                    shares = nets.map((n) => { run += n; return part(run) - part(run - n); });
+                }
+                return this.rows.reduce((t, r, i) => {
+                    const rate = paisa(r.vat_rate);
+                    return t + Math.round(((nets[i] - shares[i]) * rate) / (config.vatIncluded ? 10000 + rate : 10000));
+                }, 0);
+            },
+            get total() { return this.subtotal - this.discountTotal + (config.vatIncluded ? 0 : this.vatTotal); },
             get receivedPaisa() { return this.received === null ? this.total : paisa(this.received); },
             get receivedText() { return this.received === null ? plain(this.total, 2) : this.received; },
             get change() { return Math.max(this.receivedPaisa - this.total, 0); },
@@ -171,7 +189,7 @@ document.addEventListener('alpine:init', () => {
                 this.toast('ok', config.text.added.replace(':name', found.name));
             },
             fresh(u) {
-                return { unit_id: u.unit_id, product_id: u.product_id, name: u.name, sku: u.sku, unit_name: u.unit_name, qty_in_base: u.qty_in_base, price: u.price, available_base: u.available_base };
+                return { unit_id: u.unit_id, product_id: u.product_id, name: u.name, sku: u.sku, unit_name: u.unit_name, qty_in_base: u.qty_in_base, price: u.price, available_base: u.available_base, vat_rate: u.vat_rate };
             },
             step(i, by) {
                 const r = this.rows[i];

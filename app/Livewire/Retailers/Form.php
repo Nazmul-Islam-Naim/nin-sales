@@ -6,6 +6,7 @@ namespace App\Livewire\Retailers;
 
 use App\Domain\Retailers\RetailerRuleException;
 use App\Domain\Retailers\RetailerService;
+use App\Domain\Vat\TaxSettings;
 use App\Models\Area;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Validation\ValidationException;
@@ -18,7 +19,7 @@ class Form extends Component
 {
     /** service keys => component property, so service errors land on the right field */
     private const MAP = [
-        'shop_name' => 'shopName', 'owner_name' => 'ownerName', 'phone' => 'phone', 'address' => 'address', 'area_id' => 'areaId',
+        'shop_name' => 'shopName', 'owner_name' => 'ownerName', 'phone' => 'phone', 'address' => 'address', 'bin' => 'bin', 'area_id' => 'areaId',
         'credit_limit' => 'creditLimit', 'opening_due' => 'openingDue', 'opening_date' => 'openingDate',
         'reason' => 'reason', 'opening_due_reason' => 'reason',
     ];
@@ -35,6 +36,9 @@ class Form extends Component
     public string $phone = '';
 
     public string $address = '';
+
+    /** Shown in registered VAT mode only; otherwise kept as loaded. */
+    public string $bin = '';
 
     public string $areaId = '';
 
@@ -72,6 +76,7 @@ class Form extends Component
         $this->ownerName = (string) $r->owner_name;
         $this->phone = (string) $r->phone;
         $this->address = (string) $r->address;
+        $this->bin = (string) $r->bin;
         $this->areaId = (string) ($r->area_id ?? '');
         $this->creditLimit = $this->origLimit = (string) $r->credit_limit;
         $this->openingDue = $this->origDue = (string) $r->opening_due;
@@ -106,6 +111,7 @@ class Form extends Component
             'ownerName' => ['nullable', 'string', 'max:100'],
             'phone' => ['required', 'string', 'max:20'],
             'address' => ['nullable', 'string', 'max:255'],
+            'bin' => ['nullable', 'regex:/^\d{9,13}$/'],
             'areaId' => ['nullable', 'integer', 'exists:areas,id,deleted_at,NULL'],
             'creditLimit' => ['required', 'numeric', 'min:0', 'max:999999999999.99'],
             'openingDue' => ['required', 'numeric', 'min:-999999999999.99', 'max:999999999999.99'],
@@ -118,7 +124,7 @@ class Form extends Component
     {
         return [
             'shopName' => __('retailers.shop_name'), 'ownerName' => __('retailers.owner_name'), 'phone' => __('retailers.phone'),
-            'address' => __('retailers.address'), 'areaId' => __('retailers.area'), 'creditLimit' => __('retailers.credit_limit'),
+            'address' => __('retailers.address'), 'bin' => __('vat.fields.retailer_bin'), 'areaId' => __('retailers.area'), 'creditLimit' => __('retailers.credit_limit'),
             'openingDue' => __('retailers.opening_due'), 'openingDate' => __('retailers.opening_date'), 'reason' => __('retailers.reason'),
         ];
     }
@@ -131,6 +137,7 @@ class Form extends Component
         $this->creditLimit = $canLimit ? $this->num($this->creditLimit) : ($this->retailerId === null ? '0' : $this->origLimit); // forged input ignored
         $this->openingDue = $this->num($this->openingDue);
         $this->phone = trim($this->phone);
+        $this->bin = $this->num($this->bin);
         try {
             $this->validate();
         } catch (ValidationException $e) {
@@ -145,6 +152,7 @@ class Form extends Component
             'owner_name' => trim($this->ownerName) ?: null,
             'phone' => $this->phone,
             'address' => trim($this->address) ?: null,
+            'bin' => $this->bin ?: null,
             'area_id' => $this->areaId !== '' ? (int) $this->areaId : null,
             'credit_limit' => $this->creditLimit,
             'opening_due' => $this->openingDue,
@@ -193,6 +201,7 @@ class Form extends Component
             'canLimit' => auth()->user()->can('retailer.credit_limit'),
             'needReason' => $this->dueChanged(),
             'dup' => $dup,
+            'showBin' => app(TaxSettings::class)->isRegistered(),
         ])->extends('layouts.app')->layoutData(['title' => __($this->retailerId ? 'retailers.edit_title' : 'retailers.create_title')]);
     }
 }

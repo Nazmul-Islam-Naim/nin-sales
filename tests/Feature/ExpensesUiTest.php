@@ -262,7 +262,7 @@ class ExpensesUiTest extends TestCase
             ->set('reason', 'x')->call('confirmVoid')->assertForbidden();
         $this->assertSame('active', $e->fresh()->status);
 
-        $this->get('/')->assertOk()->assertSee('href="/expenses"', false);
+        $this->get('/account')->assertOk()->assertSee('href="/expenses"', false);
         $this->actingAs($this->boss);
         Livewire::test(Pages\Index::class)
             ->assertSeeHtml('href="/expenses/create"')->assertSeeHtml('href="/expenses/categories"');

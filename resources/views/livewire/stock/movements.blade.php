@@ -86,6 +86,8 @@
                   <a href="/purchases/{{ $purchaseNos[$m->ref_id] }}" class="font-semibold text-primary-ink hover:underline">{{ $label }} <span class="tnum">{{ $purchaseNos[$m->ref_id] }}</span></a>
                 @elseif ($m->ref_type === 'invoice' && $canInvoice && isset($invoiceNos[$m->ref_id]))
                   <a href="/invoices/{{ $invoiceNos[$m->ref_id] }}" class="font-semibold text-primary-ink hover:underline">{{ $label }} <span class="tnum">{{ $invoiceNos[$m->ref_id] }}</span></a>
+                @elseif ($m->ref_type === 'supplier_return' && $canPurchase && isset($returnNos[$m->ref_id]))
+                  <a href="/supplier-returns/{{ $returnNos[$m->ref_id] }}" class="font-semibold text-primary-ink hover:underline">{{ $label }} <span class="tnum">{{ $returnNos[$m->ref_id] }}</span></a>
                 @elseif ($m->ref_type === 'stock_count' && $canCount && isset($countDates[$m->ref_id]))
                   <a href="/stock/counts?date={{ \Carbon\Carbon::parse($countDates[$m->ref_id])->toDateString() }}" class="font-semibold text-primary-ink hover:underline">{{ $label }}</a>
                 @elseif ($m->ref_type === 'damage' && $canDamage)

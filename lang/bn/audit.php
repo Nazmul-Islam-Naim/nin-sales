@@ -170,6 +170,7 @@ return [
         'income.created' => 'অন্য আয় যোগ',
         'income.voided' => 'অন্য আয় বাতিল',
         'recurring_expense.created' => 'নিয়মিত খরচ তৈরি',
+        'recurring_expense.updated' => 'নিয়মিত খরচ বদল',
         'settings.changed' => 'সেটিং বদল',
         'import.completed' => 'ইমপোর্ট সম্পন্ন',
         'backup.downloaded' => 'ব্যাকআপ নামানো',

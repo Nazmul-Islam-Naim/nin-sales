@@ -33,7 +33,7 @@ return [
         'test' => 'On a new printer, run a test print first and check the ruler and text.',
     ],
     'print' => [
-        'invoice' => 'Invoice', 'receipt' => 'Collection receipt', 'credit_note' => 'Credit note', 'test' => 'Test print',
+        'debit_note' => 'Debit note', 'invoice' => 'Invoice', 'receipt' => 'Collection receipt', 'credit_note' => 'Credit note', 'test' => 'Test print',
         'number' => 'No.', 'date' => 'Date', 'retailer' => 'Retailer', 'phone' => 'Phone', 'item' => 'Item', 'qty' => 'Qty',
         'mrp' => 'MRP', 'price' => 'Price', 'line_total' => 'Total', 'account' => 'Account',
         'reprint' => 'REPRINT', 'void' => 'VOID', 'thanks' => 'Thank you', 'copy' => 'Copy :n',
@@ -41,7 +41,7 @@ return [
         'toolbar_hint' => 'Keep scale at 100% in the print dialog.',
     ],
     'totals' => [
-        'subtotal' => 'Subtotal', 'discount' => 'Discount', 'total' => 'Total', 'paid' => 'Paid', 'due_invoice' => 'Due this invoice',
+        'vat' => 'VAT', 'vat_included' => 'VAT included', 'subtotal' => 'Subtotal', 'discount' => 'Discount', 'total' => 'Total', 'paid' => 'Paid', 'due_invoice' => 'Due this invoice',
         'previous_due' => 'Previous due', 'total_due' => 'Total due', 'credit_total' => 'Total credit', 'due_after' => 'Due after', 'amount' => 'Amount received',
     ],
     'errors' => [

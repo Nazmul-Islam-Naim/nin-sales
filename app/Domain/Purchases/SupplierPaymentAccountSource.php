@@ -30,12 +30,12 @@ class SupplierPaymentAccountSource implements AccountBalanceSource
 
     public function entries(array $ids, Carbon $from, Carbon $to): iterable
     {
-        $rows = SupplierPayment::whereIn('account_id', $ids)
+        $rows = SupplierPayment::with('supplier')->whereIn('account_id', $ids)
             ->whereDate('paid_on', '>=', $from->toDateString())->whereDate('paid_on', '<=', $to->toDateString())
             ->orderBy('paid_on')->orderBy('id')->get();
 
         foreach ($rows as $p) {
-            yield new CashEntry($p->account_id, Carbon::parse($p->paid_on->toDateString()), $p->created_at->copy(), 'Supplier payment '.$p->payment_no, '0.00', bcadd((string) $p->amount, '0', 2), 'supplier_payment', $p->id, $p->status === 'reversed');
+            yield new CashEntry($p->account_id, Carbon::parse($p->paid_on->toDateString()), $p->created_at->copy(), __('accounts.entry_supplier_payment', ['no' => $p->payment_no, 'name' => $p->supplier->name]), '0.00', bcadd((string) $p->amount, '0', 2), 'supplier_payment', $p->id, $p->status === 'reversed', '/supplier-payments?supplier='.$p->supplier_id.'&dateFrom='.$p->paid_on->toDateString().'&dateTo='.$p->paid_on->toDateString(), 'supplier_payment.view');
         }
     }
 }

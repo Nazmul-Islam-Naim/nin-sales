@@ -9,7 +9,9 @@ final class PurchaseNumbers
     /** Next PREFIX-000001; the counter row is locked inside the caller's transaction and never reused. */
     public static function next(string $counter, string $prefix): string
     {
-        DB::table('counters')->insertOrIgnore(['name' => $counter, 'value' => 0]);
+        if (DB::table('counters')->where('name', $counter)->doesntExist()) { // see NumberAllocator: INSERT IGNORE on an existing row invites a deadlock
+            DB::table('counters')->insertOrIgnore(['name' => $counter, 'value' => 0]);
+        }
         $v = DB::table('counters')->where('name', $counter)->lockForUpdate()->value('value') + 1;
         DB::table('counters')->where('name', $counter)->update(['value' => $v]);
 

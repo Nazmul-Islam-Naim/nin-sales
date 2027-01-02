@@ -40,7 +40,14 @@
               </x-select>
             </x-field>
           </div>
-          {{-- VAT category picker intentionally absent: tax mode is off until spec 024 adds the vat_categories table. --}}
+          @if ($vatCategories !== null)
+            <x-field :label="__('vat.fields.category')" name="vatCategoryId" :error="$errors->first('vatCategoryId')" class="mt-4 !mb-0">
+              <x-select name="vatCategoryId" wire:model="vatCategoryId" :error="$errors->first('vatCategoryId')">
+                <option value="">{{ __('vat.fields.no_category') }}</option>
+                @foreach ($vatCategories as $v)<option value="{{ $v->id }}">{{ $v->name }}</option>@endforeach
+              </x-select>
+            </x-field>
+          @endif
         </x-card>
 
         <x-card :title="__('products.units')">

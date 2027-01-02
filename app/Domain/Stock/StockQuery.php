@@ -6,6 +6,7 @@ use App\Domain\Settings\SettingService;
 use App\Models\Product;
 use App\Models\StockLot;
 use App\Models\User;
+use App\Support\Numeric;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Query\Builder as QB;
@@ -86,7 +87,7 @@ class StockQuery
      * @return list<array{unit_name: string, qty: string}> */
     public function breakdown(Product $p, string $baseQty): array
     {
-        $units = $p->units()->reorder()->orderByDesc('qty_in_base')->get();
+        $units = $p->relationLoaded('units') ? $p->units->sortByDesc(fn ($u) => (float) $u->qty_in_base)->values() : $p->units()->reorder()->orderByDesc('qty_in_base')->get();
         if ($units->isEmpty() || bccomp($baseQty, '0', 3) == 0) {
             return [];
         }
@@ -105,6 +106,12 @@ class StockQuery
         }
 
         return $out;
+    }
+
+    /** "4 Carton 5 Piece" in the current language's digits; "0" when there is nothing. */
+    public function breakdownText(Product $p, string $baseQty): string
+    {
+        return implode(' ', array_map(fn (array $b) => Numeric::format($b['qty']).' '.$b['unit_name'], $this->breakdown($p, $baseQty))) ?: Numeric::format('0');
     }
 
     /** filters: q (name/SKU/barcode), category_id, status (low|out|expiring|expired). Active products only. */
@@ -130,6 +137,29 @@ class StockQuery
                 $p->lot_count = (int) $p->lot_count;
 
                 return $p;
+            });
+    }
+
+    /**
+     * Stock of every active product, and of any other product that still has some, so the value adds up to stockValue().
+     *
+     * @return Collection<int, Product> with units, stock_qty and, only for a cost viewer, stock_value
+     */
+    public function report(User $by, ?int $categoryId = null): Collection
+    {
+        $seesCost = Gate::forUser($by)->allows('product.view_cost');
+        $sums = DB::table('stock_lots')->selectRaw('product_id, sum(quantity) as q'.($seesCost ? ', sum(case when quantity > 0 then quantity * unit_cost else 0 end) as v' : ''))->groupBy('product_id');
+
+        return Product::withTrashed()->selectFor($by)->addSelect(DB::raw('coalesce(s.q, 0) as stock_qty'))->when($seesCost, fn ($q) => $q->addSelect(DB::raw('coalesce(s.v, 0) as stock_value')))
+            ->leftJoinSub($sums, 's', 's.product_id', '=', 'products.id')->with('units')
+            ->where(fn ($w) => $w->where(fn ($x) => $x->where('products.is_active', true)->whereNull('products.deleted_at'))->orWhereRaw('coalesce(s.q, 0) <> 0'))
+            ->when($categoryId, fn ($q) => $q->where('products.category_id', $categoryId))
+            ->orderBy('products.name_en')->orderBy('products.id')->get()
+            ->each(function (Product $p) use ($seesCost) {
+                $p->stock_qty = $this->fmt($p->stock_qty);
+                if ($seesCost) {
+                    $p->stock_value = number_format((float) $p->stock_value, 2, '.', '');
+                }
             });
     }
 

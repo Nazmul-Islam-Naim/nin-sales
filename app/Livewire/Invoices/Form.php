@@ -14,6 +14,7 @@ use App\Domain\Invoices\PaymentRecorder;
 use App\Domain\Products\ProductLookup;
 use App\Domain\Retailers\RetailerBalance;
 use App\Domain\Retailers\RetailerService;
+use App\Models\Product;
 use App\Models\ProductUnit;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Str;
@@ -111,7 +112,7 @@ class Form extends Component
     public function addProduct(int $unitId): void
     {
         $this->authorize('invoice.create');
-        $u = ProductUnit::with(['product' => fn ($q) => $q->select(\App\Models\Product::PUBLIC_COLUMNS)])->find($unitId);
+        $u = ProductUnit::with(['product' => fn ($q) => $q->select(Product::PUBLIC_COLUMNS)])->find($unitId);
         if (! $u || ! $u->product || ! $u->product->is_active) {
             return;
         }
@@ -361,6 +362,8 @@ class Form extends Component
             'lines' => $lines,
             'subtotal' => $preview?->subtotal ?? $sub,
             'discountTotal' => $preview?->discountTotal ?? '0.00',
+            'vatTotal' => $preview?->vatTotal ?? '0.00',
+            'vatIncluded' => (bool) $preview?->vatIncluded,
             'total' => $preview?->total ?? $sub,
             'paidShown' => $preview?->paid ?? $paid,
             'dueAfter' => $preview?->dueAfter ?? ($bal ? bcsub(bcadd($bal['due'], $sub, 2), $paid, 2) : null),

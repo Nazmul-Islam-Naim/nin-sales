@@ -1,7 +1,7 @@
 ---
 id: 021
 title: Other income and owner money
-status: draft
+status: built
 date: 2026-12-10
 instruction: docs/specs/instructions/021-other-income-and-owner-money.md
 ---

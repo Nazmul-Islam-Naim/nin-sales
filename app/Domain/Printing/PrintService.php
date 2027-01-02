@@ -9,6 +9,7 @@ use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\PrinterProfile;
 use App\Models\Product;
+use App\Models\SupplierReturn;
 use App\Models\User;
 use App\Support\AuditAction;
 use App\Support\AuditService;
@@ -32,18 +33,20 @@ class PrintService
         Gate::forUser($by)->authorize('invoice.view');
         $lines = [];
         foreach ($i->items as $it) {
-            $lines[] = $this->line($it->unit?->product, $it->quantity, $it->unit?->unit_name, $it->mrp, $it->unit_price, $it->line_total);
+            $lines[] = $this->line($it->unit?->product, $it->quantity, $it->unit?->unit_name, $it->mrp, $it->unit_price, $it->line_total, $it->vat_rate, $it->vat_amount);
         }
+        $vat = $this->vat($i->vat_mode_snapshot, '6.3', $i->retailer->bin, (bool) $i->prices_include_vat);
         $paid = bcadd((string) $i->paid_amount, '0', 2);
         $due = bcsub((string) $i->total, $paid, 2);
         $totals = [['key' => 'subtotal', 'amount' => $this->m($i->subtotal)]];
         bccomp((string) $i->discount_total, '0', 2) > 0 && $totals[] = ['key' => 'discount', 'amount' => $this->m($i->discount_total)];
-        array_push($totals, ['key' => 'total', 'amount' => $this->m($i->total)], ['key' => 'paid', 'amount' => $paid], ['key' => 'due_invoice', 'amount' => $due]);
+        array_push($totals, ...$this->withVat($vat, $i->vat_total, ['key' => 'total', 'amount' => $this->m($i->total)]));
+        array_push($totals, ['key' => 'paid', 'amount' => $paid], ['key' => 'due_invoice', 'amount' => $due]);
         if ($p->shows('previous_due')) {
             array_push($totals, ['key' => 'previous_due', 'amount' => $this->m($i->due_before)], ['key' => 'total_due', 'amount' => bcadd($this->m($i->due_before), $due, 2)]);
         }
 
-        return $this->make('invoice', $i->invoice_no, $i->invoice_date->toDateString(), [$i->retailer->shop_name, $i->retailer->phone], $lines, $totals, null, $i->note, $i->status === 'void', $p, $copyNo);
+        return $this->make('invoice', $i->invoice_no, $i->invoice_date->toDateString(), [$i->retailer->shop_name, $i->retailer->phone], $lines, $totals, null, $i->note, $i->status === 'void', $p, $copyNo, $vat);
     }
 
     public function receiptView(Payment $pay, PrinterProfile $p, User $by, int $copyNo = 1): PrintDocumentView
@@ -60,11 +63,28 @@ class PrintService
         $lines = [];
         foreach ($n->items as $it) {
             $src = $it->invoiceItem;
-            $lines[] = $this->line($src?->unit?->product, $it->quantity, $src?->unit?->unit_name, $src?->mrp, $it->unit_price, $it->line_total);
+            $lines[] = $this->line($src?->unit?->product, $it->quantity, $src?->unit?->unit_name, $src?->mrp, $it->unit_price, $it->line_total, $src?->vat_rate, $it->vat_amount);
         }
-        $totals = [['key' => 'credit_total', 'amount' => $this->m($n->total)], ['key' => 'due_after', 'amount' => $this->due($n->retailer_id)]];
+        $vat = $this->vat((string) $n->invoice?->vat_mode_snapshot, '6.7', $n->retailer->bin, (bool) $n->invoice?->prices_include_vat);
+        $totals = [...$this->withVat($vat, $n->vat_total, ['key' => 'credit_total', 'amount' => $this->m($n->total)]), ['key' => 'due_after', 'amount' => $this->due($n->retailer_id)]];
 
-        return $this->make('credit_note', $n->credit_note_no, $n->note_date->toDateString(), [$n->retailer->shop_name, $n->retailer->phone], $lines, $totals, null, $n->reason, $n->status === 'void', $p, $copyNo);
+        return $this->make('credit_note', $n->credit_note_no, $n->note_date->toDateString(), [$n->retailer->shop_name, $n->retailer->phone], $lines, $totals, null, $n->reason, $n->status === 'void', $p, $copyNo, $vat);
+    }
+
+    /** Goods sent back to a supplier. Shows purchase prices, so only for those who may see them; nothing is recorded. */
+    public function debitNoteView(SupplierReturn $n, PrinterProfile $p, User $by): PrintDocumentView
+    {
+        Gate::forUser($by)->authorize('purchase.view');
+        Gate::forUser($by)->any(['purchase.create', 'product.view_cost']) || Gate::forUser($by)->authorize('product.view_cost');
+        $lines = [];
+        foreach ($n->items as $it) {
+            $rate = bccomp((string) $it->line_total, '0', 2) > 0 ? bcdiv(bcmul((string) $it->vat_amount, '100', 4), (string) $it->line_total, 4) : '0';
+            $lines[] = $this->line($it->purchaseItem?->unit?->product, $it->quantity, $it->purchaseItem?->unit?->unit_name, null, $it->unit_cost, $it->line_total, (string) round((float) $rate, 2), $it->vat_amount);
+        }
+        $vat = $this->vat((string) $n->purchase?->vat_mode_snapshot, '6.8', null, false);
+
+        return $this->make('debit_note', $n->return_no, $n->return_date->toDateString(), [$n->supplier->name, $n->supplier->phone], $lines,
+            $this->withVat($vat, $n->vat_total, ['key' => 'total', 'amount' => $this->m($n->total)]), null, $n->reason, $n->status === 'void', $p, 1, $vat);
     }
 
     /** A fixed sample so the profile preview and the test print look like a real, busy document. */
@@ -111,7 +131,7 @@ class PrintService
     }
 
     /** @param array{0:string, 1:?string} $party shop name, phone */
-    private function make(string $kind, string $number, string $date, array $party, array $lines, array $totals, ?string $account, ?string $note, bool $void, PrinterProfile $p, int $copyNo): PrintDocumentView
+    private function make(string $kind, string $number, string $date, array $party, array $lines, array $totals, ?string $account, ?string $note, bool $void, PrinterProfile $p, int $copyNo, ?array $vat = null): PrintDocumentView
     {
         if (! $p->shows('mrp')) {
             $lines = array_map(fn ($l) => array_merge($l, ['mrp' => null]), $lines);
@@ -131,11 +151,27 @@ class PrintService
             ['name' => $party[0], 'phone' => (string) $party[1]],
             array_values($lines), $totals, $account, $notes ? implode("\n", $notes) : null,
             ($p->footer_text ?: $this->settings->string('invoice_footer')) ?: null,
-            $copyNo, $copyNo > 1,
+            $copyNo, $copyNo > 1, $vat,
         );
     }
 
-    private function line(?Product $product, mixed $qty, ?string $unit, mixed $mrp, mixed $price, mixed $total): array
+    /** VAT and BIN lines belong to documents issued in registered mode only, whatever the mode is today. */
+    private function vat(string $mode, string $layout, ?string $partyBin, bool $included): ?array
+    {
+        return $mode !== 'registered' ? null : ['layout' => $layout, 'seller_bin' => $this->settings->string('bin'), 'party_bin' => (string) $partyBin, 'included' => $included];
+    }
+
+    /** VAT goes before the total it was added to, or after the total that already holds it. */
+    private function withVat(?array $vat, mixed $amount, array $total): array
+    {
+        return match (true) {
+            $vat === null => [$total],
+            $vat['included'] => [$total, ['key' => 'vat_included', 'amount' => $this->m($amount)]],
+            default => [['key' => 'vat', 'amount' => $this->m($amount)], $total],
+        };
+    }
+
+    private function line(?Product $product, mixed $qty, ?string $unit, mixed $mrp, mixed $price, mixed $total, mixed $vatRate = 0, mixed $vat = 0): array
     {
         $bn = app()->getLocale() === 'bn';
         $name = $product ? ($bn ? ($product->name_bn ?: $product->name_en) : ($product->name_en ?: $product->name_bn)) : '';
@@ -143,7 +179,7 @@ class PrintService
 
         return [
             'name' => (string) $name, 'qty' => trim($q.' '.$unit), 'mrp' => $mrp === null ? null : $this->m($mrp),
-            'price' => $this->m($price), 'total' => $this->m($total),
+            'price' => $this->m($price), 'total' => $this->m($total), 'vat_rate' => $this->m($vatRate), 'vat' => $this->m($vat),
         ];
     }
 

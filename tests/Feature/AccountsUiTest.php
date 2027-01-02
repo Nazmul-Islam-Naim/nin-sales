@@ -11,6 +11,8 @@ use App\Models\AuditLog;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\AuditAction;
+use App\Support\Permissions;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -34,7 +36,7 @@ class AccountsUiTest extends TestCase
         $r = Role::create(['name' => 'r'.uniqid()]);
         $r->permissions()->sync(Permission::whereIn('key', $keys)->pluck('id'));
         $u->roles()->attach($r);
-        \App\Support\Permissions::flush();
+        Permissions::flush();
 
         return $u;
     }
@@ -114,7 +116,7 @@ class AccountsUiTest extends TestCase
 
         $c->set('voidReason', 'duplicate')->call('confirmVoid')->assertSet('voidId', 0);
         $this->assertSame('void', $live->fresh()->status);
-        $this->assertSame(2, AuditLog::where('action', \App\Support\AuditAction::TRANSFER_VOIDED)->count());
+        $this->assertSame(2, AuditLog::where('action', AuditAction::TRANSFER_VOIDED)->count());
     }
 
     public function test_opening_change_with_activity_requires_reason_in_form(): void
@@ -130,7 +132,7 @@ class AccountsUiTest extends TestCase
 
         $t->set('reason', 'bank statement')->call('save')->assertHasNoErrors();
         $this->assertSame('999.00', $b->fresh()->opening_balance);
-        $this->assertSame(1, AuditLog::where('action', \App\Support\AuditAction::ACCOUNT_UPDATED)->where('reason', 'bank statement')->count());
+        $this->assertSame(1, AuditLog::where('action', AuditAction::ACCOUNT_UPDATED)->where('reason', 'bank statement')->count());
     }
 
     public function test_negative_balance_has_icon_and_text_in_index_and_show(): void
@@ -147,9 +149,9 @@ class AccountsUiTest extends TestCase
 
     public function test_nav_entry_only_with_account_view_and_my_account_still_there(): void
     {
-        $this->actingAs($this->userWith(['product.view']))->get('/')->assertOk()
+        $this->actingAs($this->userWith(['product.view']))->get('/account')->assertOk()
             ->assertDontSee('href="/accounts"', false)->assertSee('href="/account"', false);
-        $this->actingAs($this->userWith(['account.view']))->get('/')->assertOk()
+        $this->actingAs($this->userWith(['account.view']))->get('/account')->assertOk()
             ->assertSee('href="/accounts"', false)->assertSee('href="/account"', false);
         $this->actingAs($this->userWith([]))->get('/account')->assertOk();
     }

@@ -6,6 +6,7 @@ use App\Domain\Invoices\InvoiceData;
 use App\Domain\Invoices\InvoiceDeliveryCheck;
 use App\Domain\Invoices\InvoiceReturnCheck;
 use App\Domain\Invoices\InvoiceService;
+use App\Domain\Invoices\NoInvoiceReturnCheck;
 use App\Domain\Invoices\NoPaymentRecorder;
 use App\Domain\Invoices\PaymentRecorder;
 use App\Domain\Retailers\BalanceSourceRegistry;
@@ -266,7 +267,7 @@ class InvoicesUiTest extends TestCase
             ->call('openVoid')->set('voidReason', 'x')->call('confirmVoid')->html();
         $this->assertStringContainsString('সক্রিয় ক্রেডিট নোট আছে', $html);
         $this->assertStringNotContainsString('invoices.errors', $html);
-        $this->app->bind(InvoiceReturnCheck::class, \App\Domain\Invoices\NoInvoiceReturnCheck::class);
+        $this->app->bind(InvoiceReturnCheck::class, NoInvoiceReturnCheck::class);
 
         foreach (['cancel_first' => 'ডেলিভারি বাতিল করুন', 'delivered' => 'ক্রেডিট নোট ব্যবহার করুন'] as $blocker => $text) {
             $this->app->bind(InvoiceDeliveryCheck::class, fn () => new class($blocker) implements InvoiceDeliveryCheck
@@ -300,8 +301,8 @@ class InvoicesUiTest extends TestCase
         Livewire::actingAs($none)->test(I\Form::class)->assertForbidden();
         Livewire::actingAs($none)->test(I\Show::class, ['invoice' => $inv->invoice_no])->assertForbidden();
 
-        $this->actingAs($none)->get('/')->assertOk()->assertDontSee('href="/invoices"', false)->assertDontSee('href="/orders/create"', false);
-        $this->actingAs($this->boss)->get('/')->assertOk()->assertSee('href="/invoices"', false)->assertSee('href="/orders/create"', false);
+        $this->actingAs($none)->get('/account')->assertOk()->assertDontSee('href="/invoices"', false)->assertDontSee('href="/orders/create"', false);
+        $this->actingAs($this->boss)->get('/account')->assertOk()->assertSee('href="/invoices"', false)->assertSee('href="/orders/create"', false);
 
         // Void button only with invoice.void; New order button only with invoice.create
         $viewer = $this->userWith(['invoice.view']);

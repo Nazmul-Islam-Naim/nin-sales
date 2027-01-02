@@ -67,11 +67,11 @@
           </tr>
           @forelse ($history['rows'] as $i => $row)
             @php($e = $row['entry'])
-            @php($href = $e->sourceType === 'account_transfer' ? '/accounts/transfers' : null)
+            @php($href = $e->url && (! $e->permission || auth()->user()->can($e->permission)) ? $e->url : null)
             <tr wire:key="his-{{ $i }}" @class(['text-muted' => $e->isVoid])>
               <x-table.td class="whitespace-nowrap">{{ \App\Support\Numeric::format($e->date, 'date') }}</x-table.td>
               <x-table.td class="break-words">
-                @if ($href && $canTransfer)<a href="{{ $href }}" class="text-primary-ink hover:underline">{{ __($e->description) }}</a>@else{{ __($e->description) }}@endif
+                @if ($href)<a href="{{ $href }}" class="text-primary-ink hover:underline">{{ __($e->description) }}</a>@else{{ __($e->description) }}@endif
                 @if ($e->isVoid)<x-badge status="neutral" class="ml-1">{{ __('accounts.void') }}</x-badge>@endif
               </x-table.td>
               <x-table.td right class="whitespace-nowrap tnum">{{ (float) $e->in > 0 ? \App\Support\Money::format($e->in) : '' }}</x-table.td>

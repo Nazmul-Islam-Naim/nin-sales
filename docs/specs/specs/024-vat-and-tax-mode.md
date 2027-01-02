@@ -1,7 +1,7 @@
 ---
 id: 024
 title: VAT and tax mode
-status: draft
+status: built
 date: 2026-12-10
 instruction: docs/specs/instructions/024-vat-and-tax-mode.md
 ---

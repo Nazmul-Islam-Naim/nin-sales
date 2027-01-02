@@ -102,6 +102,7 @@ class Show extends Component
             'users' => User::whereIn('id', $userIds)->pluck('name', 'id'),
             'showCost' => $u->can('purchase.create') || $u->can('product.view_cost'),
             'canVoid' => $u->can('purchase.void') && $p->status !== 'void',
+            'canReturn' => $u->can('supplier_return.create') && $p->status !== 'void',
             'saved' => (bool) session('purchase_saved'),
         ])->extends('layouts.app')->layoutData(['title' => __('purchases.title.show')]);
     }

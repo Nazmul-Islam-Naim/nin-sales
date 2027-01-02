@@ -2,7 +2,7 @@
 @php
   $bn = app()->getLocale() === 'bn';
   $config = [
-      'uid' => auth()->id(), 'token' => $token, 'bn' => $bn, 'canPrice' => $canPrice,
+      'uid' => auth()->id(), 'token' => $token, 'bn' => $bn, 'canPrice' => $canPrice, 'vatIncluded' => $vatIncluded,
       'profile' => ($profiles->firstWhere('is_default', true) ?? $profiles->first())?->id,
       'text' => collect(['added', 'not_found', 'saved', 'items_removed', 'retailer_gone', 'no_last', 'request_failed', 'print_frame'])
           ->mapWithKeys(fn ($k) => [$k => __("pos.$k")])->all(),
@@ -143,6 +143,7 @@
         <dl class="text-[15px]">
           <div class="flex justify-between gap-3 py-1"><dt class="text-text-2">{{ __('invoices.fields.subtotal') }}</dt><dd class="tnum" x-text="money(subtotal)"></dd></div>
           <div class="flex justify-between gap-3 py-1"><dt class="text-text-2">{{ __('invoices.fields.discount') }}</dt><dd class="tnum" x-text="money(discountTotal)"></dd></div>
+          <div x-show="vatTotal" x-cloak class="flex justify-between gap-3 py-1"><dt class="text-text-2">{{ __($vatIncluded ? 'vat.fields.vat_included' : 'vat.fields.vat') }}</dt><dd class="tnum" x-text="money(vatTotal)"></dd></div>
           <div class="flex justify-between gap-3 py-2 border-t border-line text-2xl font-semibold"><dt>{{ __('invoices.fields.total') }}</dt><dd class="tnum" x-text="money(total)"></dd></div>
         </dl>
 

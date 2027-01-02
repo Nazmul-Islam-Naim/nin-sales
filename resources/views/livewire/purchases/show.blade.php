@@ -10,6 +10,7 @@
 <div>
   <x-page-header :title="$p->purchase_no" :subtitle="($supplier->name ?? '').' · '.\App\Support\Numeric::format($p->purchase_date, 'date')">
     <x-button href="/purchases"><x-icon name="chevron-down" class="rotate-90" />{{ __('purchases.actions.back') }}</x-button>
+    @if ($canReturn)<x-button href="{{ route('supplier-returns.create', ['purchase' => $p->id]) }}"><x-icon name="truck" />{{ __('purchases.actions.return') }}</x-button>@endif
     @if ($canVoid)<x-button variant="danger" wire:click="openVoid">{{ __('purchases.actions.void') }}</x-button>@endif
   </x-page-header>
 
@@ -53,6 +54,7 @@
           @if ($showCost)<x-table.th right>{{ __('purchases.fields.unit_cost') }}</x-table.th>@endif
           <x-table.th>{{ __('purchases.fields.expiry') }}</x-table.th>
           @if ($showCost)<x-table.th right>{{ __('purchases.fields.line_total') }}</x-table.th>@endif
+          @if ($showCost && (float) $p->vat_total > 0)<x-table.th right>{{ __('vat.fields.vat') }}</x-table.th>@endif
         </tr>
       </x-slot:head>
       @foreach ($p->items as $it)
@@ -63,6 +65,7 @@
           @if ($showCost)<x-table.td right class="tnum whitespace-nowrap">{{ \App\Support\Money::format($it->unit_cost) }}</x-table.td>@endif
           <x-table.td class="whitespace-nowrap">{{ $it->expiry_date ? \App\Support\Numeric::format($it->expiry_date, 'date') : __('purchases.fields.none') }}</x-table.td>
           @if ($showCost)<x-table.td right class="tnum whitespace-nowrap font-semibold">{{ \App\Support\Money::format($it->line_total) }}</x-table.td>@endif
+          @if ($showCost && (float) $p->vat_total > 0)<x-table.td right class="tnum whitespace-nowrap">{{ \App\Support\Money::format($it->vat_amount) }}</x-table.td>@endif
         </tr>
       @endforeach
     </x-table>

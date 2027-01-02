@@ -333,8 +333,8 @@ class PaymentsUiTest extends TestCase
         $this->actingAs($reverser)->get('/payments')->assertForbidden();
 
         // nav item follows payment.view
-        $this->actingAs($none)->get('/')->assertOk()->assertDontSee('href="/payments"', false);
-        $this->actingAs($viewer)->get('/')->assertOk()->assertSee('href="/payments"', false);
+        $this->actingAs($none)->get('/account')->assertOk()->assertDontSee('href="/payments"', false);
+        $this->actingAs($viewer)->get('/account')->assertOk()->assertSee('href="/payments"', false);
         Livewire::actingAs($this->boss)->test(P\Index::class)->assertSeeHtml('wire:click="openReverse('.$p->id.')"');
     }
 

@@ -10,7 +10,7 @@ class Retailer extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['code', 'shop_name', 'owner_name', 'phone', 'address', 'area_id', 'credit_limit', 'opening_due', 'opening_date', 'is_active'];
+    protected $fillable = ['code', 'shop_name', 'owner_name', 'phone', 'address', 'bin', 'area_id', 'credit_limit', 'opening_due', 'opening_date', 'is_active'];
 
     /** Filled by RetailerService::search with RetailerBalance::for() output; never persisted. */
     public array $balance = [];

@@ -1,7 +1,9 @@
 {{-- contract: 010-purchase-and-supplier-payment v1 --}}
 @php
   $money = fn ($v) => (float) $v < 0 ? '−'.\App\Support\Money::format(ltrim((string) $v, '-')) : \App\Support\Money::format($v);
-  $grid = 'grid grid-cols-2 gap-x-3 gap-y-2 md:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1.3fr)_minmax(0,1.1fr)_2.5rem] md:items-start';
+  $grid = 'grid grid-cols-2 gap-x-3 gap-y-2 md:items-start '.($taxOn
+      ? 'md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1.3fr)_minmax(0,1.1fr)_minmax(0,1fr)_2.5rem]'
+      : 'md:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1.3fr)_minmax(0,1.1fr)_2.5rem]');
   $lbl = 'text-[12.5px] text-text-2 md:sr-only';
 @endphp
 <div x-data="{ busy: false, go() { if (this.busy) return; this.busy = true; $wire.save().finally(() => this.busy = false) } }"
@@ -77,7 +79,7 @@
       @else
         <div class="hidden md:grid {{ $grid }} px-1 pb-2 text-[12px] uppercase font-semibold text-text-2 border-b border-line">
           <span>{{ __('purchases.fields.product') }}</span><span>{{ __('purchases.fields.unit') }}</span><span class="text-right">{{ __('purchases.fields.quantity') }}</span>
-          <span class="text-right">{{ __('purchases.fields.unit_cost') }}</span><span>{{ __('purchases.fields.expiry') }}</span><span class="text-right">{{ __('purchases.fields.line_total') }}</span><span></span>
+          <span class="text-right">{{ __('purchases.fields.unit_cost') }}</span><span>{{ __('purchases.fields.expiry') }}</span><span class="text-right">{{ __('purchases.fields.line_total') }}</span>@if ($taxOn)<span class="text-right">{{ __('vat.fields.vat') }}</span>@endif<span></span>
         </div>
         @foreach ($rows as $i => $r)
           <div wire:key="row-{{ $i }}-{{ $r['unit_id'] }}" data-row class="{{ $grid }} py-3 border-b border-line">
@@ -116,6 +118,13 @@
               <span class="{{ $lbl }} md:hidden">{{ __('purchases.fields.line_total') }}</span>
               <span class="block font-semibold tnum whitespace-nowrap text-right">{{ \App\Support\Money::format($lines[$i] ?? '0') }}</span>
             </div>
+            @if ($taxOn)
+              <div class="min-w-0">
+                <label for="vat-{{ $i }}" class="{{ $lbl }}">{{ __('vat.fields.vat') }}</label>
+                <x-input name="vat-{{ $i }}" :value="$vats[$i]" wire:change="setVat({{ $i }}, $event.target.value)" wire:key="vat-{{ $i }}-{{ $vats[$i] }}" inputmode="decimal" class="tnum text-right" autocomplete="off" :error="$errors->first('rows.'.$i.'.vat_amount')" />
+                @if ($errors->has("rows.$i.vat_amount"))<p role="alert" class="mt-1 text-[12.5px] text-bad">{{ $errors->first("rows.$i.vat_amount") }}</p>@endif
+              </div>
+            @endif
             <div class="flex justify-end">
               <button type="button" wire:click="removeRow({{ $i }})" aria-label="{{ __('purchases.actions.remove_row') }}" class="grid place-items-center size-10 rounded-md text-text-2 hover:bg-surface-2 hover:text-bad focus-visible:outline-none focus-visible:shadow-[var(--ring)]"><x-icon name="x" /></button>
             </div>
@@ -139,7 +148,8 @@
         </div>
         <dl class="mb-4 self-start rounded-md border border-line bg-surface-2 px-4 py-3 text-[14.5px]">
           <div class="flex justify-between gap-3 py-1"><dt class="text-text-2">{{ __('purchases.fields.subtotal') }}</dt><dd class="tnum">{{ $money($subtotal) }}</dd></div>
-          <div class="flex justify-between gap-3 py-1 font-semibold border-t border-line"><dt>{{ __('purchases.fields.total') }}</dt><dd class="tnum">{{ $money($subtotal) }}</dd></div>
+          @if ($taxOn)<div class="flex justify-between gap-3 py-1"><dt class="text-text-2">{{ __('vat.fields.vat') }}</dt><dd class="tnum">{{ $money($vatTotal) }}</dd></div>@endif
+          <div class="flex justify-between gap-3 py-1 font-semibold border-t border-line"><dt>{{ __('purchases.fields.total') }}</dt><dd class="tnum">{{ $money($total) }}</dd></div>
           <div class="flex justify-between gap-3 py-1"><dt class="text-text-2">{{ __('purchases.fields.paid_now') }}</dt><dd class="tnum">{{ $money($paidShown) }}</dd></div>
           <div class="flex justify-between gap-3 py-1 font-semibold border-t border-line"><dt>{{ __('purchases.fields.due_after') }}</dt><dd class="tnum {{ (float) $dueAfter < 0 ? 'text-bad' : '' }}">{{ $money($dueAfter) }}</dd></div>
         </dl>

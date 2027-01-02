@@ -7,6 +7,8 @@ use App\Domain\Purchases\AverageCost;
 use App\Domain\Retailers\RetailerBalance;
 use App\Domain\Stock\InsufficientStock;
 use App\Domain\Stock\StockWriter;
+use App\Domain\Vat\TaxSettings;
+use App\Domain\Vat\VatService;
 use App\Models\Account;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
@@ -19,6 +21,7 @@ use App\Support\AuditAction;
 use App\Support\AuditService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -34,6 +37,8 @@ class InvoiceService
         private UnitConverter $units,
         private InvoiceReturnCheck $returns,
         private InvoiceDeliveryCheck $deliveries,
+        private VatService $vat,
+        private TaxSettings $tax,
     ) {}
 
     /** Pure calculation for the order screen: writes nothing, never touches a counter. */
@@ -224,7 +229,7 @@ class InvoiceService
             ];
         }
 
-        // Invoice discount: after the line discounts, never spread over the lines.
+        // Invoice discount: after the line discounts; lines keep their own total and only the VAT base takes a share of it.
         $type = in_array($d->discountType, ['amount', 'percent'], true) ? $d->discountType : null;
         $value = $type ? (trim($d->discountValue) === '' ? '0' : trim($d->discountValue)) : '0';
         $invDisc = '0.00';
@@ -241,7 +246,15 @@ class InvoiceService
             }
         }
         $discountTotal = bcadd($lineDisc, $invDisc, 2);
-        $total = bcsub($subtotal, $discountTotal, 2);
+        $vat = $this->vat->calculateLines(
+            array_map(fn ($r) => ['net' => $r['line_total'], 'category_id' => $r['product']->vat_category_id], $rows), $invDisc,
+            $this->isDate($d->date) ? Carbon::parse($d->date) : now(),
+        );
+        foreach ($vat->lines as $n => $line) {
+            $rows[$n] += $line;
+        }
+        $included = $this->tax->isRegistered() && $this->tax->pricesIncludeVat();
+        $total = $this->vat->invoiceTotal(bcsub($subtotal, $discountTotal, 2), $vat->vatTotal, $included);
 
         $paid = trim($d->paidAmount) === '' ? '0' : trim($d->paidAmount);
         $account = null;
@@ -267,7 +280,7 @@ class InvoiceService
 
         return [
             'retailer' => $retailer, 'rows' => $rows, 'subtotal' => $subtotal, 'discount_type' => $type, 'discount_value' => bcadd($value, '0', 2),
-            'discount_total' => $discountTotal, 'total' => $total, 'paid' => bcadd($paid, '0', 2), 'account' => $account, 'count' => count($d->items),
+            'discount_total' => $discountTotal, 'vat_total' => $vat->vatTotal, 'vat_included' => $included, 'total' => $total, 'paid' => bcadd($paid, '0', 2), 'account' => $account, 'count' => count($d->items),
         ];
     }
 
@@ -323,8 +336,8 @@ class InvoiceService
         }
 
         return new InvoicePreview(
-            $v['subtotal'], $v['discount_total'], '0.00', $v['total'], $v['paid'], $snap['due_before'], $snap['limit'], $snap['due_after'],
-            $snap['over'], $rows, $short, $below,
+            $v['subtotal'], $v['discount_total'], $v['vat_total'], $v['total'], $v['paid'], $snap['due_before'], $snap['limit'], $snap['due_after'],
+            $snap['over'], $rows, $short, $below, $v['vat_included'],
         );
     }
 
@@ -339,14 +352,16 @@ class InvoiceService
             throw new NeedsConfirmation($this->buildPreview($d, $v, $snap, $check, $by));
         }
 
-        $serial = NumberAllocator::next('invoice'); // inside the transaction: a rollback gives the number back
+        // Inside the transaction: a rollback gives the number back. Registered mode counts per fiscal year, the other modes share one plain counter.
+        $year = $this->tax->isRegistered() ? VatService::fiscalYear(Carbon::parse($d->date)) : null;
+        $serial = NumberAllocator::next('invoice', (string) $year);
         $invoice = Invoice::create([
-            'invoice_no' => 'INV-'.str_pad((string) $serial, 6, '0', STR_PAD_LEFT), 'fiscal_year' => null, 'serial' => $serial,
+            'invoice_no' => 'INV-'.($year ? $year.'-' : '').str_pad((string) $serial, 6, '0', STR_PAD_LEFT), 'fiscal_year' => $year, 'serial' => $serial,
             'retailer_id' => $v['retailer']->id, 'invoice_date' => $d->date, 'source' => $d->source,
             'subtotal' => $v['subtotal'], 'discount_type' => $v['discount_type'], 'discount_value' => $v['discount_value'],
-            'discount_total' => $v['discount_total'], 'vat_total' => '0.00', 'total' => $v['total'], 'paid_amount' => $v['paid'],
+            'discount_total' => $v['discount_total'], 'vat_total' => $v['vat_total'], 'total' => $v['total'], 'paid_amount' => $v['paid'],
             'due_before' => $snap['due_before'], 'credit_limit_snapshot' => $snap['limit'], 'over_limit' => $snap['over'],
-            'vat_mode_snapshot' => 'off', 'prices_include_vat' => false, 'status' => 'active', // ponytail: VAT arrives with spec 024
+            'vat_mode_snapshot' => $this->tax->mode(), 'prices_include_vat' => $v['vat_included'], 'status' => 'active',
             'note' => ($n = trim((string) $d->note)) === '' ? null : $n,
             'idempotency_token' => $d->token ?: null, 'created_by' => $by->id,
         ]);
@@ -364,18 +379,22 @@ class InvoiceService
 
             $gLeft = $r['gross'];
             $dLeft = $r['discount'];
+            $vLeft = $r['vat_amount'];
             $first = null;
             foreach ($touched as $k => [$lot, $take]) {
                 $last = $k === count($touched) - 1;
                 $g = $last ? $gLeft : AverageCost::round(bcdiv(bcmul($r['gross'], $take, 6), $r['base_qty'], 6), 2);
                 $disc = $last ? $dLeft : AverageCost::round(bcdiv(bcmul($r['discount'], $take, 6), $r['base_qty'], 6), 2);
+                $vat = $last ? $vLeft : AverageCost::round(bcdiv(bcmul($r['vat_amount'], $take, 6), $r['base_qty'], 6), 2);
+                $vat = bccomp($vat, $vLeft, 2) > 0 ? $vLeft : $vat;
+                $vLeft = bcsub($vLeft, $vat, 2);
                 $gLeft = bcsub($gLeft, $g, 2);
                 $dLeft = bcsub($dLeft, $disc, 2);
                 $item = InvoiceItem::create([
                     'invoice_id' => $invoice->id, 'product_unit_id' => $r['unit']->id, 'stock_lot_id' => $lot->id,
                     'quantity' => bcdiv($take, (string) $r['unit']->qty_in_base, 3), 'base_qty' => $take,
                     'list_price' => $r['list_price'], 'price_source' => $r['changed'] ? 'manual' : 'default', 'unit_price' => $r['unit_price'],
-                    'mrp' => $r['mrp'], 'discount_amount' => $disc, 'vat_category_name' => null, 'vat_rate' => '0.00', 'vat_amount' => '0.00',
+                    'mrp' => $r['mrp'], 'discount_amount' => $disc, 'vat_category_name' => $r['vat_category_name'], 'vat_rate' => $r['vat_rate'], 'vat_amount' => $vat,
                     'cost_at_sale' => $costs[$product->id], 'line_total' => bcsub($g, $disc, 2),
                 ]);
                 $first ??= $item;

@@ -177,6 +177,7 @@
         <dl class="mb-4 self-start rounded-md border border-line bg-surface-2 px-4 py-3 text-[14.5px]">
           <div class="flex justify-between gap-3 py-1"><dt class="text-text-2">{{ __('invoices.fields.subtotal') }}</dt><dd class="tnum">{{ $money($subtotal) }}</dd></div>
           <div class="flex justify-between gap-3 py-1"><dt class="text-text-2">{{ __('invoices.fields.discount') }}</dt><dd class="tnum">{{ $money($discountTotal) }}</dd></div>
+          @if ((float) $vatTotal > 0)<div class="flex justify-between gap-3 py-1"><dt class="text-text-2">{{ __($vatIncluded ? 'vat.fields.vat_included' : 'vat.fields.vat') }}</dt><dd class="tnum">{{ $money($vatTotal) }}</dd></div>@endif
           <div class="flex justify-between gap-3 py-1 font-semibold border-t border-line"><dt>{{ __('invoices.fields.total') }}</dt><dd class="tnum">{{ $money($total) }}</dd></div>
           @if ($canPay)<div class="flex justify-between gap-3 py-1"><dt class="text-text-2">{{ __('invoices.fields.paid_now') }}</dt><dd class="tnum">{{ $money($paidShown) }}</dd></div>@endif
           @if ($dueAfter !== null)<div class="flex justify-between gap-3 py-1 font-semibold border-t border-line"><dt>{{ __('invoices.fields.due_after') }}</dt><dd class="tnum {{ $overLimit ? 'text-bad' : '' }}">{{ $money($dueAfter) }}</dd></div>@endif

@@ -6,6 +6,7 @@ use App\Domain\Retailers\LedgerEntry;
 use App\Domain\Suppliers\SupplierBalance;
 use App\Domain\Suppliers\SupplierBalanceSource;
 use App\Domain\Suppliers\SupplierBalanceSourceRegistry;
+use App\Domain\Suppliers\SupplierOpeningDueSource;
 use App\Domain\Suppliers\SupplierRuleException;
 use App\Domain\Suppliers\SupplierService;
 use App\Models\AuditLog;
@@ -172,12 +173,12 @@ class SuppliersTest extends TestCase
         $s = $this->supplier(['opening_due' => '50']);
         app(SupplierBalanceSourceRegistry::class)->register(new FakeSupplierSource('10.00', '0.00'));
         $sources = app(SupplierBalanceSourceRegistry::class)->all();
-        $this->assertCount(4, $sources); // opening due, purchase and payment (spec 010), fake
+        $this->assertCount(5, $sources); // opening due, purchase and payment (spec 010), debit note (spec 018), fake
         foreach ($sources as $src) {
             $rows = iterator_to_array($src->entries($s->id, Carbon::parse('2000-01-01'), Carbon::parse('2099-01-01')), false);
             $this->assertContainsOnlyInstancesOf(LedgerEntry::class, $rows);
-            if ($src instanceof \App\Domain\Suppliers\SupplierOpeningDueSource || $src instanceof FakeSupplierSource) {
-                $this->assertNotEmpty($rows); // purchase and payment sources have no rows for this supplier
+            if ($src instanceof SupplierOpeningDueSource || $src instanceof FakeSupplierSource) {
+                $this->assertNotEmpty($rows); // purchase, payment and debit note sources have no rows for this supplier
             }
         }
     }

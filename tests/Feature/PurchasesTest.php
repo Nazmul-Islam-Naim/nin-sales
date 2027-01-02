@@ -53,7 +53,7 @@ class FakeStockWriter implements StockMovementWriter
 
     public ?int $failOnProduct = null;
 
-    public function increase(\App\Models\ProductUnit $unit, string $baseQty, ?string $expiryDate, Model $source): void
+    public function increase(ProductUnit $unit, string $baseQty, ?string $expiryDate, Model $source): void
     {
         if ($this->failOnProduct === $unit->product_id) {
             throw new RuntimeException('stock down');
@@ -61,7 +61,7 @@ class FakeStockWriter implements StockMovementWriter
         $this->stock[$unit->product_id] = bcadd($this->stock[$unit->product_id] ?? '0', $baseQty, 3);
     }
 
-    public function decrease(\App\Models\ProductUnit $unit, string $baseQty, Model $source): void
+    public function decrease(ProductUnit $unit, string $baseQty, Model $source): void
     {
         $this->stock[$unit->product_id] = bcsub($this->stock[$unit->product_id] ?? '0', $baseQty, 3);
     }
@@ -568,7 +568,7 @@ class PurchasesTest extends TestCase
         try {
             $this->buy($s, [$this->item($base, '6', '50')], ['paidAmount' => '120']);
             $this->fail('expiry should be required');
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             $this->assertSame(['items.0.expiry_date'], array_keys($e->errors()));
         }
     }
@@ -637,7 +637,7 @@ class PurchasesTest extends TestCase
         $rows = iterator_to_array($src->entries([$this->cash()->id], Carbon::create(2026, 3, 1), Carbon::create(2026, 3, 31)), false);
         $this->assertCount(1, $rows);
         $this->assertInstanceOf(CashEntry::class, $rows[0]);
-        $this->assertSame('Supplier payment SPAY-000001', $rows[0]->description);
+        $this->assertSame('Supplier payment SPAY-000001, '.$s->name, $rows[0]->description);
         $this->assertSame(['0.00', '40.00', 'supplier_payment', $pay->id, false], [$rows[0]->in, $rows[0]->out, $rows[0]->sourceType, $rows[0]->sourceId, $rows[0]->isVoid]);
         $this->assertSame(['in' => '0.00', 'out' => '40.00'], $src->totals([$this->cash()->id])[$this->cash()->id]);
         $this->assertSame('0.00', $src->totals([$this->cash()->id], Carbon::create(2026, 3, 9))[$this->cash()->id]['out']);

@@ -51,10 +51,10 @@ class TransferSource implements AccountBalanceSource
             $date = Carbon::parse($t->transfer_date->toDateString());
             $amount = bcadd((string) $t->amount, '0', 2);
             if (in_array($t->to_account_id, $ids, true)) {
-                yield new CashEntry($t->to_account_id, $date, $t->created_at, __('accounts.transfer_entry_in', ['account' => $t->from->name, 'no' => $t->transfer_no]), $amount, '0.00', 'account_transfer', $t->id, $void);
+                yield new CashEntry($t->to_account_id, $date, $t->created_at, __('accounts.transfer_entry_in', ['account' => $t->from->name, 'no' => $t->transfer_no]), $amount, '0.00', 'account_transfer', $t->id, $void, '/accounts/transfers?dateFrom='.$date->toDateString().'&dateTo='.$date->toDateString(), 'account.transfer');
             }
             if (in_array($t->from_account_id, $ids, true)) {
-                yield new CashEntry($t->from_account_id, $date, $t->created_at, __('accounts.transfer_entry_out', ['account' => $t->to->name, 'no' => $t->transfer_no]), '0.00', $amount, 'account_transfer', $t->id, $void);
+                yield new CashEntry($t->from_account_id, $date, $t->created_at, __('accounts.transfer_entry_out', ['account' => $t->to->name, 'no' => $t->transfer_no]), '0.00', $amount, 'account_transfer', $t->id, $void, '/accounts/transfers?dateFrom='.$date->toDateString().'&dateTo='.$date->toDateString(), 'account.transfer');
             }
         }
     }

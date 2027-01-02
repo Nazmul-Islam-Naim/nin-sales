@@ -132,7 +132,9 @@ class TransferService
     /** Next TRF-000001; counter row is locked inside the caller's transaction and never reused. */
     private function nextNo(): string
     {
-        DB::table('counters')->insertOrIgnore(['name' => 'transfer', 'value' => 0]);
+        if (DB::table('counters')->where('name', 'transfer')->doesntExist()) { // see NumberAllocator: INSERT IGNORE on an existing row invites a deadlock
+            DB::table('counters')->insertOrIgnore(['name' => 'transfer', 'value' => 0]);
+        }
         $v = DB::table('counters')->where('name', 'transfer')->lockForUpdate()->value('value') + 1;
         DB::table('counters')->where('name', 'transfer')->update(['value' => $v]);
 

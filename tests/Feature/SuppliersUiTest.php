@@ -99,7 +99,7 @@ class SuppliersUiTest extends TestCase
 
     public function test_nav_entry_only_with_supplier_view(): void
     {
-        $this->actingAs($this->userWith(['product.view']))->get('/')->assertOk()->assertDontSee('href="/suppliers"', false);
-        $this->actingAs($this->userWith(['supplier.view']))->get('/')->assertOk()->assertSee('href="/suppliers"', false);
+        $this->actingAs($this->userWith(['product.view']))->get('/account')->assertOk()->assertDontSee('href="/suppliers"', false);
+        $this->actingAs($this->userWith(['supplier.view']))->get('/account')->assertOk()->assertSee('href="/suppliers"', false);
     }
 }

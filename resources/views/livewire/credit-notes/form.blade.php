@@ -111,6 +111,7 @@
 
         @if ($preview)
           <dl class="ml-auto max-w-sm text-[14.5px]" aria-live="polite">
+            @if ((float) $preview['vat_total'] > 0)<div class="flex justify-between gap-3 py-1"><dt class="text-text-2">{{ __($preview['vat_included'] ? 'vat.fields.vat_included' : 'vat.fields.vat') }}</dt><dd class="tnum">{{ $money($preview['vat_total']) }}</dd></div>@endif
             <div class="flex justify-between gap-3 py-1 font-semibold"><dt>{{ __('credit_notes.fields.total') }}</dt><dd class="tnum">{{ $money($preview['total']) }}</dd></div>
             <div class="flex justify-between gap-3 py-1 border-t border-line"><dt class="text-text-2">{{ __('credit_notes.fields.due_before') }}</dt><dd class="tnum">{{ $money($preview['due_before']) }}</dd></div>
             <div class="flex justify-between gap-3 py-1 font-semibold"><dt>{{ __('credit_notes.fields.due_after') }}</dt><dd class="tnum">{{ $money($preview['due_after']) }}</dd></div>

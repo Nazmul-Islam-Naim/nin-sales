@@ -19,11 +19,12 @@ use Illuminate\Validation\ValidationException;
 
 class RetailerService
 {
-    private const FIELDS = ['shop_name', 'owner_name', 'phone', 'address', 'area_id', 'credit_limit', 'opening_due', 'opening_date', 'is_active'];
+    private const FIELDS = ['shop_name', 'owner_name', 'phone', 'address', 'bin', 'area_id', 'credit_limit', 'opening_due', 'opening_date', 'is_active'];
 
     public function __construct(private AuditService $audit, private RetailerBalance $balance, private BalanceSourceRegistry $sources) {}
 
-    public function create(array $data, User $by): Retailer
+    /** $code is given by the import only (spec 026); everyone else gets the next number. */
+    public function create(array $data, User $by, ?string $code = null): Retailer
     {
         $this->authorize($by);
         $d = $this->validated($data + ['credit_limit' => '0', 'opening_due' => '0', 'is_active' => true]);
@@ -31,8 +32,8 @@ class RetailerService
             $d['credit_limit'] = '0.00';
         }
 
-        return DB::transaction(function () use ($d) {
-            $r = Retailer::create($d + ['code' => $this->nextCode()]);
+        return DB::transaction(function () use ($d, $code) {
+            $r = Retailer::create($d + ['code' => $code ?? $this->nextCode()]);
             $this->audit->record(AuditAction::RETAILER_CREATED, $r, [], $d + ['code' => $r->code]);
 
             return $r;
@@ -199,7 +200,7 @@ class RetailerService
     {
         $d = array_intersect_key($data, array_flip(self::FIELDS)) + array_fill_keys(self::FIELDS, null);
         $d['phone'] = self::normalizePhone((string) $d['phone']);
-        foreach (['shop_name', 'owner_name', 'address'] as $k) {
+        foreach (['shop_name', 'owner_name', 'address', 'bin'] as $k) {
             $d[$k] = ($t = trim((string) $d[$k])) === '' ? null : $t;
         }
         foreach (['credit_limit', 'opening_due'] as $k) {
@@ -217,6 +218,7 @@ class RetailerService
             'owner_name' => ['nullable', 'string', 'max:100'],
             'phone' => ['required', 'regex:/^01\d{9}$/'],
             'address' => ['nullable', 'string', 'max:255'],
+            'bin' => ['nullable', 'digits_between:9,13'],
             'area_id' => ['nullable', 'integer', Rule::exists('areas', 'id')->whereNull('deleted_at')],
             'credit_limit' => ['required', 'regex:/^\d{1,12}(\.\d{1,2})?$/'],
             'opening_due' => ['required', 'regex:/^-?\d{1,12}(\.\d{1,2})?$/'],
@@ -244,10 +246,15 @@ class RetailerService
     /** Next R-000001; counter row is locked inside the caller's transaction and never reused. */
     private function nextCode(): string
     {
-        DB::table('counters')->insertOrIgnore(['name' => 'retailer', 'value' => 0]);
-        $v = DB::table('counters')->where('name', 'retailer')->lockForUpdate()->value('value') + 1;
+        if (DB::table('counters')->where('name', 'retailer')->doesntExist()) { // see NumberAllocator: INSERT IGNORE on an existing row invites a deadlock
+            DB::table('counters')->insertOrIgnore(['name' => 'retailer', 'value' => 0]);
+        }
+        $v = (int) DB::table('counters')->where('name', 'retailer')->lockForUpdate()->value('value');
+        do { // an imported code may already hold this number
+            $code = sprintf('R-%06d', ++$v);
+        } while (Retailer::withTrashed()->where('code', $code)->exists());
         DB::table('counters')->where('name', 'retailer')->update(['value' => $v]);
 
-        return sprintf('R-%06d', $v);
+        return $code;
     }
 }

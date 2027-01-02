@@ -1,7 +1,7 @@
 ---
 id: 019
 title: Delivery and trips
-status: draft
+status: built
 date: 2026-12-10
 instruction: docs/specs/instructions/019-delivery-and-trips.md
 ---

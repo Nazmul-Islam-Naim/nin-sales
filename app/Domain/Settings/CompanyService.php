@@ -25,6 +25,8 @@ class CompanyService
         $values = array_intersect_key($data, array_flip(self::FIELDS));
         if ($this->settings->string('tax_mode') === 'off') {
             unset($values['bin']); // BIN exists only when VAT is on (spec 024)
+        } elseif ($this->settings->string('tax_mode') === 'registered' && array_key_exists('bin', $values) && blank($values['bin'])) {
+            throw ValidationException::withMessages(['bin' => __('vat.errors.bin_required')]);
         }
         Validator::make($data, ['company_name' => ['required', 'string', 'max:150']])->validate();
 

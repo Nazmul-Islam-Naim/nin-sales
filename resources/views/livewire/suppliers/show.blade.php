@@ -75,7 +75,7 @@
           </tr>
           @forelse ($ledger['rows'] as $i => $row)
             @php($e = $row['entry'])
-            @php($href = $e->sourceId !== null && \Illuminate\Support\Facades\Route::has($e->sourceType.'s.show') ? route($e->sourceType.'s.show', $e->sourceId) : null)
+            @php($href = $e->sourceId !== null && \Illuminate\Support\Facades\Route::has(str_replace('_', '-', $e->sourceType).'s.show') ? route(str_replace('_', '-', $e->sourceType).'s.show', $e->sourceId) : null)
             <tr wire:key="led-{{ $i }}" @class(['text-muted' => $e->isVoid])>
               <x-table.td class="whitespace-nowrap">{{ \App\Support\Numeric::format($e->date, 'date') }}</x-table.td>
               <x-table.td class="break-words">

@@ -21,5 +21,6 @@ final readonly class InvoicePreview
         public array $rows,
         public array $shortProducts,
         public ?array $belowCost,
+        public bool $vatIncluded = false,
     ) {}
 }

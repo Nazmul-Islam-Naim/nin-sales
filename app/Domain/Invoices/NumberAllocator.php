@@ -13,8 +13,11 @@ final class NumberAllocator
         if (DB::transactionLevel() === 0) {
             throw new LogicException('NumberAllocator must be called inside a DB transaction.');
         }
-        DB::table('number_counters')->insertOrIgnore(['name' => $name, 'fiscal_year' => $fiscalYear, 'last_value' => 0]);
         $where = ['name' => $name, 'fiscal_year' => $fiscalYear];
+        // Only when missing: on an existing row MySQL's INSERT IGNORE takes a shared lock, and two sales holding it deadlock on the exclusive one.
+        if (DB::table('number_counters')->where($where)->doesntExist()) {
+            DB::table('number_counters')->insertOrIgnore($where + ['last_value' => 0]);
+        }
         $v = (int) DB::table('number_counters')->where($where)->lockForUpdate()->value('last_value') + 1;
         DB::table('number_counters')->where($where)->update(['last_value' => $v]);
 

@@ -112,8 +112,8 @@ class RetailersUiTest extends TestCase
 
     public function test_nav_entry_only_with_retailer_view(): void
     {
-        $this->actingAs($this->userWith(['product.view']))->get('/')->assertOk()->assertDontSee('href="/retailers"', false);
-        $this->actingAs($this->userWith(['retailer.view']))->get('/')->assertOk()->assertSee('href="/retailers"', false);
+        $this->actingAs($this->userWith(['product.view']))->get('/account')->assertOk()->assertDontSee('href="/retailers"', false);
+        $this->actingAs($this->userWith(['retailer.view']))->get('/account')->assertOk()->assertSee('href="/retailers"', false);
     }
 
     public function test_duplicate_chip_shows_and_save_still_works(): void

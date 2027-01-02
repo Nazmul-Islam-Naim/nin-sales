@@ -26,7 +26,7 @@ return [
     'actions' => [
         'add' => 'New purchase', 'save' => 'Save purchase', 'saving' => 'Saving', 'cancel' => 'Cancel', 'void' => 'Void', 'confirm_void' => 'Void purchase',
         'reverse' => 'Reverse', 'confirm_reverse' => 'Reverse payment', 'pay_supplier' => 'Pay supplier', 'back' => 'Back to purchases',
-        'back_payments' => 'Back to payments', 'remove_row' => 'Remove row', 'new_payment' => 'New payment', 'save_payment' => 'Save payment', 'clear' => 'Change',
+        'back_payments' => 'Back to payments', 'remove_row' => 'Remove row', 'new_payment' => 'New payment', 'save_payment' => 'Save payment', 'return' => 'Return goods', 'clear' => 'Change',
     ],
     'status' => ['active' => 'Active', 'void' => 'Void', 'reversed' => 'Reversed'],
     'warnings' => [
@@ -43,6 +43,7 @@ return [
         'no_items' => 'Add at least one item.',
         'date_invalid' => 'Enter a valid date.',
         'quantity_positive' => 'Quantity must be greater than zero.',
+        'vat_invalid' => 'Enter a valid VAT amount.',
         'cost_invalid' => 'Unit cost cannot be negative.',
         'paid_invalid' => 'Enter a valid paid amount.',
         'paid_exceeds_total' => 'Paid amount cannot exceed the total.',

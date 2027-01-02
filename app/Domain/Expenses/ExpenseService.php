@@ -104,6 +104,7 @@ class ExpenseService
             }
             $fresh->update(['status' => 'void', 'void_reason' => $reason, 'voided_by' => $by->id, 'voided_at' => now()]);
             $this->audit->record(AuditAction::EXPENSE_VOIDED, $fresh, ['status' => 'active'], ['status' => 'void'], $reason);
+            app(RecurringExpenseService::class)->onExpenseVoided($fresh); // resolved here: that service depends on this one
             $e->setRawAttributes($fresh->getAttributes(), true);
 
             return $e;

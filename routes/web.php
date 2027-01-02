@@ -4,24 +4,35 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\ExpenseReceiptController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\ImportFileController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PrintController;
 use App\Http\Middleware\CanAny;
+use App\Http\Middleware\LandOnAllowedPage;
 use App\Http\Middleware\NoStore;
 use App\Livewire\Accounts;
+use App\Livewire\CashBook;
 use App\Livewire\CreditNotes;
+use App\Livewire\Dashboard;
+use App\Livewire\Deliveries;
 use App\Livewire\Expenses;
+use App\Livewire\Imports;
 use App\Livewire\Invoices;
+use App\Livewire\OtherMoney;
 use App\Livewire\Payments;
 use App\Livewire\Pos;
 use App\Livewire\Products;
 use App\Livewire\Purchases;
+use App\Livewire\Reports;
 use App\Livewire\Retailers;
+use App\Livewire\Salary;
 use App\Livewire\Settings;
 use App\Livewire\Stock;
 use App\Livewire\SupplierPayments;
+use App\Livewire\SupplierReturns;
 use App\Livewire\Suppliers;
+use App\Livewire\Trips;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
@@ -35,7 +46,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware(['auth', NoStore::class])->group(function () {
-    Route::view('/', 'dashboard');
+    Route::get('/', Dashboard\Index::class)->name('dashboard')->middleware(LandOnAllowedPage::class); // spec 028
     Route::post('/logout', [LoginController::class, 'destroy']);
     Route::get('/account', [AccountController::class, 'show']);
     Route::put('/account/password', [AccountController::class, 'password']);
@@ -69,6 +80,8 @@ Route::middleware(['auth', NoStore::class])->group(function () {
     });
     // Printing (spec 015). Fixed path (test) before the parameterised ones; the controller records each real print.
     Route::get('/settings/printer/test', [PrintController::class, 'test'])->name('settings.printer.test')->middleware('can:settings.printer');
+    Route::get('/settings/vat', Settings\Vat::class)->name('settings.vat')->middleware('can:settings.vat');
+    Route::get('/settings/vat/categories', Settings\VatCategories::class)->name('settings.vat.categories')->middleware('can:settings.vat');
     Route::get('/settings/printer', Settings\Printer::class)->name('settings.printer')->middleware('can:settings.printer');
     Route::get('/invoices/{invoice}/print', [PrintController::class, 'invoice'])->name('invoices.print')->middleware('can:invoice.print');
     Route::get('/payments/{payment}/receipt', [PrintController::class, 'receipt'])->name('payments.receipt')->middleware('can:invoice.print');
@@ -119,6 +132,12 @@ Route::middleware(['auth', NoStore::class])->group(function () {
     Route::get('/supplier-payments', SupplierPayments\Index::class)->name('supplier-payments.index')->middleware('can:supplier_payment.view');
     Route::get('/supplier-payments/create', SupplierPayments\Form::class)->name('supplier-payments.create')->middleware('can:supplier_payment.create');
 
+    // Supplier returns / debit notes (spec 018). No edit/update/delete route exists on purpose; fixed path before {supplier_return}.
+    Route::get('/supplier-returns', SupplierReturns\Index::class)->name('supplier-returns.index')->middleware('can:purchase.view');
+    Route::get('/supplier-returns/create', SupplierReturns\Form::class)->name('supplier-returns.create')->middleware('can:supplier_return.create');
+    Route::get('/supplier-returns/{supplier_return}/print', [PrintController::class, 'debitNote'])->name('supplier-returns.print')->middleware('can:purchase.view');
+    Route::get('/supplier-returns/{supplier_return}', SupplierReturns\Show::class)->name('supplier-returns.show')->middleware('can:purchase.view');
+
     // Stock (spec 011). No write routes for movements on purpose. Livewire actions re-check permissions.
     Route::get('/stock', Stock\Index::class)->name('stock.index')->middleware('can:stock.view');
     Route::get('/stock/movements', Stock\Movements::class)->name('stock.movements')->middleware('can:stock.view');
@@ -142,12 +161,49 @@ Route::middleware(['auth', NoStore::class])->group(function () {
     Route::get('/credit-notes/create', CreditNotes\Form::class)->name('credit-notes.create')->middleware('can:credit_note.create');
     Route::get('/credit-notes/{credit_note}', CreditNotes\Show::class)->name('credit-notes.show')->middleware('can:credit_note.view');
 
+    // Cash book and day-end count (spec 023). Counts are permanent: no edit/delete exists on purpose.
+    Route::get('/cash-book', CashBook\Index::class)->name('cash-book.index')->middleware('can:account.view');
+    Route::get('/cash-book/print', [PrintController::class, 'cashBook'])->name('cash-book.print')->middleware('can:account.view');
+    Route::get('/cash-count', CashBook\Count::class)->name('cash-count.index')->middleware('can:account.cash_count');
+
+    // Staff and salary (spec 022). Entries are reversed, never edited; fixed paths before {staff}.
+    Route::get('/staff', Salary\StaffIndex::class)->name('staff.index')->middleware('can:salary.view');
+    Route::get('/staff/create', Salary\StaffForm::class)->name('staff.create')->middleware('can:salary.manage');
+    Route::get('/staff/pay', Salary\Entry::class)->name('staff.pay')->middleware('can:salary.pay');
+    Route::get('/staff/{staff}', Salary\History::class)->name('staff.show')->middleware('can:salary.view')->whereNumber('staff');
+    Route::get('/staff/{staff}/edit', Salary\StaffForm::class)->name('staff.edit')->middleware('can:salary.manage')->whereNumber('staff');
+
+    // Other income and owner money (spec 021). Created and voided on the page; no edit/delete exists on purpose.
+    Route::get('/other-income', OtherMoney\Income::class)->name('other-income.index')->middleware('can:income.manage');
+    Route::get('/owner-money', OtherMoney\Owner::class)->name('owner-money.index')->middleware('can:owner.manage');
+
     // Expenses (spec 017). No edit/delete route exists on purpose; fixed paths before {expense}.
     Route::get('/expenses', Expenses\Index::class)->name('expenses.index')->middleware('can:expense.view');
     Route::get('/expenses/create', Expenses\Form::class)->name('expenses.create')->middleware('can:expense.create');
     Route::get('/expenses/categories', Expenses\Categories::class)->name('expenses.categories')->middleware('can:expense.manage');
+    Route::get('/expenses/recurring', Expenses\Recurring::class)->name('expenses.recurring')->middleware('can:expense.view'); // spec 020
     Route::get('/expenses/{expense}', Expenses\Show::class)->name('expenses.show')->middleware('can:expense.view');
     Route::get('/expenses/{expense}/receipt', ExpenseReceiptController::class)->name('expenses.receipt')->middleware('can:expense.view');
+
+    // Reports (spec 027). Each report checks its own permissions, on the page and in the print.
+    Route::get('/reports', Reports\Index::class)->name('reports.index')->middleware('can:report.view');
+    Route::get('/reports/{report}', Reports\Show::class)->name('reports.show');
+    Route::get('/reports/{report}/print', [PrintController::class, 'report'])->name('reports.print');
+
+    // Excel import (spec 026). Files are private; these two routes are the only way out.
+    Route::get('/imports', Imports\Index::class)->name('imports.index')->middleware('can:import.run');
+    Route::get('/imports/history', Imports\History::class)->name('imports.history')->middleware('can:import.view');
+    Route::get('/imports/templates/{type}', [ImportFileController::class, 'template'])->name('imports.template')->middleware('can:import.run');
+    Route::get('/imports/{import}/errors', [ImportFileController::class, 'errors'])->name('imports.errors')->middleware('can:import.view')->whereNumber('import');
+
+    // Deliveries and trips (spec 019). No delete route exists on purpose; services limit a driver to their own trips.
+    Route::get('/deliveries', Deliveries\Index::class)->name('deliveries.index')->middleware('can:delivery.view');
+    Route::get('/deliveries/create', Deliveries\Form::class)->name('deliveries.create')->middleware('can:delivery.update');
+    Route::get('/deliveries/{delivery}', Deliveries\Show::class)->name('deliveries.show')->middleware('can:delivery.view')->whereNumber('delivery');
+    Route::get('/trips', Trips\Index::class)->name('trips.index')->middleware('can:trip.view');
+    Route::get('/trips/create', Trips\Form::class)->name('trips.create')->middleware('can:trip.create');
+    Route::get('/trips/{trip}', Trips\Show::class)->name('trips.show')->middleware('can:trip.view');
+    Route::get('/trips/{trip}/print', [PrintController::class, 'trip'])->name('trips.print')->middleware('can:trip.view');
 
     if (app()->environment('local')) {
         Route::view('/dev/components', 'dev.components');

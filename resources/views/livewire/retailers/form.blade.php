@@ -31,6 +31,11 @@
           <x-field :label="__('retailers.address')" name="address" :error="$errors->first('address')">
             <x-input name="address" wire:model="address" maxlength="255" :error="$errors->first('address')" autocomplete="off" />
           </x-field>
+          @if ($showBin)
+            <x-field :label="__('vat.fields.retailer_bin')" name="bin" :error="$errors->first('bin')" :helper="__('settings.company.bin_hint')">
+              <x-input name="bin" wire:model="bin" inputmode="numeric" maxlength="13" :error="$errors->first('bin')" :described="true" autocomplete="off" class="tnum" />
+            </x-field>
+          @endif
           <x-field :label="__('retailers.area')" name="areaId" :error="$errors->first('areaId')" class="!mb-0">
             <div class="flex flex-wrap gap-2">
               <div class="min-w-[200px] flex-1">

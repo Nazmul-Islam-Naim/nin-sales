@@ -15,6 +15,7 @@ use App\Models\AuditLog;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\Permission;
+use App\Models\RecurringExpense;
 use App\Models\Role;
 use App\Models\User;
 use App\Support\AuditService;
@@ -295,7 +296,7 @@ class ExpensesTest extends TestCase
     public function test_a_recurring_item_is_paid_once_a_month(): void
     {
         $this->travelTo('2026-03-15');
-        $link = new ExpenseLink(recurringExpenseId: 3);
+        $link = new ExpenseLink(recurringExpenseId: RecurringExpense::create(['title' => 'Rent', 'expense_category_id' => $this->rent->id, 'account_id' => $this->cash->id, 'amount' => '100', 'day_of_month' => 1])->id);
         $first = $this->add(['date' => '2026-03-01'], null, $link)->expense;
 
         $this->assertRefused('recurring_paid_this_month', fn () => $this->add(['date' => '2026-03-15'], null, $link));

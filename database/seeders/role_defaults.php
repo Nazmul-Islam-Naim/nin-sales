@@ -6,7 +6,7 @@ return [
     'Admin' => ['*'],
     'Manager' => [
         '*',
-        '!user.manage', '!role.manage', '!settings.*', '!salary.*', '!owner.manage', '!report.profit',
+        '!user.manage', '!role.manage', '!settings.*', '!salary.*', '!owner.manage', '!income.manage', '!report.profit',
         'settings.printer', 'settings.view', // spec open question: Manager keeps the printer profile
     ],
     'Sales' => [
@@ -18,6 +18,7 @@ return [
         'payment.*', 'expense.*', 'income.manage', 'account.*', 'owner.manage', 'salary.*', 'supplier.view',
         'purchase.view', 'report.*', 'retailer.view', 'invoice.view', 'dashboard.view', 'import.view',
         'cashbook.view', 'deposit.view', // nav items
+        'settings.view', 'settings.vat', // VAT setup (spec 024)
     ],
     'Delivery' => ['delivery.view', 'delivery.update', 'trip.view', 'dashboard.view'],
 ];
