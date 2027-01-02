@@ -59,6 +59,8 @@ return [
     ],
     'modules' => [
         'credit' => 'Credit approval',
+        'bank_statement' => 'Bank statement',
+        'bank_statement_line' => 'Bank statement line',
         'cheque' => 'Cheque',
         'credit_approval' => 'Credit approval',
         'quotation' => 'Quotation',
@@ -98,6 +100,9 @@ return [
         'report' => 'Report',
     ],
     'actions' => [
+        'bank_statement.added' => 'Bank statement added',
+        'bank_statement.deleted' => 'Bank statement deleted',
+        'bank_statement.unmatched' => 'Bank line unmatched',
         'cheque.cleared' => 'Cheque cleared',
         'cheque.bounced' => 'Cheque bounced',
         'cheque.cancelled' => 'Cheque cancelled',

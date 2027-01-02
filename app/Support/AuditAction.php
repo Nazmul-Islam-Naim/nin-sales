@@ -109,6 +109,12 @@ final class AuditAction
 
     public const CREDIT_APPROVED = 'credit.approved';
 
+    public const STATEMENT_ADDED = 'bank_statement.added';
+
+    public const STATEMENT_DELETED = 'bank_statement.deleted';
+
+    public const STATEMENT_UNMATCHED = 'bank_statement.unmatched';
+
     public const CHEQUE_CLEARED = 'cheque.cleared';
 
     public const CHEQUE_BOUNCED = 'cheque.bounced';

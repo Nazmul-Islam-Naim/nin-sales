@@ -911,6 +911,40 @@ Spec 033। চেকের খাতা। পাস হলে তবেই Pay
 | created_by | bigint | no | no | — | User.id | |
 | idempotency_token | varchar(64) | yes | yes | — | — | double click |
 
+### BankStatement
+Spec 034। তোলা একটা statement ফাইল। মুছলে লাইন ও জোড়া মোছে, হিসাব বদলায় না।
+
+| field | type | nullable | unique | default | references | notes |
+|---|---|---|---|---|---|---|
+| id | bigint | no | yes (pk) | — | — | |
+| account_id | bigint | no | no | — | Account.id | bank বা mobile |
+| file_name | varchar | no | no | — | — | |
+| from_date, to_date | date | no | no | — | — | |
+| line_count | int | no | no | — | — | যোগ হওয়া নতুন লাইন |
+| created_by | bigint | no | no | — | User.id | |
+
+### BankStatementLine
+| field | type | nullable | unique | default | references | notes |
+|---|---|---|---|---|---|---|
+| id | bigint | no | yes (pk) | — | — | |
+| bank_statement_id | bigint | no | no | — | BankStatement.id | cascade |
+| account_id | bigint | no | fingerprint-সহ | — | Account.id | |
+| position | int | no | no | — | — | statement-এর ক্রম |
+| line_date | date | no | no | — | — | |
+| description, reference | varchar | — | no | — | — | |
+| amount_in, amount_out | decimal(14,2) | no | no | 0 | — | একটাই শূন্যের বেশি |
+| balance | decimal(14,2) | yes | no | — | — | ব্যাংকের লেখা ব্যালান্স |
+| fingerprint | char(64) | no | account-সহ | — | — | একই লাইন দুবার ঠেকায় |
+
+### BankMatch
+| field | type | nullable | unique | default | references | notes |
+|---|---|---|---|---|---|---|
+| id | bigint | no | yes (pk) | — | — | |
+| bank_statement_line_id | bigint | no | no | — | BankStatementLine.id | cascade; এক লাইনে একাধিক এন্ট্রি হতে পারে |
+| account_id, source_type, source_id | bigint, varchar(40), bigint | no | একসাথে yes | — | Account.id | এক এন্ট্রি একবারই মেলে |
+| amount | decimal(14,2) | no | no | — | — | মেলানোর সময়ের টাকা |
+| matched_by | bigint | no | no | — | User.id | |
+
 ---
 
 ## Excel template ও field-এর মিল
@@ -936,3 +970,4 @@ Spec 033। চেকের খাতা। পাস হলে তবেই Pay
 - v8 (2027-01-02): spec 031: নতুন CreditApproval, Setting key `credit_limit_mode`, permission `credit.approve`।
 - v9 (2027-01-02): spec 032: নতুন DueReminder, Setting key `reminder_template` ও `sms_*` (`sms_params` encrypted), permission `reminder.send`।
 - v10 (2027-01-02): spec 033: নতুন Cheque, Account.type-এ `mobile`, Payment ও SupplierPayment-এ `reference` varchar(40)। নতুন permission নেই।
+- v11 (2027-01-02): spec 034: নতুন BankStatement, BankStatementLine ও BankMatch, Account.statement_format (json, কলামের সাজানো), permission `account.reconcile`।

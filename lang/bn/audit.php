@@ -59,6 +59,8 @@ return [
     ],
     'modules' => [
         'credit' => 'বাকি অনুমোদন',
+        'bank_statement' => 'ব্যাংক statement',
+        'bank_statement_line' => 'ব্যাংক statement-এর লাইন',
         'cheque' => 'চেক',
         'credit_approval' => 'বাকি অনুমোদন',
         'quotation' => 'কোটেশন',
@@ -98,6 +100,9 @@ return [
         'report' => 'রিপোর্ট',
     ],
     'actions' => [
+        'bank_statement.added' => 'ব্যাংক statement যোগ',
+        'bank_statement.deleted' => 'ব্যাংক statement মোছা',
+        'bank_statement.unmatched' => 'ব্যাংকের লাইনের জোড়া খোলা',
         'cheque.cleared' => 'চেক পাস',
         'cheque.bounced' => 'চেক ফেরত',
         'cheque.cancelled' => 'চেক বাতিল',

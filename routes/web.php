@@ -30,6 +30,7 @@ use App\Livewire\Pos;
 use App\Livewire\Products;
 use App\Livewire\Purchases;
 use App\Livewire\Quotations;
+use App\Livewire\Reconciliation;
 use App\Livewire\Reminders;
 use App\Livewire\Reports;
 use App\Livewire\Retailers;
@@ -207,6 +208,8 @@ Route::middleware(['auth', NoStore::class])->group(function () {
     // Cash book and day-end count (spec 023). Counts are permanent: no edit/delete exists on purpose.
     Route::get('/cash-book', CashBook\Index::class)->name('cash-book.index')->middleware('can:account.view');
     Route::get('/cash-book/print', [PrintController::class, 'cashBook'])->name('cash-book.print')->middleware('can:account.view');
+    Route::get('/bank-reconciliation', Reconciliation\Index::class)->name('reconciliation.index')->middleware('can:account.reconcile'); // spec 034
+    Route::get('/bank-reconciliation/upload', Reconciliation\Upload::class)->name('reconciliation.upload')->middleware('can:account.reconcile');
     Route::get('/cash-count', CashBook\Count::class)->name('cash-count.index')->middleware('can:account.cash_count');
 
     // Staff and salary (spec 022). Entries are reversed, never edited; fixed paths before {staff}.

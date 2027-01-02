@@ -28,6 +28,7 @@ return [
         ['key' => 'supplier_payment', 'label' => 'nav.supplier_payment', 'url' => '/supplier-payments', 'icon' => 'cash', 'group' => 'business', 'permission' => 'supplier_payment.view'],
         ['key' => 'accounts', 'label' => 'nav.accounts', 'url' => '/accounts', 'icon' => 'cash', 'group' => 'accounts', 'permission' => 'account.view'],
         ['key' => 'cashbook', 'label' => 'nav.cashbook', 'url' => '/cash-book', 'icon' => 'book', 'group' => 'accounts', 'permission' => 'account.view'],
+        ['key' => 'reconciliation', 'label' => 'nav.reconciliation', 'url' => '/bank-reconciliation', 'icon' => 'check', 'group' => 'accounts', 'permission' => 'account.reconcile'],
         ['key' => 'cash_count', 'label' => 'nav.cash_count', 'url' => '/cash-count', 'icon' => 'cash', 'group' => 'accounts', 'permission' => 'account.cash_count'],
         ['key' => 'expense', 'label' => 'nav.expense', 'url' => '/expenses', 'icon' => 'card', 'group' => 'accounts', 'permission' => 'expense.view'],
         ['key' => 'income', 'label' => 'nav.income', 'url' => '/other-income', 'icon' => 'in', 'group' => 'accounts', 'permission' => 'income.manage'],

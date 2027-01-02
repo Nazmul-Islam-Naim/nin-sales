@@ -69,8 +69,37 @@ class SheetReader
         return $rows;
     }
 
-    /** @return Generator<int, array<int, string>> */
-    private function csv(string $path): Generator
+    /**
+     * Every filled row of the first sheet as it stands, for files we did not design (bank statements, spec 034).
+     *
+     * @return array<int, list<string>> file row number => cells
+     */
+    public function raw(string $path, string $ext): array
+    {
+        $rows = [];
+        foreach ($ext === 'csv' ? $this->csv($path, 20) : $this->xlsx($path) as $number => $cells) {
+            $cells = array_map(fn (string $v) => trim($v, " \t\n\r\0\x0B\u{A0}"), $cells);
+            if (implode('', $cells) === '') {
+                continue;
+            }
+            if (count($rows) >= self::MAX_ROWS) {
+                throw new ImportException('imports.errors.too_many_rows', ['max' => Numeric::format(self::MAX_ROWS)]);
+            }
+            $row = [];
+            for ($i = 0; $i <= min(max(array_keys($cells)), self::MAX_COLUMNS - 1); $i++) {
+                $row[] = mb_substr($cells[$i] ?? '', 0, 500);
+            }
+            $rows[$number] = $row;
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @param  int  $look  how many lines decide the separator; a bank prints its address above the table
+     * @return Generator<int, array<int, string>>
+     */
+    private function csv(string $path, int $look = 1): Generator
     {
         $bytes = (string) file_get_contents($path);
         if (str_contains($bytes, "\0") || ! mb_check_encoding($bytes, 'UTF-8')) {
@@ -83,7 +112,10 @@ class SheetReader
                 rewind($h);
             }
             $start = ftell($h);
-            $first = (string) fgets($h);
+            $first = '';
+            for ($i = 0; $i < $look; $i++) {
+                $first .= (string) fgets($h);
+            }
             $sep = collect([',', ';', "\t"])->sortByDesc(fn ($s) => substr_count($first, $s))->first();
             fseek($h, $start);
             for ($n = 1; ($cells = fgetcsv($h, null, $sep, '"', '')) !== false; $n++) {

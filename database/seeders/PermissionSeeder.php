@@ -12,6 +12,7 @@ class PermissionSeeder extends Seeder
     public const KEYS = [
         'account.cash_count' => ['ক্যাশ গণনা', 'Cash count'],
         'account.manage' => ['অ্যাকাউন্ট পরিচালনা', 'Manage accounts'],
+        'account.reconcile' => ['ব্যাংকের হিসাব মেলানো', 'Reconcile with the bank'],
         'account.transfer' => ['অ্যাকাউন্ট ট্রান্সফার', 'Transfer between accounts'],
         'account.view' => ['অ্যাকাউন্ট দেখা', 'View accounts'],
         'audit.view' => ['অডিট লগ দেখা', 'View audit log'],
