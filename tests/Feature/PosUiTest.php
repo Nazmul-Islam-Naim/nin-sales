@@ -165,6 +165,10 @@ class PosUiTest extends TestCase
 
         $this->assertSame('error', $res['status']);
         $this->assertStringContainsString('সাবান P1 (available 3)', $res['message']);
+
+        app()->setLocale('bn');
+        $res = $this->rpc($this->pos(), 'save', $this->cart($this->retailer(), $piece, ['received' => '10'], ['quantity' => '4']));
+        $this->assertStringContainsString('সাবান P1 (আছে ৩)', $res['message']);
         $this->assertNothingSaved();
     }
 

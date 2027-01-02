@@ -38,6 +38,7 @@ return [
     ],
     'errors' => [
         'stock_short' => 'Stock is not enough: :products.',
+        'stock_short_item' => ':name (available :available)',
         'already_void' => 'This invoice is already void.',
         'has_credit_note' => 'An active credit note exists for this invoice. Cancel it first.',
         'cancel_delivery_first' => 'Cancel the delivery of this invoice first.',

@@ -19,6 +19,7 @@ use App\Models\StockLot;
 use App\Models\User;
 use App\Support\AuditAction;
 use App\Support\AuditService;
+use App\Support\Numeric;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
@@ -416,7 +417,7 @@ class InvoiceService
     {
         $list = [];
         foreach ($short as $c) {
-            $list[] = $this->name($c['product']).' (available '.rtrim(rtrim($c['available'], '0'), '.').')';
+            $list[] = __('invoices.errors.stock_short_item', ['name' => $this->name($c['product']), 'available' => Numeric::format(rtrim(rtrim($c['available'], '0'), '.'))]);
         }
 
         return new InvoiceRuleException('invoices.errors.stock_short', ['products' => implode(', ', $list)]);

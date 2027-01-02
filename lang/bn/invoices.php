@@ -38,6 +38,7 @@ return [
     ],
     'errors' => [
         'stock_short' => 'স্টক যথেষ্ট নয়: :products।',
+        'stock_short_item' => ':name (আছে :available)',
         'already_void' => 'এই ইনভয়েস আগেই বাতিল হয়েছে।',
         'has_credit_note' => 'এই ইনভয়েসের বিপরীতে সক্রিয় ক্রেডিট নোট আছে। আগে সেটি বাতিল করুন।',
         'cancel_delivery_first' => 'আগে এই ইনভয়েসের ডেলিভারি বাতিল করুন।',
