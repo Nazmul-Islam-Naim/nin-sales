@@ -9,12 +9,13 @@ use App\Domain\Reports\ReportResult;
 use App\Domain\Reports\ReportTable;
 use App\Domain\Reports\SalesQuery;
 use App\Domain\Stock\StockQuery;
+use App\Domain\Vat\TaxSettings;
 use App\Models\Product;
 
 /** J2. Sales per product or per retailer. Cost and margin only for a user who may see both profit and cost. */
 class SalesBreakdownReport extends Report
 {
-    public function __construct(private SalesQuery $sales, private StockQuery $stock) {}
+    public function __construct(private SalesQuery $sales, private StockQuery $stock, private TaxSettings $tax) {}
 
     public function key(): string
     {
@@ -38,7 +39,7 @@ class SalesBreakdownReport extends Report
 
     public function run(ReportFilter $f): ReportResult
     {
-        return new ReportResult([$f->get('of') === 'retailer' ? $this->retailers($f) : $this->products($f)], [__('reports.notes.breakdown')]);
+        return new ReportResult([$f->get('of') === 'retailer' ? $this->retailers($f) : $this->products($f)], [__('reports.notes.breakdown'.($this->tax->everUsed() ? '' : '_plain'))]);
     }
 
     private function products(ReportFilter $f): ReportTable

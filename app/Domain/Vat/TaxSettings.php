@@ -3,6 +3,7 @@
 namespace App\Domain\Vat;
 
 use App\Domain\Settings\SettingService;
+use App\Models\Invoice;
 
 /** Read-only view of the tax settings (spec 024). SettingService keeps the request-local cache. */
 class TaxSettings
@@ -18,6 +19,12 @@ class TaxSettings
     public function isOn(): bool
     {
         return $this->mode() !== 'off';
+    }
+
+    /** False while VAT never touched a sale: then no screen may mention it. Stays true after the mode is switched off again. */
+    public function everUsed(): bool
+    {
+        return $this->isOn() || Invoice::where('vat_total', '>', 0)->exists();
     }
 
     public function isRegistered(): bool

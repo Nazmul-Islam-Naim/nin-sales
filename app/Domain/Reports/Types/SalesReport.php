@@ -8,11 +8,12 @@ use App\Domain\Reports\ReportFilter;
 use App\Domain\Reports\ReportResult;
 use App\Domain\Reports\ReportTable;
 use App\Domain\Reports\SalesQuery;
+use App\Domain\Vat\TaxSettings;
 
 /** J1. Sales, returns and collections per day or month. */
 class SalesReport extends Report
 {
-    public function __construct(private SalesQuery $sales) {}
+    public function __construct(private SalesQuery $sales, private TaxSettings $tax) {}
 
     public function key(): string
     {
@@ -36,7 +37,8 @@ class SalesReport extends Report
 
     public function run(ReportFilter $f): ReportResult
     {
-        $money = ['gross', 'discount', 'vat', 'net_sales', 'returns', 'net', 'collected'];
+        $vat = $this->tax->everUsed();
+        $money = ['gross', 'discount', ...($vat ? ['vat'] : []), 'net_sales', 'returns', 'net', 'collected'];
         $month = $f->get('by') === 'month';
         $rows = [];
         foreach ($this->sales->byDay($f->period) as $day => $d) {
@@ -55,6 +57,6 @@ class SalesReport extends Report
 
         return new ReportResult([new ReportTable('main', [
             new Column('date', $month ? 'month' : 'date'), new Column('invoices', 'int'), ...array_map(fn (string $m) => new Column($m, 'money'), $money),
-        ], array_values($rows), $this->sales->summary($f->period))], [__('reports.notes.sales')]);
+        ], array_values($rows), $this->sales->summary($f->period))], [__('reports.notes.sales'.($vat ? '' : '_plain'))]);
     }
 }

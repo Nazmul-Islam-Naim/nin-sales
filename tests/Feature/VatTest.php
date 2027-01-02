@@ -178,6 +178,24 @@ class VatTest extends TestCase
         }
     }
 
+    public function test_reports_mention_vat_only_once_it_has_been_used(): void
+    {
+        $urls = ['/reports/sales', '/reports/sales-breakdown', '/reports/profit-loss', '/reports/sales/print', '/reports/sales-breakdown/print', '/reports/profit-loss/print'];
+        $text = fn (string $url) => strip_tags(preg_replace('#<(aside|nav)\b.*?</\1>#s', '', $this->get($url)->assertOk()->getContent()));
+        $u = $this->unit();
+        $this->sell([[$u, '1']]);
+        foreach ($urls as $url) {
+            $this->assertDoesNotMatchRegularExpression('/\bVAT\b/', $text($url), $url);
+        }
+
+        $this->mode('registered');
+        $this->sell([[$u, '1']]);
+        $this->mode('off'); // the period now holds VAT, so the wording must stay
+        foreach ($urls as $url) {
+            $this->assertMatchesRegularExpression('/\bVAT\b/', $text($url), $url);
+        }
+    }
+
     public function test_a_rate_applies_from_its_date_and_exempt_has_none(): void
     {
         $standard = $this->category('Standard');

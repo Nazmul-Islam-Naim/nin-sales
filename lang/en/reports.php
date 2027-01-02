@@ -39,7 +39,7 @@ return [
         'vat_registered' => 'VAT registered documents', 'vat_turnover' => 'Turnover tax documents',
     ],
     'lines' => [
-        'invoiced' => 'Invoices (without VAT)', 'returns' => 'Returns', 'net_sales' => 'Net sales', 'cogs' => 'Cost of goods sold', 'gross_profit' => 'Gross profit', 'damage_loss' => 'Damage loss', 'expenses' => 'Expenses', 'salary' => 'Salary cost', 'other_income' => 'Other income', 'net_profit' => 'Net profit',
+        'invoiced' => 'Invoices (without VAT)', 'invoiced_plain' => 'Invoices', 'returns' => 'Returns', 'net_sales' => 'Net sales', 'cogs' => 'Cost of goods sold', 'gross_profit' => 'Gross profit', 'damage_loss' => 'Damage loss', 'expenses' => 'Expenses', 'salary' => 'Salary cost', 'other_income' => 'Other income', 'net_profit' => 'Net profit',
         'vat_invoices' => 'VAT on invoices', 'vat_credit_notes' => 'VAT on credit notes', 'vat_output' => 'Output VAT', 'vat_purchases' => 'VAT on purchases', 'vat_supplier_returns' => 'VAT on supplier returns', 'vat_input' => 'Input VAT', 'vat_payable' => 'Net VAT payable',
         'turnover_sales' => 'Net sales', 'turnover_tax' => 'Turnover tax (:rate%)',
     ],
@@ -48,6 +48,7 @@ return [
     'notes' => [
         'vat' => 'Each document counts by the tax mode it was saved in. Turnover tax uses the rate set today. This is a working sheet, not a return: confirm the figures with your VAT consultant.',
         'sales' => 'Net sales are after discount and without VAT. Returns count on the date of the credit note.', 'breakdown' => 'Figures are without VAT. A discount on the whole invoice is shared over its products. Due change includes VAT.',
+        'sales_plain' => 'Net sales are after discount. Returns count on the date of the credit note.', 'breakdown_plain' => 'A discount on the whole invoice is shared over its products.',
         'aging' => 'Payments are not tied to one invoice. For this report only, the oldest due is taken as paid first.', 'stock_value' => 'Value is the quantity of each lot times its purchase cost.', 'expiry' => 'Lots that expire within :days days are listed. The settings page changes that window.',
         'profit' => 'Owner money and purchases are not here. Purchase cost reaches profit when the goods are sold. Salary counts on the day it was paid.', 'salary_hidden' => 'You may not see salaries, so salary and net profit are hidden.', 'no_cost' => 'You may not see costs, so only net sales are shown.',
         'delivery' => 'The "Not delivered yet" list does not change with the period.', 'salary' => 'Counted by the month the salary was for, not by the day it was paid. Monthly salary is the current one.', 'cash_flow' => 'A transfer between accounts counts on both sides, so it does not change the total net.',

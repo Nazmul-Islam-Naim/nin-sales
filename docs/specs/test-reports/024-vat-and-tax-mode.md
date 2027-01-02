@@ -25,3 +25,55 @@ Spec: [024-vat-and-tax-mode.md](../specs/024-vat-and-tax-mode.md) · Date: 2027-
 
 ## পরীক্ষা হয়নি
 আসল প্রিন্টার; dark mode চোখে দেখা; ভ্যাটের হার, নিয়ম ও মূসক বিন্যাস (পরামর্শকের কাজ)।
+
+---
+
+# দৃশ্যমান browser-এ পুনঃপরীক্ষা: 2027-01-02, বিকেল
+
+- **Spec:** [024](../specs/024-vat-and-tax-mode.md)
+- **App URL:** http://127.0.0.1:8010, database `nin_sales_demo`
+- **User:** demo (Super Admin), accountant (`settings.vat` আছে), counter, cashier
+- **Browser:** আলাদা Playwright script, দৃশ্যমান Chrome (session-এর Playwright MCP তখনো headless ছিল)
+- **ফল:** browser-এ ২৪টার ২৪টা pass। Case 1-এর ত্রুটি ঠিক করে automated test দিয়ে দেখা, case 20 MySQL-এ parallel script দিয়ে
+
+| # | case | expected | result | note |
+|---|---|---|---|---|
+| 1 | VAT কখনো চালু হয়নি | কোথাও VAT-এর কথা নেই | pass (ঠিক করার পর) | শুধু automated test, demo-তে এখন VAT-সহ invoice আছে |
+| 1b | চালু করে আবার বন্ধ | নতুন পর্দা পরিষ্কার, পুরোনো invoice-এ VAT থাকে | pass | `/reports/vat` তখন 404 |
+| 2 | ভবিষ্যতের rate | আজ লাগে না | pass | |
+| 3a/4/5 | VAT আলাদা, ৳১০ ছাড় | VAT ৯৪.৬৭, মোট ১,০০৯.৬৭ | pass | `INV-2026-2027-000001` |
+| 3b | দামের ভেতরে VAT | VAT ৮৭.১৪, মোট ৯১৫ | pass | `INV-2026-2027-000002` |
+| 6 | Rate বদল | আগের invoice একই থাকে | pass | |
+| 7 | ৩ বারে পুরো ফেরত | VAT-এর যোগফল মূলের সমান | pass | ৩৪.৮৭ + ৩৪.৮৭ + ১৩.৯৫ = ৮৩.৬৯ |
+| 8 | অর্থবছরের নম্বর | `INV-2026-2027-` | pass | |
+| 9 | ভুল BIN | আটকায়, বাংলা বার্তা | pass | |
+| 10 | টার্নওভার মোড | কাগজে VAT নেই, report-এ ৪% | pass | ৳৪৭০-এ ৳১৮.৮০ |
+| 11a | নিবন্ধিত মোডে ক্রয় | VAT বাকিতে যোগ, গড় দামে নয় | pass | VAT ৪২ থেকে ৪০ করা যায় |
+| 11b | টার্নওভার মোডে ক্রয় | VAT গড় দামে যোগ | pass | |
+| 11c | ক্রয় বাতিল | Stock ফেরে, গড় দাম আবার হিসাব হয় | pass | ৬৬.৭২, নিচে দেখুন |
+| 12 | পণ্যের VAT category বদল | Audit হয় | pass | |
+| 12/14 | মোড ও settings বদল | জিজ্ঞেস করে, audit হয় | pass | |
+| 13 | Category ও rate | Edit বা delete route নেই | pass | |
+| 15 | Invoice print | দুই BIN, VAT, মোট, খসড়া লেখা; লাভ বা খরচ নেই | pass | |
+| 15b | Credit note print | মূসক ৬.৭, BIN, খসড়া | pass | |
+| 16a | VAT report | বিক্রি ৯৮.১২, ক্রয় ৪০, দিতে হবে ৫৮.১২ | pass | এক মাসে দুই মোড |
+| 16b | বাতিল invoice | Report থেকে বাদ যায় | pass | |
+| 17 | অনুমতি | accountant ঢোকে, counter ও cashier 403 | pass | |
+| 20 | ২০টা invoice একসাথে, নতুন ও চলতি অর্থবছরে | সব সফল, ফাঁক নেই | pass | ২ × ২০, আলাদা temp MySQL database |
+| K3, K3b | Category ও rate-এর নিয়ম, নিষ্ক্রিয় category | ভুল আটকায়, নিষ্ক্রিয়টা আসে না | pass | ২টা case |
+| R | Retailer-এর BIN | ভুল আটকায়, ঠিকটা save হয় | pass | |
+| M | Dark ও 375px | ভাঙে না | pass | |
+
+## যা ঠিক করা হয়েছে
+
+- VAT কখনো চালু না হলেও লাভ-ক্ষতি report-এ "ইনভয়েস (ভ্যাট ছাড়া)", আর বিক্রির দুই report-এ VAT-এর নোট বা কলাম আসত। এখন VAT চালু থাকলে বা কোনো invoice-এ VAT থাকলে তবেই আসে (`TaxSettings::everUsed()`)।
+- নতুন test: `VatTest::test_reports_mention_vat_only_once_it_has_been_used`। পুরো suite: 662 passed।
+
+## জেনে রাখুন
+
+- ক্রয় বাতিলের পর গড় দাম শুরুর stock আর টিকে থাকা ক্রয় থেকে আবার হিসাব হয়, মাঝের বিক্রি ধরা হয় না (spec 018-এর নিয়ম)। তাই মাঝে বিক্রি থাকলে দাম হুবহু আগেরটায় ফেরে না: এখানে ৬৬.৬৮ ছিল, হয়েছে ৬৬.৭২।
+- সব মোড বন্ধ থাকলে VAT report খোলে না, আগের মাসেরও নয়। Spec-এ এমনই বলা আছে।
+
+## পরীক্ষা হয়নি
+
+- আসল printer। VAT-এর rate, নিয়ম আর Mushak-এর ছক আইন অনুযায়ী ঠিক কি না, তা consultant দেখবেন।
