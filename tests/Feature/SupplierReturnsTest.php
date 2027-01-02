@@ -230,6 +230,11 @@ class SupplierReturnsTest extends TestCase
         $this->assertNothingWritten($p, '420.00', '2.000');
         $this->ret($p, '2');
         $this->assertSame('0.000', $this->lotQty($p));
+
+        app()->setLocale('bn'); // every digit of the message follows the language, the lot number too
+        $bn = $this->errors(fn () => $this->ret($p, '3'))['items.0.quantity'][0];
+        $this->assertStringContainsString('লট', $bn);
+        $this->assertDoesNotMatchRegularExpression('/[0-9]/', $bn);
     }
 
     // 4

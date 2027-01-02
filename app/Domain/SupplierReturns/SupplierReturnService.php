@@ -224,7 +224,7 @@ class SupplierReturnService
             } elseif (bccomp($base, '0', 3) <= 0) {
                 $err["items.$n.quantity"] = __('supplier_returns.errors.quantity_invalid');
             } elseif (bccomp($inLot, $base, 3) < 0) { // these very goods were already sold or moved
-                $err["items.$n.quantity"] = __('supplier_returns.errors.lot_short', ['item' => $name, 'lot' => $lots[$id]->id ?? '-', 'available' => $this->show($this->units->fromBase($item->unit, $inLot))]);
+                $err["items.$n.quantity"] = __('supplier_returns.errors.lot_short', ['item' => $name, 'lot' => Numeric::format($lots[$id]->id ?? '-'), 'available' => $this->show($this->units->fromBase($item->unit, $inLot))]);
             } else {
                 $lines[$id] = ['quantity' => $qty, 'base_qty' => $base, 'line_total' => $this->lineTotal($item, $qty, $prior[$id]), 'vat_amount' => $this->lineVat($item, $qty, $prior[$id])];
             }
