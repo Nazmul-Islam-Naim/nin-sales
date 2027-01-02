@@ -14,7 +14,7 @@ class Payment extends Model
 
     protected $fillable = [
         'payment_no', 'retailer_id', 'invoice_id', 'amount', 'account_id', 'paid_on', 'status',
-        'note', 'created_by', 'idempotency_token',
+        'note', 'reference', 'created_by', 'idempotency_token',
     ];
 
     protected function casts(): array

@@ -15,7 +15,7 @@ class Index extends Component
     #[Url(except: '')]
     public string $status = '';
 
-    /** '' (all) | cash | bank */
+    /** '' (all) | cash | bank | mobile */
     #[Url(except: '')]
     public string $type = '';
 
@@ -31,7 +31,7 @@ class Index extends Component
             'active' => match ($this->status) {
                 'active' => true, 'inactive' => false, default => null
             },
-            'type' => in_array($this->type, ['cash', 'bank'], true) ? $this->type : null,
+            'type' => in_array($this->type, ['cash', 'bank', 'mobile'], true) ? $this->type : null,
         ]);
         $total = '0.00';
         foreach ($rows as $a) {

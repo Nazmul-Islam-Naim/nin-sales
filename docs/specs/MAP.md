@@ -34,3 +34,4 @@
 | 030 | Inbox and quotation | instructions/030-inbox-and-quotation.md | specs/030-inbox-and-quotation.md | creates | 2027-01-02 (built 2027-01-02) |
 | 031 | Credit approval or hard block | instructions/031-credit-approval.md | specs/031-credit-approval.md | creates | 2027-01-02 (built 2027-01-02) |
 | 032 | SMS and WhatsApp due reminders | instructions/032-due-reminders.md | specs/032-due-reminders.md | creates | 2027-01-02 (built 2027-01-02) |
+| 033 | Mobile banking and cheques | instructions/033-mobile-banking-and-cheques.md | specs/033-mobile-banking-and-cheques.md | creates | 2027-01-02 (built 2027-01-02) |

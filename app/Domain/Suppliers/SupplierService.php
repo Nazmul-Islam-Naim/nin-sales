@@ -3,6 +3,7 @@
 namespace App\Domain\Suppliers;
 
 use App\Domain\Retailers\RetailerService;
+use App\Models\Cheque;
 use App\Models\Supplier;
 use App\Models\User;
 use App\Support\AuditAction;
@@ -79,6 +80,9 @@ class SupplierService
             if ($src->hasActivity($s->id)) {
                 throw new SupplierRuleException('suppliers.errors.has_activity');
             }
+        }
+        if (Cheque::where('supplier_id', $s->id)->where('status', 'pending')->exists()) {
+            throw new SupplierRuleException('suppliers.errors.has_activity');
         }
         DB::transaction(function () use ($s) {
             $s->delete();

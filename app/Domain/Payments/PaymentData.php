@@ -12,5 +12,6 @@ final readonly class PaymentData
         public ?string $note = null,
         public ?string $idempotencyToken = null,
         public bool $confirmAdvance = false,
+        public ?string $reference = null,
     ) {}
 }

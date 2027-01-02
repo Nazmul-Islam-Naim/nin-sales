@@ -2,8 +2,10 @@
 
 namespace App\Domain\Purchases;
 
+use App\Domain\Accounts\TransactionReference;
 use App\Domain\Suppliers\SupplierBalance;
 use App\Models\Account;
+use App\Models\Cheque;
 use App\Models\Purchase;
 use App\Models\Supplier;
 use App\Models\SupplierPayment;
@@ -22,7 +24,7 @@ class SupplierPaymentService
 {
     public function __construct(private AuditService $audit, private SupplierBalance $balance) {}
 
-    public function create(int $supplierId, string $amount, int $accountId, string $date, ?int $purchaseId, ?string $note, User $by): SupplierPayment
+    public function create(int $supplierId, string $amount, int $accountId, string $date, ?int $purchaseId, ?string $note, User $by, ?string $reference = null): SupplierPayment
     {
         Gate::forUser($by)->authorize('supplier_payment.create');
         $amount = trim($amount);
@@ -33,7 +35,9 @@ class SupplierPaymentService
             'note' => ['nullable', 'string', 'max:255'],
         ])->validate();
 
-        return DB::transaction(function () use ($supplierId, $amount, $accountId, $date, $purchaseId, $note, $by) {
+        $reference = TransactionReference::clean($reference);
+
+        return DB::transaction(function () use ($supplierId, $amount, $accountId, $date, $purchaseId, $note, $by, $reference) {
             $supplier = Supplier::find($supplierId);
             if (! $supplier || ! $supplier->is_active) {
                 throw ValidationException::withMessages(['supplier_id' => __('purchases.errors.supplier_inactive')]);
@@ -42,6 +46,7 @@ class SupplierPaymentService
             if (! $account || ! $account->is_active) {
                 throw ValidationException::withMessages(['account_id' => __('purchases.errors.account_inactive')]);
             }
+            TransactionReference::assertUnused($reference, $account, SupplierPayment::class);
             if ($purchaseId !== null) {
                 $p = Purchase::find($purchaseId);
                 if (! $p || $p->supplier_id !== $supplier->id || $p->status !== 'active') {
@@ -49,17 +54,17 @@ class SupplierPaymentService
                 }
             }
 
-            return $this->store($supplier->id, bcadd($amount, '0', 2), $account->id, $date, $purchaseId, $note, $by);
+            return $this->store($supplier->id, bcadd($amount, '0', 2), $account->id, $date, $purchaseId, $note, $by, $reference);
         });
     }
 
     /** Insert only (inputs already validated, caller holds the transaction). Used by PurchaseService for the immediate payment. */
-    public function store(int $supplierId, string $amount, int $accountId, string $date, ?int $purchaseId, ?string $note, User $by): SupplierPayment
+    public function store(int $supplierId, string $amount, int $accountId, string $date, ?int $purchaseId, ?string $note, User $by, ?string $reference = null): SupplierPayment
     {
         return SupplierPayment::create([
             'payment_no' => PurchaseNumbers::next('supplier_payment', 'SPAY'),
             'supplier_id' => $supplierId, 'purchase_id' => $purchaseId, 'amount' => $amount, 'account_id' => $accountId,
-            'paid_on' => $date, 'status' => 'active', 'note' => $note, 'created_by' => $by->id,
+            'paid_on' => $date, 'status' => 'active', 'reference' => $reference, 'note' => $note, 'created_by' => $by->id,
         ]);
     }
 
@@ -72,6 +77,10 @@ class SupplierPaymentService
         }
         if (mb_strlen($reason) > 255) {
             throw ValidationException::withMessages(['reason' => __('validation.max.string', ['attribute' => __('validation.attributes.reason'), 'max' => Numeric::format(255)])]);
+        }
+
+        if (Cheque::where('supplier_payment_id', $p->id)->where('status', 'cleared')->exists()) {
+            throw new PurchaseRuleException('cheques.errors.use_register');
         }
 
         return DB::transaction(fn () => $this->reverseNow($p, $reason, $by));

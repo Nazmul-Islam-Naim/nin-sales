@@ -59,6 +59,7 @@ return [
     ],
     'modules' => [
         'credit' => 'বাকি অনুমোদন',
+        'cheque' => 'চেক',
         'credit_approval' => 'বাকি অনুমোদন',
         'quotation' => 'কোটেশন',
         'website_request' => 'ওয়েবসাইটের অনুরোধ',
@@ -97,6 +98,10 @@ return [
         'report' => 'রিপোর্ট',
     ],
     'actions' => [
+        'cheque.cleared' => 'চেক পাস',
+        'cheque.bounced' => 'চেক ফেরত',
+        'cheque.cancelled' => 'চেক বাতিল',
+        'cheque.redeposited' => 'চেক আবার জমা',
         'credit.approved' => 'লিমিটের বেশি বাকি অনুমোদন',
         'credit.rejected' => 'লিমিটের বেশি বাকি নাকচ',
         'quotation.cancelled' => 'কোটেশন বাতিল',

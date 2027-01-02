@@ -20,18 +20,19 @@ class AccountService
 
     public function __construct(private AuditService $audit, private AccountBalance $balance, private AccountBalanceSourceRegistry $sources) {}
 
-    /** Bank accounts only; the single Cash account comes from the migration. */
+    /** Bank and mobile accounts; the single Cash account comes from the migration. */
     public function create(array $data, User $by): Account
     {
         $this->authorize($by);
-        if (($data['type'] ?? 'bank') !== 'bank') {
+        $type = $data['type'] ?? 'bank';
+        if (! in_array($type, ['bank', 'mobile'], true)) {
             throw ValidationException::withMessages(['type' => __('validation.in', ['attribute' => 'type'])]);
         }
         $d = $this->validated($data + ['opening_balance' => '0', 'is_active' => true]);
 
-        return DB::transaction(function () use ($d) {
-            $a = Account::create($d + ['type' => 'bank']);
-            $this->audit->record(AuditAction::ACCOUNT_CREATED, $a, [], $d + ['type' => 'bank']);
+        return DB::transaction(function () use ($d, $type) {
+            $a = Account::create($d + ['type' => $type]);
+            $this->audit->record(AuditAction::ACCOUNT_CREATED, $a, [], $d + ['type' => $type]);
 
             return $a;
         });

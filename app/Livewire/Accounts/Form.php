@@ -27,6 +27,9 @@ class Form extends Component
     #[Locked]
     public string $type = 'bank';
 
+    /** The choice on a new account; an existing account keeps its type. */
+    public string $newType = 'bank';
+
     public string $name = '';
 
     public string $bankName = '';
@@ -69,6 +72,13 @@ class Form extends Component
         $this->authorize('account.manage');
         if ($account !== null) {
             $this->load((int) (is_object($account) ? $account->getKey() : $account));
+        }
+    }
+
+    public function updatedNewType(string $v): void
+    {
+        if ($this->accountId === null) {
+            $this->type = $this->newType = $v === 'mobile' ? 'mobile' : 'bank';
         }
     }
 

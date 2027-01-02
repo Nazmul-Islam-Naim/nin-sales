@@ -4,7 +4,7 @@
   $money = fn ($v) => (float) $v < 0 ? '−'.\App\Support\Money::format(ltrim((string) $v, '-')) : \App\Support\Money::format($v);
 @endphp
 <div>
-  <x-page-header :title="$a->name" :subtitle="($a->type === 'cash' ? __('accounts.type_cash') : __('accounts.type_bank')).($a->bank_name ? ' · '.$a->bank_name : '').($a->account_no ? ' · '.\App\Support\Numeric::format($a->account_no) : '')">
+  <x-page-header :title="$a->name" :subtitle="__('accounts.type_'.$a->type).($a->bank_name ? ' · '.$a->bank_name : '').($a->account_no ? ' · '.\App\Support\Numeric::format($a->account_no) : '')">
     <x-button href="/accounts"><x-icon name="chevron-down" class="rotate-90" />{{ __('accounts.back') }}</x-button>
     @if ($canTransfer)<x-button href="/accounts/transfers"><x-icon name="rows" />{{ __('accounts.transfers') }}</x-button>@endif
     @if ($canManage)

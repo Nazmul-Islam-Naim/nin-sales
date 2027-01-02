@@ -14,6 +14,7 @@ return [
         ['key' => 'pos', 'label' => 'nav.pos', 'url' => '/pos', 'icon' => 'cart', 'group' => 'main', 'permission' => 'pos.use'],
         ['key' => 'deposit', 'label' => 'nav.deposit', 'url' => '#', 'icon' => 'cash', 'group' => 'main', 'permission' => 'deposit.view'],
         ['key' => 'payment', 'label' => 'nav.payment', 'url' => '/payments', 'icon' => 'cash', 'group' => 'main', 'permission' => 'payment.view'],
+        ['key' => 'cheques', 'label' => 'nav.cheques', 'url' => '/cheques', 'icon' => 'card', 'group' => 'main', 'permission' => 'see-cheques'], // spec 033: derived from the payment view keys
         ['key' => 'credit_note', 'label' => 'nav.credit_note', 'url' => '/credit-notes', 'icon' => 'rows', 'group' => 'main', 'permission' => 'credit_note.view'],
         ['key' => 'reminder', 'label' => 'nav.reminder', 'url' => '/reminders', 'icon' => 'clock', 'group' => 'business', 'permission' => 'reminder.send'],
         ['key' => 'retailer', 'label' => 'nav.retailer', 'url' => '/retailers', 'icon' => 'store', 'group' => 'business', 'permission' => 'retailer.view'],

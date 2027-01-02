@@ -24,6 +24,10 @@
 
   <div class="mb-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-[14.5px]">
     @if ($s->is_active)<x-badge status="ok">{{ __('suppliers.active') }}</x-badge>@else<x-badge status="neutral">{{ __('suppliers.inactive') }}</x-badge>@endif
+    @can('supplier_payment.view')
+      @php($hand = \App\Domain\Cheques\ChequeService::pendingFor('issued', $s->id))
+      @if ($hand['count'])<a href="{{ route('cheques.index', ['direction' => 'issued', 'q' => $s->code]) }}" class="font-semibold text-primary-ink hover:underline">{{ __('cheques.pending_line', ['n' => \App\Support\Numeric::format($hand['count']), 'amount' => \App\Support\Money::format($hand['amount'])]) }}</a>@endif
+    @endcan
     <span><span class="text-text-2">{{ __('suppliers.contact_person') }}:</span> {{ $s->contact_person ?: __('suppliers.none') }}</span>
     <span class="break-words"><span class="text-text-2">{{ __('suppliers.address') }}:</span> {{ $s->address ?: __('suppliers.none') }}</span>
   </div>

@@ -66,7 +66,7 @@
               <x-table.td class="tnum whitespace-nowrap">{{ $pay->payment_no }}</x-table.td>
               <x-table.td class="whitespace-nowrap">{{ \App\Support\Numeric::format($pay->paid_on, 'date') }}</x-table.td>
               <x-table.td class="break-words"><a href="/suppliers/{{ $pay->supplier_id }}" class="text-primary-ink hover:underline">{{ $suppliers[$pay->supplier_id] ?? '#'.$pay->supplier_id }}</a></x-table.td>
-              <x-table.td class="break-words">{{ $accountNames[$pay->account_id] ?? '#'.$pay->account_id }}</x-table.td>
+              <x-table.td class="break-words">{{ $accountNames[$pay->account_id] ?? '#'.$pay->account_id }}@if ($pay->reference)<p class="tnum text-[12.5px] text-text-2 break-all">{{ $pay->reference }}</p>@endif</x-table.td>
               <x-table.td right class="whitespace-nowrap tnum font-semibold {{ $rev ? 'line-through' : '' }}">{{ \App\Support\Money::format($pay->amount) }}</x-table.td>
               <x-table.td>
                 @if ($rev)
@@ -76,7 +76,7 @@
                   <x-badge status="ok">{{ __('purchases.status.active') }}</x-badge>
                 @endif
               </x-table.td>
-              <x-table.td right>@if ($canReverse && ! $rev)<x-button variant="danger" wire:click="openReverse({{ $pay->id }})">{{ __('purchases.actions.reverse') }}</x-button>@endif</x-table.td>
+              <x-table.td right>@if (isset($chequeNos[$pay->id]))<x-button :href="route('cheques.index', ['direction' => 'issued', 'state' => 'all', 'q' => $chequeNos[$pay->id]])">{{ __('cheques.one') }}</x-button>@elseif ($canReverse && ! $rev)<x-button variant="danger" wire:click="openReverse({{ $pay->id }})">{{ __('purchases.actions.reverse') }}</x-button>@endif</x-table.td>
             </tr>
           @endforeach
         </x-table>

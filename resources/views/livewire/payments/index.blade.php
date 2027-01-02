@@ -73,7 +73,7 @@
               <x-table.td class="whitespace-nowrap">{{ \App\Support\Numeric::format($pay->paid_on, 'date') }}</x-table.td>
               <x-table.td class="break-words"><a href="/retailers/{{ $pay->retailer_id }}" class="text-primary-ink hover:underline">{{ $retailers[$pay->retailer_id] ?? '#'.$pay->retailer_id }}</a></x-table.td>
               <x-table.td right class="whitespace-nowrap tnum font-semibold {{ $rev ? 'line-through' : '' }}">{{ \App\Support\Money::format($pay->amount) }}</x-table.td>
-              <x-table.td class="break-words">{{ $accountNames[$pay->account_id] ?? '#'.$pay->account_id }}</x-table.td>
+              <x-table.td class="break-words">{{ $accountNames[$pay->account_id] ?? '#'.$pay->account_id }}@if ($pay->reference)<p class="tnum text-[12.5px] text-text-2 break-all">{{ $pay->reference }}</p>@endif</x-table.td>
               <x-table.td class="whitespace-nowrap">
                 @if ($pay->invoice_id && isset($invoiceNos[$pay->invoice_id]))<a href="/invoices/{{ $invoiceNos[$pay->invoice_id] }}" class="text-primary-ink hover:underline tnum">{{ $invoiceNos[$pay->invoice_id] }}</a>@else{{ __('payments.fields.collection') }}@endif
               </x-table.td>
@@ -86,7 +86,7 @@
                 @endif
               </x-table.td>
               <x-table.td class="break-words">{{ $users[$pay->created_by] ?? '' }}</x-table.td>
-              <x-table.td right><div class="flex justify-end gap-2"><x-print-button route="payments.receipt" :param="$pay->payment_no" :label="__('payments.actions.print_receipt')" />@if ($canReverse && ! $rev)<x-button variant="danger" wire:click="openReverse({{ $pay->id }})">{{ __('payments.actions.reverse') }}</x-button>@endif</div></x-table.td>
+              <x-table.td right><div class="flex justify-end gap-2"><x-print-button route="payments.receipt" :param="$pay->payment_no" :label="__('payments.actions.print_receipt')" />@if (isset($chequeNos[$pay->id]))<x-button :href="route('cheques.index', ['direction' => 'received', 'state' => 'all', 'q' => $chequeNos[$pay->id]])">{{ __('cheques.one') }}</x-button>@elseif ($canReverse && ! $rev)<x-button variant="danger" wire:click="openReverse({{ $pay->id }})">{{ __('payments.actions.reverse') }}</x-button>@endif</div></x-table.td>
             </tr>
           @endforeach
         </x-table>

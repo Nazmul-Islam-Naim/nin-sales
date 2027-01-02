@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Domain\Accounts\AccountBalanceSourceRegistry;
 use App\Domain\Accounts\TransferSource;
+use App\Domain\Cheques\ChequeService;
 use App\Domain\CreditNotes\ActiveCreditNoteCheck;
 use App\Domain\CreditNotes\CreditNoteSource;
 use App\Domain\Deliveries\InvoiceDeliveryBlocker;
@@ -40,6 +41,7 @@ use App\Models\AuditLog;
 use App\Models\Brand;
 use App\Models\CashCount;
 use App\Models\Category;
+use App\Models\Cheque;
 use App\Models\CreditApproval;
 use App\Models\CreditNote;
 use App\Models\CreditNoteItem;
@@ -155,7 +157,7 @@ class AppServiceProvider extends ServiceProvider
             'staff' => Staff::class, 'salary_payment' => SalaryPayment::class,
             'purchase' => Purchase::class, 'purchase_item' => PurchaseItem::class, 'stock_lot' => StockLot::class, 'stock_count' => StockCount::class, 'damage' => Damage::class, 'supplier_payment' => SupplierPayment::class,
             'invoice' => Invoice::class, 'invoice_item' => InvoiceItem::class, 'payment' => Payment::class,
-            'quotation' => Quotation::class, 'website_request' => WebsiteRequest::class, 'credit_approval' => CreditApproval::class, 'due_reminder' => DueReminder::class,
+            'quotation' => Quotation::class, 'website_request' => WebsiteRequest::class, 'credit_approval' => CreditApproval::class, 'due_reminder' => DueReminder::class, 'cheque' => Cheque::class,
             'credit_note' => CreditNote::class, 'credit_note_item' => CreditNoteItem::class,
             'delivery' => Delivery::class, 'delivery_trip' => DeliveryTrip::class, 'delivery_status_log' => DeliveryStatusLog::class,
             'vat_category' => VatCategory::class, 'vat_rate_history' => VatRateHistory::class,
@@ -172,6 +174,9 @@ class AppServiceProvider extends ServiceProvider
         foreach (['min' => [':min'], 'max' => [':max'], 'between' => [':min', ':max'], 'digits_between' => [':min', ':max'], 'gt' => [':value']] as $rule => $places) {
             Validator::replacer($rule, fn (string $message, string $attribute, string $name, array $limits): string => str_replace($places, array_map(Numeric::format(...), $limits), $message));
         }
+
+        // spec 033: no key of its own, each direction follows its payment permission
+        Gate::define('see-cheques', fn (User $user): bool => ChequeService::visible($user) !== []);
 
         // Every `module.action` ability is a permission gate. Super Admin passes all, unseeded keys are denied.
         // ponytail: resolved lazily instead of looping the permissions table, so boot never touches the DB.

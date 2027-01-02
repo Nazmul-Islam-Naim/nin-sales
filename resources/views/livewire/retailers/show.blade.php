@@ -28,6 +28,10 @@
 
   <div class="mb-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-[14.5px]">
     @if ($r->is_active)<x-badge status="ok">{{ __('retailers.active') }}</x-badge>@else<x-badge status="neutral">{{ __('retailers.inactive') }}</x-badge>@endif
+    @can('payment.view')
+      @php($hand = \App\Domain\Cheques\ChequeService::pendingFor('received', $r->id))
+      @if ($hand['count'])<a href="{{ route('cheques.index', ['direction' => 'received', 'q' => $r->code]) }}" class="font-semibold text-primary-ink hover:underline">{{ __('cheques.pending_line', ['n' => \App\Support\Numeric::format($hand['count']), 'amount' => \App\Support\Money::format($hand['amount'])]) }}</a>@endif
+    @endcan
     <span><span class="text-text-2">{{ __('retailers.owner_name') }}:</span> {{ $r->owner_name ?: __('retailers.none') }}</span>
     <span><span class="text-text-2">{{ __('retailers.area') }}:</span> {{ $r->area?->name ?? __('retailers.none') }}</span>
     <span class="break-words"><span class="text-text-2">{{ __('retailers.address') }}:</span> {{ $r->address ?: __('retailers.none') }}</span>

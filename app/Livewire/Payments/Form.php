@@ -36,6 +36,8 @@ class Form extends Component
 
     public string $note = '';
 
+    public string $reference = '';
+
     /** Idempotency token: same value on every retry of this form, renewed by "new collection". */
     public string $token = '';
 
@@ -61,6 +63,7 @@ class Form extends Component
         $this->accountId = (string) (app(AccountService::class)->picker()->first()->id ?? '');
         $this->amount = '';
         $this->note = '';
+        $this->reference = '';
         $this->confirmOpen = false;
         $this->savedNo = '';
     }
@@ -137,6 +140,7 @@ class Form extends Component
                 note: trim($this->note) ?: null,
                 idempotencyToken: $this->token,
                 confirmAdvance: $confirm,
+                reference: $this->reference,
             ), auth()->user());
         } catch (AdvanceNeedsConfirmation) {
             $this->confirmOpen = true;

@@ -59,6 +59,7 @@ return [
     ],
     'modules' => [
         'credit' => 'Credit approval',
+        'cheque' => 'Cheque',
         'credit_approval' => 'Credit approval',
         'quotation' => 'Quotation',
         'website_request' => 'Website request',
@@ -97,6 +98,10 @@ return [
         'report' => 'Report',
     ],
     'actions' => [
+        'cheque.cleared' => 'Cheque cleared',
+        'cheque.bounced' => 'Cheque bounced',
+        'cheque.cancelled' => 'Cheque cancelled',
+        'cheque.redeposited' => 'Cheque deposited again',
         'credit.approved' => 'Credit over limit approved',
         'credit.rejected' => 'Credit over limit rejected',
         'quotation.cancelled' => 'Quotation cancelled',

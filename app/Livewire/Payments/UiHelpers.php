@@ -31,7 +31,7 @@ trait UiHelpers
     /** Put a service ValidationException into the error bag; contract field names become component fields. */
     protected function addServiceErrors(ValidationException $e): void
     {
-        $map = ['retailer_id' => 'retailerId', 'amount' => 'amount', 'account_id' => 'accountId', 'paid_on' => 'date', 'note' => 'note'];
+        $map = ['retailer_id' => 'retailerId', 'amount' => 'amount', 'account_id' => 'accountId', 'paid_on' => 'date', 'note' => 'note', 'reference' => 'reference'];
         foreach ($e->errors() as $key => $msgs) {
             $this->addError($map[$key] ?? 'form', $this->ruleText(new \RuntimeException((string) $msgs[0])));
         }

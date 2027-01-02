@@ -887,6 +887,30 @@ Spec 032। দোকানকে পাঠানো বাকির তাগ�
 | response | varchar(255) | yes | no | — | — | কোম্পানির উত্তর, key বাদ দিয়ে |
 | sent_by | bigint | no | no | — | User.id | |
 
+### Cheque
+Spec 033। চেকের খাতা। পাস হলে তবেই Payment বা SupplierPayment তৈরি হয়।
+
+| field | type | nullable | unique | default | references | notes |
+|---|---|---|---|---|---|---|
+| id | bigint | no | yes (pk) | — | — | |
+| direction | enum(received,issued) | no | no | — | — | দোকান থেকে পাওয়া / সরবরাহকারীকে দেওয়া |
+| retailer_id | bigint | yes | no | — | Retailer.id | received হলে |
+| supplier_id | bigint | yes | no | — | Supplier.id | issued হলে |
+| amount | decimal(14,2) | no | no | — | — | |
+| cheque_no | varchar(30) | no | no | — | — | একই পক্ষ, ব্যাংক ও নম্বর pending/cleared থাকলে আবার নেওয়া হয় না |
+| bank_name | varchar(100) | no | no | — | — | |
+| cheque_date | date | no | no | — | — | |
+| account_id | bigint | yes | no | — | Account.id | bank ধরনের |
+| status | enum(pending,cleared,bounced,cancelled) | no | no | pending | — | |
+| cleared_on | date | yes | no | — | — | |
+| payment_id | bigint | yes | no | — | Payment.id | শেষবার পাস হওয়ার পেমেন্ট |
+| supplier_payment_id | bigint | yes | no | — | SupplierPayment.id | |
+| reason | varchar(255) | yes | no | — | — | ফেরত বা বাতিলের কারণ |
+| decided_by, decided_at | bigint, timestamp | yes | no | — | User.id | |
+| note | varchar(255) | yes | no | — | — | |
+| created_by | bigint | no | no | — | User.id | |
+| idempotency_token | varchar(64) | yes | yes | — | — | double click |
+
 ---
 
 ## Excel template ও field-এর মিল
@@ -911,3 +935,4 @@ Spec 032। দোকানকে পাঠানো বাকির তাগ�
 - v7 (2027-01-02): spec 030: নতুন Quotation ও QuotationItem, WebsiteRequest-এ retailer_id, invoice_id, staff_note, handled_by, handled_at।
 - v8 (2027-01-02): spec 031: নতুন CreditApproval, Setting key `credit_limit_mode`, permission `credit.approve`।
 - v9 (2027-01-02): spec 032: নতুন DueReminder, Setting key `reminder_template` ও `sms_*` (`sms_params` encrypted), permission `reminder.send`।
+- v10 (2027-01-02): spec 033: নতুন Cheque, Account.type-এ `mobile`, Payment ও SupplierPayment-এ `reference` varchar(40)। নতুন permission নেই।

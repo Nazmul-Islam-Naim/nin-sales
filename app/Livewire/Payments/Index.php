@@ -7,6 +7,7 @@ namespace App\Livewire\Payments;
 use App\Domain\Accounts\AccountService;
 use App\Domain\Payments\PaymentRuleException;
 use App\Domain\Payments\PaymentService;
+use App\Models\Cheque;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\Retailer;
@@ -129,6 +130,7 @@ class Index extends Component
             'retailers' => Retailer::withTrashed()->orderBy('shop_name')->pluck('shop_name', 'id'),
             'accountNames' => $accounts->list()->pluck('name', 'id'),
             'invoiceNos' => Invoice::whereIn('id', $items->pluck('invoice_id')->filter()->unique())->pluck('invoice_no', 'id'),
+            'chequeNos' => Cheque::whereIn('payment_id', $items->pluck('id'))->where('status', 'cleared')->pluck('cheque_no', 'payment_id'),
             'users' => User::whereIn('id', $items->pluck('created_by')->merge($items->pluck('reversed_by'))->filter()->unique())->pluck('name', 'id'),
             'reversing' => $this->reverseId ? Payment::find($this->reverseId) : null,
             'canCreate' => $u->can('payment.create'),

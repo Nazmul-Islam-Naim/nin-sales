@@ -14,15 +14,24 @@
           <x-field :label="__('accounts.name')" name="name" :error="$errors->first('name')" required>
             <x-input name="name" wire:model.blur="name" maxlength="80" :error="$errors->first('name')" autocomplete="off" />
           </x-field>
-          <x-field :label="__('accounts.type')" name="type" :helper="$type === 'cash' ? __('accounts.type_locked') : __('accounts.bank_only')">
-            <x-input name="type" value="{{ $type === 'cash' ? __('accounts.type_cash') : __('accounts.type_bank') }}" readonly :described="true" />
-          </x-field>
+          @if ($accountId)
+            <x-field :label="__('accounts.type')" name="type" :helper="__('accounts.type_locked')">
+              <x-input name="type" value="{{ __('accounts.type_'.$type) }}" readonly :described="true" />
+            </x-field>
+          @else
+            <x-field :label="__('accounts.type')" name="newType">
+              <x-select name="newType" wire:model.live="newType">
+                <option value="bank">{{ __('accounts.type_bank') }}</option>
+                <option value="mobile">{{ __('accounts.type_mobile') }}</option>
+              </x-select>
+            </x-field>
+          @endif
           @if ($type !== 'cash')
             <div class="grid gap-x-4 sm:grid-cols-2">
-              <x-field :label="__('accounts.bank_name')" name="bankName" :error="$errors->first('bankName')" class="!mb-0">
+              <x-field :label="__($type === 'mobile' ? 'accounts.service_name' : 'accounts.bank_name')" name="bankName" :error="$errors->first('bankName')" class="!mb-0">
                 <x-input name="bankName" wire:model="bankName" maxlength="100" :error="$errors->first('bankName')" autocomplete="off" />
               </x-field>
-              <x-field :label="__('accounts.account_no')" name="accountNo" :error="$errors->first('accountNo')" class="!mb-0">
+              <x-field :label="__($type === 'mobile' ? 'accounts.wallet_no' : 'accounts.account_no')" name="accountNo" :error="$errors->first('accountNo')" class="!mb-0">
                 <x-input name="accountNo" wire:model="accountNo" maxlength="40" inputmode="numeric" :error="$errors->first('accountNo')" autocomplete="off" />
               </x-field>
             </div>

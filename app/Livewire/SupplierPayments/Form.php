@@ -29,6 +29,8 @@ class Form extends Component
 
     public string $note = '';
 
+    public string $reference = '';
+
     public function mount(): void
     {
         $this->authorize('supplier_payment.create');
@@ -58,10 +60,10 @@ class Form extends Component
         try {
             $svc->create(
                 (int) $this->supplierId, $amount, (int) $this->accountId, $this->date,
-                ctype_digit($this->purchaseId) ? (int) $this->purchaseId : null, trim($this->note) ?: null, auth()->user(),
+                ctype_digit($this->purchaseId) ? (int) $this->purchaseId : null, trim($this->note) ?: null, auth()->user(), $this->reference,
             );
         } catch (ValidationException $e) {
-            $this->addServiceErrors($e, ['supplier_id' => 'supplierId', 'account_id' => 'accountId', 'purchase_id' => 'purchaseId', 'paid_on' => 'date']);
+            $this->addServiceErrors($e, ['supplier_id' => 'supplierId', 'account_id' => 'accountId', 'purchase_id' => 'purchaseId', 'paid_on' => 'date', 'reference' => 'reference']);
 
             return null;
         } catch (AuthorizationException) {

@@ -51,6 +51,9 @@
             @foreach ($accountList as $a)<option value="{{ $a->id }}">{{ $a->name }} — {{ $money($a->balance['balance'] ?? '0') }}</option>@endforeach
           </x-select>
         </x-field>
+        <x-field :label="__('accounts.reference')" name="reference" :error="$errors->first('reference')" :helper="__('accounts.reference_hint')">
+          <x-input name="reference" wire:model="reference" maxlength="60" autocomplete="off" class="uppercase" :error="$errors->first('reference')" :described="true" />
+        </x-field>
         <x-field :label="__('purchases.fields.purchase')" name="purchaseId" :error="$errors->first('purchaseId')">
           <x-select name="purchaseId" wire:model="purchaseId" :error="$errors->first('purchaseId')" :disabled="$supplierId === ''">
             <option value="">{{ __('purchases.fields.no_purchase') }}</option>
@@ -66,6 +69,7 @@
         <x-button type="submit" variant="primary" x-bind:disabled="busy" wire:loading.attr="disabled" wire:target="save"><x-icon name="check" /><span x-text="busy ? @js(__('purchases.actions.saving')) : @js(__('purchases.actions.save_payment'))">{{ __('purchases.actions.save_payment') }}</span></x-button>
         <x-button href="/supplier-payments">{{ __('purchases.actions.cancel') }}</x-button>
         <p class="text-[13px] text-muted">{{ __('purchases.warnings.payment_hint') }}</p>
+        <a href="{{ route('cheques.create', array_filter(['direction' => 'issued', 'supplier' => $supplierId])) }}" class="text-[14px] font-semibold text-primary-ink hover:underline">{{ __('cheques.gave_cheque') }}</a>
       </div>
     </form>
   </x-card>

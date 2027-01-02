@@ -87,7 +87,7 @@ class PurchaseFailingAudit extends AuditService
 
 class ThrowingPayments extends SupplierPaymentService
 {
-    public function store(int $supplierId, string $amount, int $accountId, string $date, ?int $purchaseId, ?string $note, User $by): SupplierPayment
+    public function store(int $supplierId, string $amount, int $accountId, string $date, ?int $purchaseId, ?string $note, User $by, ?string $reference = null): SupplierPayment
     {
         throw new RuntimeException('payment down');
     }

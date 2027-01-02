@@ -211,3 +211,5 @@
 | W13 | বাকির তাগাদা | `/reminders` | `reminder.send` |
 | W14 | তাগাদার ইতিহাস | `/reminders/history` | `reminder.send` |
 | W15 | তাগাদা ও SMS সেটিংস | `/settings/reminders` | `settings.manage` |
+| W16 | চেকের খাতা | `/cheques` | `payment.view` অথবা `supplier_payment.view` |
+| W17 | নতুন চেক | `/cheques/create` | `payment.create` অথবা `supplier_payment.create` |

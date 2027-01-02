@@ -10,7 +10,7 @@ class SupplierPayment extends Model
 {
     protected $fillable = [
         'payment_no', 'supplier_id', 'purchase_id', 'amount', 'account_id', 'paid_on', 'status',
-        'reverse_reason', 'reversed_by', 'reversed_at', 'note', 'created_by',
+        'reverse_reason', 'reversed_by', 'reversed_at', 'note', 'reference', 'created_by',
     ];
 
     protected function casts(): array

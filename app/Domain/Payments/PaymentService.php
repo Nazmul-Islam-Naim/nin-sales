@@ -3,10 +3,12 @@
 namespace App\Domain\Payments;
 
 use App\Domain\Accounts\AccountBalance;
+use App\Domain\Accounts\TransactionReference;
 use App\Domain\Invoices\NumberAllocator;
 use App\Domain\Retailers\RetailerBalance;
 use App\Domain\Settings\SettingService;
 use App\Models\Account;
+use App\Models\Cheque;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\Retailer;
@@ -64,8 +66,10 @@ class PaymentService
             throw ValidationException::withMessages($err);
         }
 
+        $reference = TransactionReference::clean($d->reference);
+
         try {
-            return DB::transaction(function () use ($d, $by, $invoice, $amount, $date, $note, $token) {
+            return DB::transaction(function () use ($d, $by, $invoice, $amount, $date, $note, $token, $reference) {
                 $retailer = Retailer::find($d->retailerId);
                 if (! $retailer) { // an inactive retailer is fine: they may still owe money
                     throw ValidationException::withMessages(['retailer_id' => __('payments.errors.retailer_missing')]);
@@ -74,6 +78,8 @@ class PaymentService
                 if (! $account || ! $account->is_active) {
                     throw ValidationException::withMessages(['account_id' => __('payments.errors.account_inactive')]);
                 }
+
+                TransactionReference::assertUnused($reference, $account, Payment::class);
 
                 $amount = bcadd($amount, '0', 2);
                 $due = $this->balance->for([$retailer->id])[$retailer->id]['due'] ?? '0.00';
@@ -86,7 +92,7 @@ class PaymentService
                 return Payment::create([
                     'payment_no' => 'PAY-'.str_pad((string) $serial, 6, '0', STR_PAD_LEFT), 'retailer_id' => $retailer->id,
                     'invoice_id' => $invoice?->id, 'amount' => $amount, 'account_id' => $account->id, 'paid_on' => $date,
-                    'status' => 'active', 'note' => $note, 'created_by' => $by->id, 'idempotency_token' => $token,
+                    'status' => 'active', 'note' => $note, 'reference' => $reference, 'created_by' => $by->id, 'idempotency_token' => $token,
                 ]);
             });
         } catch (UniqueConstraintViolationException $e) {
@@ -130,6 +136,10 @@ class PaymentService
             throw ValidationException::withMessages(['reason' => __('validation.max.string', ['attribute' => __('validation.attributes.reason'), 'max' => Numeric::format(255)])]);
         }
 
+        if (Cheque::where('payment_id', $p->id)->where('status', 'cleared')->exists()) {
+            throw new PaymentRuleException('cheques.errors.use_register');
+        }
+
         return DB::transaction(fn () => $this->reverseNow($p, $reason, $by));
     }
 
@@ -151,14 +161,14 @@ class PaymentService
         return $p;
     }
 
-    /** filters: q (payment no), retailer_id, account_id, status, from, to (inclusive). */
+    /** filters: q (payment no or transaction number), retailer_id, account_id, status, from, to (inclusive). */
     public function search(array $filters, User $by, int $perPage = 50): LengthAwarePaginator
     {
         Gate::forUser($by)->authorize('payment.view');
         $q = trim((string) ($filters['q'] ?? ''));
 
         return Payment::with(['retailer:id,code,shop_name', 'account:id,name', 'invoice:id,invoice_no', 'creator:id,name'])
-            ->when($q !== '', fn ($w) => $w->where('payment_no', 'like', '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $q).'%'))
+            ->when($q !== '', fn ($w) => $w->whereAny(['payment_no', 'reference'], 'like', '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $q).'%'))
             ->when(! empty($filters['retailer_id']), fn ($w) => $w->where('retailer_id', $filters['retailer_id']))
             ->when(! empty($filters['account_id']), fn ($w) => $w->where('account_id', $filters['account_id']))
             ->when(in_array($filters['status'] ?? '', ['active', 'reversed'], true), fn ($w) => $w->where('status', $filters['status']))

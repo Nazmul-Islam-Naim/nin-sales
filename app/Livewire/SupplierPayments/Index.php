@@ -8,6 +8,7 @@ use App\Domain\Accounts\AccountService;
 use App\Domain\Purchases\PurchaseRuleException;
 use App\Domain\Purchases\SupplierPaymentService;
 use App\Livewire\Purchases\UiHelpers;
+use App\Models\Cheque;
 use App\Models\Supplier;
 use App\Models\SupplierPayment;
 use App\Models\User;
@@ -121,6 +122,7 @@ class Index extends Component
             'reversing' => $this->reverseId ? SupplierPayment::find($this->reverseId) : null,
             'canCreate' => $u->can('supplier_payment.create'),
             'canReverse' => $u->can('supplier_payment.reverse'),
+            'chequeNos' => Cheque::whereIn('supplier_payment_id', collect($page->items())->pluck('id'))->where('status', 'cleared')->pluck('cheque_no', 'supplier_payment_id'),
             'users' => User::whereIn('id', collect($page->items())->pluck('reversed_by')->filter()->unique())->pluck('name', 'id'),
             'filtered' => $this->supplier !== '' || $this->accountFilter !== '' || $this->dateFrom !== '' || $this->dateTo !== '' || $this->status !== '',
         ])->extends('layouts.app')->layoutData(['title' => __('purchases.title.payments')]);

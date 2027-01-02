@@ -109,6 +109,14 @@ final class AuditAction
 
     public const CREDIT_APPROVED = 'credit.approved';
 
+    public const CHEQUE_CLEARED = 'cheque.cleared';
+
+    public const CHEQUE_BOUNCED = 'cheque.bounced';
+
+    public const CHEQUE_CANCELLED = 'cheque.cancelled';
+
+    public const CHEQUE_REDEPOSITED = 'cheque.redeposited';
+
     public const CREDIT_REJECTED = 'credit.rejected';
 
     public const QUOTATION_CANCELLED = 'quotation.cancelled';

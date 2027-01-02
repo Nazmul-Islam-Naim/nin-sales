@@ -16,6 +16,7 @@
           <option value="">{{ __('accounts.all_types') }}</option>
           <option value="cash">{{ __('accounts.type_cash') }}</option>
           <option value="bank">{{ __('accounts.type_bank') }}</option>
+          <option value="mobile">{{ __('accounts.type_mobile') }}</option>
         </x-select>
       </div>
       <div>
@@ -47,7 +48,7 @@
             <tr wire:key="account-{{ $a->id }}" class="hover:bg-surface-2">
               <x-table.td><a href="/accounts/{{ $a->id }}" class="font-semibold text-primary-ink hover:underline break-words">{{ $a->name }}</a></x-table.td>
               <x-table.td>
-                @if ($a->type === 'cash')<x-badge status="info">{{ __('accounts.type_cash') }}</x-badge>@else<x-badge status="neutral">{{ __('accounts.type_bank') }}</x-badge>@endif
+                @if ($a->type === 'cash')<x-badge status="info">{{ __('accounts.type_cash') }}</x-badge>@else<x-badge status="neutral">{{ __('accounts.type_'.$a->type) }}</x-badge>@endif
               </x-table.td>
               <x-table.td class="break-words">{{ trim(($a->bank_name ?? '').' '.($a->account_no ? \App\Support\Numeric::format($a->account_no) : '')) ?: __('accounts.none') }}</x-table.td>
               <x-table.td right class="whitespace-nowrap">

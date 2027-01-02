@@ -2,6 +2,7 @@
 
 namespace App\Domain\Retailers;
 
+use App\Models\Cheque;
 use App\Models\Retailer;
 use App\Models\User;
 use App\Support\AuditAction;
@@ -89,6 +90,9 @@ class RetailerService
             if ($s->hasActivity($r->id)) {
                 throw new RetailerRuleException('retailers.errors.has_activity');
             }
+        }
+        if (Cheque::where('retailer_id', $r->id)->where('status', 'pending')->exists()) {
+            throw new RetailerRuleException('retailers.errors.has_activity');
         }
         DB::transaction(function () use ($r) {
             $r->delete();

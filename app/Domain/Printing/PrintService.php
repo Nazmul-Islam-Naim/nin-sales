@@ -55,7 +55,7 @@ class PrintService
         Gate::forUser($by)->authorize('payment.view');
         $totals = [['key' => 'amount', 'amount' => $this->m($pay->amount)], ['key' => 'due_after', 'amount' => $this->due($pay->retailer_id)]];
 
-        return $this->make('receipt', $pay->payment_no, $pay->paid_on->toDateString(), [$pay->retailer->shop_name, $pay->retailer->phone], [], $totals, $pay->account?->name, $pay->note, $pay->status === 'reversed', $p, $copyNo);
+        return $this->make('receipt', $pay->payment_no, $pay->paid_on->toDateString(), [$pay->retailer->shop_name, $pay->retailer->phone], [], $totals, $pay->account?->name.($pay->reference ? ' · '.$pay->reference : ''), $pay->note, $pay->status === 'reversed', $p, $copyNo);
     }
 
     public function creditNoteView(CreditNote $n, PrinterProfile $p, User $by, int $copyNo = 1): PrintDocumentView

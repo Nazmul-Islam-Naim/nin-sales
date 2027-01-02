@@ -7,15 +7,16 @@ return [
     'add' => 'Add account', 'transfers' => 'Transfers', 'back' => 'Back to accounts',
     'filter_status' => 'Filter by status', 'all_status' => 'All statuses', 'filter_type' => 'Filter by type', 'all_types' => 'All types',
     'active' => 'Active', 'inactive' => 'Inactive', 'none' => '—',
-    'name' => 'Account name', 'type' => 'Type', 'type_cash' => 'Cash', 'type_bank' => 'Bank', 'bank_name' => 'Bank name', 'account_no' => 'Account number',
+    'name' => 'Account name', 'type' => 'Type', 'type_cash' => 'Cash', 'type_bank' => 'Bank', 'type_mobile' => 'Mobile banking', 'service_name' => 'Service (bKash, Nagad, Rocket)', 'wallet_no' => 'Mobile number',
+    'reference' => 'Transaction number', 'reference_hint' => 'The TrxID for bKash or Nagad. Leave empty if there is none.', 'bank_name' => 'Bank name', 'account_no' => 'Account number',
     'bank_and_no' => 'Bank / account no.', 'balance' => 'Balance', 'status' => 'Status', 'default' => 'Default',
     'negative' => 'Negative', 'total_active' => 'Total of active accounts',
     'empty' => 'No accounts yet', 'no_match' => 'No account matches the filter',
 
     // form
-    'create_title' => 'New bank account', 'edit_title' => 'Edit account', 'form_subtitle' => 'Bank details and opening balance',
+    'create_title' => 'New bank or mobile account', 'edit_title' => 'Edit account', 'form_subtitle' => 'Account details and opening balance',
     'basic' => 'Account details', 'opening_card' => 'Opening balance',
-    'type_locked' => 'The Cash account type cannot be changed.', 'bank_only' => 'New accounts are bank accounts. The Cash account already exists.',
+    'type_locked' => 'The account type cannot be changed.',
     'opening_balance' => 'Opening balance', 'opening_balance_hint' => 'Money already in the account when you start using the system.', 'opening_date' => 'Opening date',
     'reason' => 'Reason for change', 'reason_hint' => 'This account has activity, so changing the opening balance or date needs a reason; it goes to the audit log.',
     'is_active' => 'Account is active', 'cash_always_active' => 'The Cash account cannot be deactivated.',
@@ -23,6 +24,7 @@ return [
     'save_hint' => 'Ctrl+S also saves.', 'created' => 'Account created.', 'saved' => 'Account saved.',
     'save_failed' => 'Could not save; fix the errors below.', 'forbidden' => 'You are not allowed to do this.',
     'errors' => [
+        'reference_used' => 'This transaction number is already on payment :no.',
         'name_taken' => 'An account with this name already exists: :name.',
         'reason_required' => 'A reason is required to change the opening balance or date.',
         'void_reason_required' => 'A reason is required to void a transfer.',

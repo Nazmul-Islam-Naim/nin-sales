@@ -15,6 +15,7 @@ use App\Http\Middleware\NoStore;
 use App\Http\Middleware\ShopOpen;
 use App\Livewire\Accounts;
 use App\Livewire\CashBook;
+use App\Livewire\Cheques;
 use App\Livewire\CreditApprovals;
 use App\Livewire\CreditNotes;
 use App\Livewire\Dashboard;
@@ -193,6 +194,10 @@ Route::middleware(['auth', NoStore::class])->group(function () {
     // Payment collection (spec 013). No edit/update/delete route exists on purpose; fixed path only.
     Route::get('/payments', Payments\Index::class)->name('payments.index')->middleware('can:payment.view');
     Route::get('/payments/create', Payments\Form::class)->name('payments.create')->middleware('can:payment.create');
+
+    // Cheques (spec 033). Each direction is checked again inside.
+    Route::get('/cheques', Cheques\Index::class)->name('cheques.index')->middleware('can:see-cheques');
+    Route::get('/cheques/create', Cheques\Form::class)->name('cheques.create')->middleware(CanAny::class.':payment.create,supplier_payment.create');
 
     // Credit notes (spec 014). No edit/update/delete route exists on purpose; fixed paths before {credit_note}.
     Route::get('/credit-notes', CreditNotes\Index::class)->name('credit-notes.index')->middleware('can:credit_note.view');
