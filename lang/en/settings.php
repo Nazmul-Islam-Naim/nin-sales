@@ -14,6 +14,7 @@ return [
         'users' => 'Users', 'users_text' => 'Add staff and control access',
         'roles' => 'Roles', 'roles_text' => 'Define roles and permissions',
         'vat' => 'VAT', 'vat_text' => 'VAT rates and rules', 'tax_mode' => 'Tax mode: :mode',
+        'website' => 'Website', 'website_text' => 'Public product list and requests', 'website_on' => 'On', 'website_off' => 'Off',
         'printer' => 'Printer profiles', 'printer_text' => 'Receipt and invoice printers',
     ],
     'company' => [
@@ -26,6 +27,14 @@ return [
         'logo_file' => 'Logo file', 'logo_hint' => 'JPG, PNG or WebP, up to 1 MB. Resized to 400 px wide.',
         'logo_preview' => 'New logo preview', 'logo_current' => 'Current logo', 'no_logo' => 'No logo',
         'remove_logo' => 'Remove logo', 'will_remove' => 'The logo will be removed when you save.', 'undo' => 'Undo',
+    ],
+    'website' => [
+        'title' => 'Website', 'subtitle' => 'Anyone can see products and MRP without logging in, and send a request',
+        'enabled' => 'Keep the website on', 'enabled_hint' => 'While it is off, visitors cannot open the page.',
+        'address' => 'Address', 'products' => 'Shown on the website', 'products_count' => ':n products',
+        'products_hint' => 'New products appear on the website by default. To hide one, turn off "Show on website" on its edit page.',
+        'inbox_note' => 'The inbox for reading requests is not built yet. Do not switch this on for real customers until it is.',
+        'preview' => 'Check the list', 'saved_on' => 'The website is on.', 'saved_off' => 'The website is off.',
     ],
     'security' => [
         'title' => 'Login security and limits', 'subtitle' => 'These values take effect immediately',

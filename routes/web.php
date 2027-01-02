@@ -8,9 +8,11 @@ use App\Http\Controllers\ImportFileController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PrintController;
+use App\Http\Controllers\ShopController;
 use App\Http\Middleware\CanAny;
 use App\Http\Middleware\LandOnAllowedPage;
 use App\Http\Middleware\NoStore;
+use App\Http\Middleware\ShopOpen;
 use App\Livewire\Accounts;
 use App\Livewire\CashBook;
 use App\Livewire\CreditNotes;
@@ -39,6 +41,16 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthController::class);
 Route::post('/locale', [LocaleController::class, 'update']);
+
+// Public catalog, no login (spec 029)
+Route::middleware(ShopOpen::class)->prefix('shop')->name('shop.')->group(function () {
+    Route::get('/', [ShopController::class, 'index'])->name('index');
+    Route::get('/products/{product}', [ShopController::class, 'show'])->name('show')->whereNumber('product');
+    Route::post('/list', [ShopController::class, 'updateList'])->name('list');
+    Route::get('/request', [ShopController::class, 'form'])->name('request');
+    Route::post('/request', [ShopController::class, 'submit'])->name('submit');
+    Route::get('/request/done', [ShopController::class, 'done'])->name('done');
+});
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
@@ -76,6 +88,7 @@ Route::middleware(['auth', NoStore::class])->group(function () {
     Route::get('/settings', Settings\Hub::class)->name('settings.index')->middleware(CanAny::class.':settings.view,settings.manage');
     Route::middleware('can:settings.manage')->group(function () {
         Route::get('/settings/company', Settings\Company::class)->name('settings.company');
+        Route::get('/settings/website', Settings\Website::class)->name('settings.website');
         Route::get('/settings/security', Settings\Security::class)->name('settings.security');
     });
     // Printing (spec 015). Fixed path (test) before the parameterised ones; the controller records each real print.

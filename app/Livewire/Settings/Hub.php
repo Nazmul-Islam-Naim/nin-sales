@@ -36,6 +36,7 @@ class Hub extends Component
             ['users', 'user', '/users', 'user.manage', null],
             ['roles', 'key', '/roles', 'role.manage', null],
             ['vat', 'card', '/settings/vat', 'settings.vat', __('settings.hub.tax_mode', ['mode' => __('settings.tax_modes.'.$tax)])],
+            ['website', 'store', '/settings/website', 'settings.manage', __($settings->bool('website_enabled') ? 'settings.hub.website_on' : 'settings.hub.website_off')],
             ['printer', 'doc', '/settings/printer', 'settings.printer', $can('settings.printer') ? __('printing.hub_status', ['name' => $printers->default()->name]) : null],
         ];
 

@@ -30,3 +30,4 @@
 | 026 | Excel import | instructions/026-excel-import.md | specs/026-excel-import.md | creates | 2026-12-10 (built 2027-01-01) |
 | 027 | Reports | instructions/027-reports.md | specs/027-reports.md | creates | 2026-12-10 (built 2027-01-01) |
 | 028 | Dashboard | instructions/028-dashboard.md | specs/028-dashboard.md | creates | 2026-12-10 (built 2027-01-01) |
+| 029 | Public catalog website | instructions/029-public-catalog-website.md | specs/029-public-catalog-website.md | creates | 2027-01-02 (built 2027-01-02) |

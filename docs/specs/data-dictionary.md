@@ -790,6 +790,33 @@ Index: `user_id`, `ip_address`, `created_at`। `updated_at` নেই।
 
 Unique: (`name`, `fiscal_year`)। ফাঁকহীন নম্বরের উৎস। ব্যর্থ transaction নম্বর খরচ করে না।
 
+### WebsiteRequest
+| field | type | nullable | unique | default | references | notes |
+|---|---|---|---|---|---|---|
+| id | bigint | no | yes (pk) | — | — | |
+| reference | varchar(12) | no | yes | — | — | এলোমেলো, ক্রমিক নয় (spec 029) |
+| type | enum(order,quotation) | no | no | order | — | |
+| name | varchar(100) | no | no | — | — | |
+| phone | varchar(20) | no | no | — | — | 01XXXXXXXXX |
+| shop_name | varchar(150) | yes | no | — | — | |
+| address | varchar(300) | yes | no | — | — | |
+| note | varchar(1000) | yes | no | — | — | |
+| status | varchar(20) | no | no | new | — | |
+| submit_token | uuid | no | yes | — | — | double click ঠেকায় |
+| ip | varchar(45) | yes | no | — | — | |
+
+### WebsiteRequestItem
+| field | type | nullable | unique | default | references | notes |
+|---|---|---|---|---|---|---|
+| id | bigint | no | yes (pk) | — | — | |
+| website_request_id | bigint | no | no | — | WebsiteRequest.id | cascade |
+| product_id | bigint | yes | no | — | Product.id | মুছলে null |
+| product_unit_id | bigint | yes | no | — | ProductUnit.id | মুছলে null |
+| product_name | varchar(150) | no | no | — | — | snapshot |
+| unit_name | varchar(30) | no | no | — | — | snapshot |
+| qty | decimal(14,3) | no | no | — | — | |
+| mrp | decimal(14,2) | no | no | — | — | snapshot |
+
 
 ---
 
@@ -811,3 +838,4 @@ Unique: (`name`, `fiscal_year`)। ফাঁকহীন নম্বরের �
 - v3 (2026-12-10): স্থায়ী log ধাপ ১ যোগ: AuditLog-এর action তালিকা ও নতুন LoginLog। ৩৮টি entity।
 - v4 (2026-12-10): Accounts যোগ: Account, AccountTransfer, ExpenseCategory, Expense, RecurringExpense, OtherIncome, OwnerTransaction, CashCount। Payment, SupplierPayment, SalaryPayment-এ `account_id`। বেতনের নিয়ম পরিষ্কার। ৪৬টি entity।
 - v5 (2026-12-10): ২৮টি spec থেকে জমা বদল প্রয়োগ: `users.density`, `remember_token`, `must_change_password`; `login_logs.event`; `retailers.bin`; `stock_movements.type`-এ `purchase_void`; `print_count` (Invoice, Payment, CreditNote); void কলামের পরিবার সম্পূর্ণ (CreditNote, SupplierReturn, OtherIncome, OwnerTransaction, AccountTransfer, Expense, SupplierPayment, SalaryPayment); `damages.credit_note_id`, `voided_at`; `salary_payments.entry_no`; `deliveries.cancelled` ও `cancel_reason`; `import_logs.file_path`; নতুন NumberCounter; AuditLog action তালিকা সম্পূর্ণ; নতুন Setting key। ৪৭টি entity।
+- v6 (2027-01-02): spec 029: নতুন WebsiteRequest ও WebsiteRequestItem, Setting key `website_enabled`।

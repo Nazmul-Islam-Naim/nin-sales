@@ -1,0 +1,1 @@
+@if ((float) $unit->mrp > 0)<span class="text-[13px] text-muted">{{ __('shop.mrp') }}</span> <span class="tnum font-semibold">{{ \App\Support\Money::format($unit->mrp) }}</span>@else<span class="text-[13px] text-text-2">{{ __('shop.no_price') }}</span>@endif

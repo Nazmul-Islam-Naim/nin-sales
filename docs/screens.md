@@ -179,4 +179,12 @@
 
 ## পরবর্তী ধাপ (Phase 2)
 
-Public catalog website, Admin Inbox (request), Quotation। এদের স্ক্রিন পরে যোগ হবে।
+| # | স্ক্রিন | ঠিকানা |
+|---|---|---|
+| W1 | পণ্যের তালিকা (login ছাড়া) | `/shop` |
+| W2 | পণ্যের পাতা (login ছাড়া) | `/shop/products/{id}` |
+| W3 | অনুরোধের তালিকা ও form (login ছাড়া) | `/shop/request` |
+| W4 | ধন্যবাদ পাতা (login ছাড়া) | `/shop/request/done` |
+| W5 | ওয়েবসাইট সেটিংস | `/settings/website` |
+
+Admin Inbox (request) ও Quotation-এর স্ক্রিন পরে যোগ হবে।
