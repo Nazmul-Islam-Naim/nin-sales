@@ -27,3 +27,34 @@ dark mode চোখে দেখা; ব্যর্থ ব্যাকআপে
 
 ## Automated suite
 সব spec মিলিয়ে ৬০৭টা test, সবগুলো পাস (2027-01-01)।
+
+---
+
+# দৃশ্যমান browser-এ পুনঃপরীক্ষা: 2027-01-02, বিকেল
+
+- **Spec:** [028](../specs/028-dashboard.md)
+- **App URL:** http://127.0.0.1:8010, database `nin_sales_demo`
+- **User:** demo (Super Admin), manager, accountant, sales, driver2, nosalary, counter, nodash, nopower
+- **Browser:** আলাদা Playwright script, দৃশ্যমান Chrome
+- **ফল:** ১৭টার ১৭টা pass। কোড বদলাতে হয়নি
+
+| # | case | result | note |
+|---|---|---|---|
+| 1a-c | কার্ড ও তালিকা, আলাদা হিসাবের সাথে | pass | ৩টা case |
+| 2a, 2b | Manager লাভ দেখে না; Sales লাভ, দেনা, ব্যালেন্স দেখে না | pass | |
+| 3 | বেতন লুকানো থাকলে লাভও লুকানো | pass | |
+| 4 | চালক শুধু নিজের ডেলিভারি দেখে, দাম নেই | pass | |
+| 5a, 5b | এই মাস, এই সপ্তাহ (শনিবার থেকে) | pass | ডেমোর মাসের সব বিক্রি আজকের, তাই অঙ্ক একই |
+| 7 | ১ মিনিটের cache, "নতুন করে আনুন" | pass | |
+| 8a, 8b | চার্টের টেবিল ৩০ দিন; সেরা তালিকায় কস্ট নেই | pass | |
+| 10a, 10b | ২৪টা link খোলে; বাটন অনুমতি অনুযায়ী | pass | |
+| 11 | `dashboard.view` ছাড়া প্রথম অনুমোদিত পাতা; কিছুই না থাকলে বার্তা | pass | |
+| 13a, M | English; dark ও 375px | pass | |
+
+## জেনে রাখুন
+
+- Accountant-এর `product.view_cost` নেই, তাই লাভের কার্ড দেখে না।
+
+## পরীক্ষা হয়নি
+
+- একটা অংশ ব্যর্থ হলে (6), খালি database (9) আর ব্যর্থ backup-এর সতর্কতা শুধু automated test দেখে।

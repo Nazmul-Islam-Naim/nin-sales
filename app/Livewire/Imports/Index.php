@@ -9,6 +9,7 @@ use App\Domain\Imports\ImportPreview;
 use App\Domain\Imports\ImportService;
 use App\Domain\Imports\RowCheck;
 use App\Support\Numeric;
+use Illuminate\Http\UploadedFile;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -104,6 +105,7 @@ class Index extends Component
         $available = $imports->available(auth()->user());
 
         return view('livewire.imports.index', [
+            'maxMb' => intdiv((int) min(ImportService::MAX_BYTES, UploadedFile::getMaxFilesize()), 1024 * 1024), // the server's own limit may be lower
             'types' => array_map(fn ($i) => $i->blockedBy(), $available),
             'step' => $this->result ? 4 : ($this->logId ? 3 : 1),
         ])->extends('layouts.app')->layoutData(['title' => __('imports.title.index')]);

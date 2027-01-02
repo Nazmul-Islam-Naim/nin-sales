@@ -18,7 +18,7 @@ return [
         'order' => 'Order: products, then opening stock. Retailers, then their dues. Suppliers, then their dues.',
         'template_title' => 'Download the template',
         'template' => 'Fill the "data" sheet and keep the first row as it is. The "guide" sheet explains every column.',
-        'file' => '.xlsx or .csv (save as "CSV UTF-8"), up to 5 MB and 5,000 rows.',
+        'file' => '.xlsx or .csv (save as "CSV UTF-8"), up to :mb MB and 5,000 rows.',
         'safe' => 'Nothing is saved yet. You see every row first.',
     ],
     'actions' => [

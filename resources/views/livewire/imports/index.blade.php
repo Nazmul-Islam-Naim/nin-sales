@@ -88,11 +88,11 @@
           <p class="mt-1 mb-3 text-[13px] text-text-2">{{ __('imports.hints.template') }}</p>
           <x-button href="/imports/templates/{{ $type }}" download><x-icon name="in" />{{ __('imports.actions.template', ['type' => __('imports.types.'.$type)]) }}</x-button>
         </div>
-        <form wire:submit="check" class="mt-6 border-t border-line pt-5" x-data="{ up: false }" x-on:livewire-upload-start="up = true" x-on:livewire-upload-finish="up = false" x-on:livewire-upload-error="up = false" x-on:livewire-upload-cancel="up = false">
+        <form wire:submit="check" class="mt-6 border-t border-line pt-5" x-data="{ up: false }" x-on:livewire-upload-start="up = true" x-on:livewire-upload-finish="up = false" x-on:livewire-upload-error="up = false; $refs.file.value = ''" x-on:livewire-upload-cancel="up = false">
           <label for="file" class="block font-semibold mb-1.5">{{ __('imports.steps.upload') }}</label>
-          <input id="file" type="file" wire:model="file" wire:key="file-{{ $type }}" accept=".xlsx,.csv" @if ($errors->has('file')) aria-invalid="true" aria-describedby="file-msg file-hint" @else aria-describedby="file-hint" @endif
+          <input id="file" x-ref="file" type="file" wire:model="file" wire:key="file-{{ $type }}" accept=".xlsx,.csv" @if ($errors->has('file')) aria-invalid="true" aria-describedby="file-msg file-hint" @else aria-describedby="file-hint" @endif
             class="block w-full text-[13px] text-text-2 file:mr-3 file:min-h-10 file:cursor-pointer file:rounded-md file:border file:border-line-strong file:bg-surface file:px-4 file:py-2 file:font-medium file:text-text hover:file:bg-surface-2 focus-visible:outline-none focus-visible:shadow-[var(--ring)]">
-          <p id="file-hint" class="mt-1.5 mb-4 text-[13px] text-muted">{{ __('imports.hints.file') }}</p>
+          <p id="file-hint" class="mt-1.5 mb-4 text-[13px] text-muted">{{ __('imports.hints.file', ['mb' => $n($maxMb)]) }}</p>
           <x-button type="submit" variant="primary" wire:loading.attr="disabled" wire:target="check, file" x-bind:disabled="up"><x-icon name="search" />{{ __('imports.actions.check') }}</x-button>
           <span wire:loading wire:target="check, file" role="status" class="ml-3 text-[13px] text-muted">{{ __('common.loading') }}</span>
           <p class="mt-3 text-[13px] text-muted">{{ __('imports.hints.safe') }}</p>

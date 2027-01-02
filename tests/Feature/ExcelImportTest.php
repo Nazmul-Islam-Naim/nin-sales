@@ -438,6 +438,15 @@ class ExcelImportTest extends TestCase
         $this->assertSame([false, true], array_map(fn ($r) => $r->ok(), $p->rows));
     }
 
+    public function test_the_page_names_the_real_upload_limit_and_explains_a_failed_upload(): void
+    {
+        $mb = intdiv((int) min(ImportService::MAX_BYTES, UploadedFile::getMaxFilesize()), 1024 * 1024);
+        $this->get('/imports')->assertOk()->assertSee(__('imports.hints.file', ['mb' => $mb]));
+        app()->setLocale('bn');
+        $this->assertStringContainsString('সীমার চেয়ে বড়', __('validation.uploaded', ['attribute' => __('validation.attributes.file')]));
+        $this->assertStringStartsWith('ফাইল ', __('validation.uploaded', ['attribute' => __('validation.attributes.file')]));
+    }
+
     public function test_the_page_shows_reasons_in_words_then_applies_once(): void
     {
         Carbon::setTestNow(); // Livewire deletes uploads that look older than a day
