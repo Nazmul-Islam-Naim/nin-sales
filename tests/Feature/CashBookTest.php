@@ -312,7 +312,8 @@ class CashBookTest extends TestCase
     {
         $this->everySource();
         Livewire::test(Index::class)->assertSee('1,731.00')->assertDontSee(__('cash_book.fields.void').'</span>', false)->set('showVoid', true)->assertSee('PAY-11')
-            ->set('from', '2026-12-21')->assertSee(__('cash_book.errors.range_invalid'));
+            ->set('from', '2026-12-21')->assertSee(__('cash_book.errors.range_invalid'))
+            ->set('from', '')->assertSee(__('cash_book.errors.date_invalid'))->assertDontSee(__('cash_book.errors.range_invalid'));
         Livewire::test(Count::class)->assertSee('1,731.00')->set('counted', '১,৭৩০')->assertSee(__('cash_book.difference.short'))
             ->call('save')->assertHasErrors('note')->set('note', 'Tea')->call('save')->assertHasNoErrors()->assertSee('Tea')
             ->set('counted', '1731')->assertSee(__('cash_book.difference.match'))->call('save')->assertHasErrors('form')

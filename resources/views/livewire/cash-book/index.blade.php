@@ -14,7 +14,7 @@
       <label class="flex items-center gap-3 min-h-11 cursor-pointer"><input type="checkbox" wire:model.live="showVoid" class="size-5 shrink-0 accent-[var(--primary)]"><span>{{ __('cash_book.fields.show_void') }}</span></label>
     </div>
     @if (! $book)
-      <p role="alert" class="p-5 text-bad flex items-center gap-1.5"><x-icon name="alert" sm />{{ __('cash_book.errors.range_invalid') }}</p>
+      <p role="alert" class="p-5 text-bad flex items-center gap-1.5"><x-icon name="alert" sm />{{ __('cash_book.errors.'.(\Illuminate\Support\Carbon::hasFormat($from, 'Y-m-d') && \Illuminate\Support\Carbon::hasFormat($to, 'Y-m-d') ? 'range_invalid' : 'date_invalid')) }}</p>
     @else
       <dl class="grid grid-cols-2 lg:grid-cols-4 gap-4 p-4 border-b border-line">
         @foreach (['opening' => $book->opening, 'total_in' => $book->totalIn, 'total_out' => $book->totalOut, 'closing' => $book->closing] as $key => $value)
