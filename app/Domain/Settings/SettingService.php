@@ -37,6 +37,7 @@ class SettingService
             'invoice_language' => ['string', 'bn', ['required', 'in:bn,en'], false],
             'default_language' => ['string', 'bn', ['required', 'in:bn,en'], false],
             'website_enabled' => ['string', '0', ['required', 'in:0,1'], false], // spec 029
+            'credit_limit_mode' => ['string', 'warn', ['required', 'in:warn,approval,block'], false], // spec 031
             'login_max_attempts' => ['int', 5, ['required', 'integer', 'between:3,10'], false],
             'login_lock_minutes' => ['int', 15, ['required', 'integer', 'between:5,60'], false],
             'expiry_warning_days' => ['int', 30, ['required', 'integer', 'between:1,180'], false],

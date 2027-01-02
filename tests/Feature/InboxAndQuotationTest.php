@@ -138,13 +138,13 @@ class InboxAndQuotationTest extends TestCase
         foreach ($urls as $u) {
             $this->get($u)->assertOk();
         }
-        $this->get('/inbox')->assertSee('href="/quotations"', false)->assertSee('data-new-requests', false);
+        $this->get('/inbox')->assertSee('href="/quotations"', false)->assertSee('data-waiting="inbox"', false);
 
         $this->actingAs($this->userWith(['invoice.view', 'invoice.create', 'invoice.print']));
         foreach ($urls as $u) {
             $this->get($u)->assertForbidden();
         }
-        $this->get('/invoices')->assertOk()->assertDontSee('href="/inbox"', false)->assertDontSee('href="/quotations"', false)->assertDontSee('data-new-requests', false);
+        $this->get('/invoices')->assertOk()->assertDontSee('href="/inbox"', false)->assertDontSee('href="/quotations"', false)->assertDontSee('data-waiting="inbox"', false);
         $this->get("/orders/create?request={$r->id}")->assertForbidden();
         $this->get("/orders/create?quotation={$q->id}")->assertForbidden();
         $this->actingAs($this->userWith(['quotation.view']))->get('/quotations/create')->assertForbidden();

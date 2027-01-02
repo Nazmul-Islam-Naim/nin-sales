@@ -159,6 +159,14 @@
         </dl>
 
         <p x-show="anyShort" x-cloak role="alert" class="mt-3 flex items-center gap-1.5 text-[13.5px] text-bad"><x-icon name="alert" sm />{{ __('invoices.warnings.save_blocked_short') }}</p>
+        <template x-if="approval">
+          <div class="mt-3" aria-live="polite" x-bind:data-approval="approval.state">
+            <p x-show="approval.state === 'pending'" class="flex items-start gap-2 rounded-md bg-warn-soft px-3 py-2 text-warn"><x-icon name="clock" class="mt-0.5 shrink-0" />{{ __('credit.waiting') }}</p>
+            <p x-show="approval.state === 'approved'" class="flex items-start gap-2 rounded-md bg-ok-soft px-3 py-2 text-ok"><x-icon name="check" class="mt-0.5 shrink-0" />{{ __('credit.ready') }}</p>
+            <p x-show="approval.state === 'expired'" class="flex items-start gap-2 rounded-md bg-surface-2 px-3 py-2 text-text-2"><x-icon name="clock" class="mt-0.5 shrink-0" />{{ __('credit.ended') }}</p>
+            <p x-show="approval.state === 'rejected'" class="flex items-start gap-2 rounded-md bg-bad-soft px-3 py-2 text-bad"><x-icon name="x-circle" class="mt-0.5 shrink-0" /><span>{{ __('credit.refused') }} <span class="break-words" x-text="approval.reason"></span></span></p>
+          </div>
+        </template>
         <x-button variant="primary" class="min-h-16 w-full mt-3 text-xl" kbd="F2" x-on:click="save()" x-bind:disabled="!canSave" x-bind:aria-busy="saving">
           <x-icon name="check" /><span x-text="saving ? @js(__('invoices.actions.saving')) : @js(__('pos.save_print'))">{{ __('pos.save_print') }}</span>
         </x-button>
@@ -177,6 +185,22 @@
     <x-slot:footer>
       <x-button class="{{ $btn }}" x-on:click="$dispatch('close-modal')">{{ __('invoices.actions.go_back') }}</x-button>
       <x-button variant="danger" class="{{ $btn }}" x-on:click="$dispatch('close-modal'); save(true)">{{ __('invoices.actions.confirm_save') }}</x-button>
+    </x-slot:footer>
+  </x-modal>
+
+  <x-modal name="pos-approval" :title="__('credit.ask_title')">
+    <p class="flex items-start gap-2 text-bad font-medium"><x-icon name="alert" class="mt-0.5 shrink-0" />{{ __('credit.needed') }}</p>
+    <dl class="mt-4 text-[14.5px]">
+      <div class="flex justify-between gap-3 py-1"><dt class="text-text-2">{{ __('invoices.fields.credit_limit') }}</dt><dd class="tnum" x-text="amount(retailer?.limit)"></dd></div>
+      <div class="flex justify-between gap-3 py-1 font-semibold border-t border-line"><dt>{{ __('pos.due_after') }}</dt><dd class="tnum text-bad" x-text="money(dueAfter)"></dd></div>
+    </dl>
+    <label class="mt-4 block"><span class="mb-1 block text-[13px] text-text-2">{{ __('credit.note') }}</span>
+      <x-input name="pos-approval-note" class="min-h-12!" x-model="approvalNote" maxlength="255" autocomplete="off" x-on:keydown.enter.prevent="askApproval()" /></label>
+    <p class="mt-1.5 text-[13px] text-muted">{{ __('credit.note_hint') }}</p>
+    <p x-show="approvalError" role="alert" class="mt-2 text-[13.5px] text-bad" x-text="approvalError"></p>
+    <x-slot:footer>
+      <x-button class="{{ $btn }}" x-on:click="$dispatch('close-modal')">{{ __('invoices.actions.go_back') }}</x-button>
+      <x-button variant="primary" class="{{ $btn }}" x-on:click="askApproval()" x-bind:disabled="asking">{{ __('credit.ask') }}</x-button>
     </x-slot:footer>
   </x-modal>
 

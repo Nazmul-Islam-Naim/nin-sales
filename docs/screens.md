@@ -196,3 +196,10 @@
 | W8 | কোটেশনের তালিকা | `/quotations` | `quotation.view` |
 | W9 | নতুন কোটেশন | `/quotations/create` | `quotation.create` |
 | W10 | কোটেশনের বিস্তারিত ও print | `/quotations/{id}` | `quotation.view` |
+
+### বাকির অনুমোদন (spec 031)
+
+| # | স্ক্রিন | URL | অনুমতি |
+|---|---|---|---|
+| W11 | বাকি অনুমোদনের তালিকা | `/credit-approvals` | `credit.approve` (সব) বা `invoice.create` (শুধু নিজের) |
+| W12 | ক্রেডিট লিমিটের নিয়ম | `/settings/credit` | `settings.manage` |

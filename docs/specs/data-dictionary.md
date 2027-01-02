@@ -854,6 +854,23 @@ Spec 030। Stock, বাকি বা টাকা বদলায় না।
 | discount_amount, vat_amount | decimal(14,2) | no | no | 0 | — | |
 | vat_rate | decimal(5,2) | no | no | 0 | — | |
 
+### CreditApproval
+Spec 031। ক্রেডিট লিমিটের বেশি বাকিতে বিক্রির অনুরোধ। অঙ্ক কখনো বদলায় না, নতুন অঙ্কে নতুন অনুরোধ হয়।
+
+| field | type | nullable | unique | default | references | notes |
+|---|---|---|---|---|---|---|
+| id | bigint | no | yes (pk) | — | — | |
+| retailer_id | bigint | no | no | — | Retailer.id | |
+| requested_by | bigint | no | no | — | User.id | |
+| total, credit_amount, due_before, credit_limit, due_after | decimal(14,2) | no | no | — | — | অনুরোধের সময়ের হিসাব, server-এ করা |
+| note | varchar(255) | yes | no | — | — | কেন দরকার |
+| status | enum(pending,approved,rejected,used,cancelled) | no | no | pending | — | মেয়াদ শেষ হলো হিসাব করা অবস্থা |
+| valid_on | date | no | no | — | — | শুধু এই দিন চলে |
+| decided_by | bigint | yes | no | — | User.id | |
+| decided_at | timestamp | yes | no | — | — | |
+| decision_note | varchar(255) | yes | no | — | — | নাকচের কারণ |
+| invoice_id | bigint | yes | no | — | Invoice.id | যে বিক্রিতে লেগেছে |
+
 ---
 
 ## Excel template ও field-এর মিল
@@ -876,3 +893,4 @@ Spec 030। Stock, বাকি বা টাকা বদলায় না।
 - v5 (2026-12-10): ২৮টি spec থেকে জমা বদল প্রয়োগ: `users.density`, `remember_token`, `must_change_password`; `login_logs.event`; `retailers.bin`; `stock_movements.type`-এ `purchase_void`; `print_count` (Invoice, Payment, CreditNote); void কলামের পরিবার সম্পূর্ণ (CreditNote, SupplierReturn, OtherIncome, OwnerTransaction, AccountTransfer, Expense, SupplierPayment, SalaryPayment); `damages.credit_note_id`, `voided_at`; `salary_payments.entry_no`; `deliveries.cancelled` ও `cancel_reason`; `import_logs.file_path`; নতুন NumberCounter; AuditLog action তালিকা সম্পূর্ণ; নতুন Setting key। ৪৭টি entity।
 - v6 (2027-01-02): spec 029: নতুন WebsiteRequest ও WebsiteRequestItem, Setting key `website_enabled`।
 - v7 (2027-01-02): spec 030: নতুন Quotation ও QuotationItem, WebsiteRequest-এ retailer_id, invoice_id, staff_note, handled_by, handled_at।
+- v8 (2027-01-02): spec 031: নতুন CreditApproval, Setting key `credit_limit_mode`, permission `credit.approve`।

@@ -58,6 +58,8 @@ return [
         'password_reset' => 'পাসওয়ার্ড রিসেট',
     ],
     'modules' => [
+        'credit' => 'বাকি অনুমোদন',
+        'credit_approval' => 'বাকি অনুমোদন',
         'quotation' => 'কোটেশন',
         'website_request' => 'ওয়েবসাইটের অনুরোধ',
         'invoice' => 'ইনভয়েস',
@@ -95,6 +97,8 @@ return [
         'report' => 'রিপোর্ট',
     ],
     'actions' => [
+        'credit.approved' => 'লিমিটের বেশি বাকি অনুমোদন',
+        'credit.rejected' => 'লিমিটের বেশি বাকি নাকচ',
         'quotation.cancelled' => 'কোটেশন বাতিল',
         'website_request.updated' => 'ওয়েবসাইটের অনুরোধ বদল',
         'invoice.price_changed' => 'ইনভয়েসে দাম বদল',

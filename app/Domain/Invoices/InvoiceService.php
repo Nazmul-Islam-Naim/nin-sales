@@ -2,6 +2,9 @@
 
 namespace App\Domain\Invoices;
 
+use App\Domain\Credit\CreditApprovalNeeded;
+use App\Domain\Credit\CreditApprovalService;
+use App\Domain\Credit\CreditPolicy;
 use App\Domain\Products\UnitConverter;
 use App\Domain\Purchases\AverageCost;
 use App\Domain\Retailers\RetailerBalance;
@@ -19,6 +22,7 @@ use App\Models\StockLot;
 use App\Models\User;
 use App\Support\AuditAction;
 use App\Support\AuditService;
+use App\Support\Money;
 use App\Support\Numeric;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -40,6 +44,8 @@ class InvoiceService
         private InvoiceDeliveryCheck $deliveries,
         private VatService $vat,
         private TaxSettings $tax,
+        private CreditPolicy $credit,
+        private CreditApprovalService $approvals,
     ) {}
 
     /** Pure calculation for the order screen: writes nothing, never touches a counter. */
@@ -346,21 +352,39 @@ class InvoiceService
             $below = array_values($below);
         }
 
-        return new InvoicePreview(
+        $preview = fn (string $rule) => new InvoicePreview(
             $v['subtotal'], $v['discount_total'], $v['vat_total'], $v['total'], $v['paid'], $snap['due_before'], $snap['limit'], $snap['due_after'],
-            $snap['over'], $rows, $short, $below, $v['vat_included'],
+            $snap['over'], $rows, $short, $below, $v['vat_included'], $rule,
         );
+        $rule = $snap['over'] ? $this->credit->ruleFor($by, bcsub($v['total'], $v['paid'], 2)) : 'none';
+
+        return $preview($rule === 'approval' && $this->approvals->usable($d->retailerId, $preview($rule), $by) ? 'approved' : $rule);
     }
 
     private function insert(InvoiceData $d, array $v, User $by): Invoice
     {
+        $this->credit->lock($v['retailer']->id); // must stay the first query
+        if ($d->token && $this->credit->mode() !== 'warn' && ($existing = Invoice::where('idempotency_token', $d->token)->first())) {
+            return $this->withItems($existing, $by); // the other click of a double click finished while this one waited
+        }
         $check = $this->stockCheck($v['rows']);
         if ($short = array_filter($check, fn ($c) => $c['short'])) {
             throw $this->stockShort($short);
         }
         $snap = $this->snapshot($v['retailer']->id, $v['total'], $v['paid']);
-        if ($snap['over'] && ! $d->confirmedOverLimit) {
-            throw new NeedsConfirmation($this->buildPreview($d, $v, $snap, $check, $by));
+        $approval = null;
+        if ($snap['over']) {
+            $added = bcsub($v['total'], $v['paid'], 2);
+            $rule = $this->credit->ruleFor($by, $added);
+            if ($rule === 'block') {
+                throw new InvoiceRuleException('credit.errors.blocked', ['limit' => Money::format($snap['limit']), 'due' => Money::format($snap['due_after'])]);
+            }
+            if ($rule === 'approval' && ! $approval = $this->approvals->claim($v['retailer']->id, $added, $snap['due_after'], $by)) {
+                throw new CreditApprovalNeeded($this->buildPreview($d, $v, $snap, $check, $by));
+            }
+            if ($rule === 'confirm' && ! $d->confirmedOverLimit) {
+                throw new NeedsConfirmation($this->buildPreview($d, $v, $snap, $check, $by));
+            }
         }
 
         // Inside the transaction: a rollback gives the number back. Registered mode counts per fiscal year, the other modes share one plain counter.
@@ -376,6 +400,7 @@ class InvoiceService
             'note' => ($n = trim((string) $d->note)) === '' ? null : $n,
             'idempotency_token' => $d->token ?: null, 'created_by' => $by->id,
         ]);
+        $approval && $this->approvals->markUsed($approval, $invoice);
 
         $costs = [];
         foreach ($v['rows'] as $r) {

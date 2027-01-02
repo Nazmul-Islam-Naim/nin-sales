@@ -5,6 +5,8 @@ namespace App\Livewire\Invoices;
 // contract: 012-order-and-invoice v1
 
 use App\Domain\Accounts\AccountService;
+use App\Domain\Credit\CreditApprovalNeeded;
+use App\Domain\Credit\CreditApprovalService;
 use App\Domain\Invoices\InvoiceData;
 use App\Domain\Invoices\InvoicePreview;
 use App\Domain\Invoices\InvoiceRuleException;
@@ -64,6 +66,14 @@ class Form extends Component
     public bool $confirmOpen = false;
 
     public bool $leaveOpen = false;
+
+    /** Asking a manager to pass the credit limit (spec 031). */
+    public bool $approvalOpen = false;
+
+    public string $approvalNote = '';
+
+    #[Locked]
+    public ?int $approvalId = null;
 
     /** Website request or quotation this document is made from (spec 030). */
     #[Locked]
@@ -371,6 +381,10 @@ class Form extends Component
             $this->confirmOpen = true;
 
             return null;
+        } catch (CreditApprovalNeeded) {
+            $this->approvalOpen = true;
+
+            return null;
         } catch (ValidationException $e) {
             $this->addServiceErrors($e);
             $this->addError('form', __('invoices.errors.save_failed'));
@@ -412,6 +426,33 @@ class Form extends Component
         return $this->save($svc);
     }
 
+    /** The figures are worked out again here; the browser only sends the note. */
+    public function askApproval(InvoiceService $svc, CreditApprovalService $approvals): void
+    {
+        $this->authorize('invoice.create');
+        $preview = $this->previewOrNull($svc);
+        if (! $preview) {
+            $this->approvalOpen = false;
+
+            return;
+        }
+        try {
+            $this->approvalId = $approvals->request((int) $this->retailerId, $preview, $this->approvalNote, auth()->user())->id;
+        } catch (ValidationException $e) {
+            $this->addError('approvalNote', $e->validator->errors()->first());
+
+            return;
+        } catch (InvoiceRuleException $e) { // approved, paid or changed meanwhile: saving works or says why not
+            $this->addError('form', $this->ruleText($e));
+        }
+        $this->approvalOpen = false;
+    }
+
+    public function closeApproval(): void
+    {
+        $this->approvalOpen = false;
+    }
+
     public function closeConfirm(): void
     {
         $this->confirmOpen = false;
@@ -419,7 +460,7 @@ class Form extends Component
 
     public function askLeave(): mixed
     {
-        if ($this->confirmOpen || $this->leaveOpen) {
+        if ($this->confirmOpen || $this->leaveOpen || $this->approvalOpen) {
             return null;
         }
         if ($this->retailerId === '' && count($this->rows) === 0) {
@@ -503,6 +544,7 @@ class Form extends Component
             'dueAfter' => $preview?->dueAfter ?? ($bal ? bcsub(bcadd($bal['due'], $sub, 2), $paid, 2) : null),
             'overLimit' => $preview ? $preview->overLimit : ($bal['over_limit'] ?? false),
             'anyShort' => $anyShort,
+            'approval' => $this->approvalId ? app(CreditApprovalService::class)->own($this->approvalId, auth()->user()) : null,
         ])->extends('layouts.app')->layoutData(['title' => $this->pageTitle()]);
     }
 }

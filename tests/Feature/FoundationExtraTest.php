@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Settings\SettingService;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
@@ -56,7 +57,9 @@ class FoundationExtraTest extends TestCase
 
     public function test_shell_has_sidebar_and_locale_forms_with_csrf(): void
     {
-        $html = $this->actingAs(User::factory()->superAdmin()->create())->get('/')->assertOk()->getContent();
+        $admin = User::factory()->superAdmin()->create();
+        app(SettingService::class)->set('credit_limit_mode', 'approval', $admin); // the approvals item is shown only under this rule
+        $html = $this->actingAs($admin)->get('/')->assertOk()->getContent();
 
         $this->assertStringContainsString('<aside', $html);
         $this->assertStringContainsString('aria-label=', $html);

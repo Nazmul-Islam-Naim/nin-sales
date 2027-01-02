@@ -2,6 +2,7 @@
 
 namespace App\Domain\Shop;
 
+use App\Domain\Credit\CreditPolicy;
 use App\Domain\Invoices\InvoiceData;
 use App\Domain\Invoices\InvoiceService;
 use App\Domain\Quotations\QuotationRuleException;
@@ -22,7 +23,7 @@ use Illuminate\Validation\Rule;
 /** Staff side of the website requests. */
 class RequestInbox
 {
-    public function __construct(private InvoiceService $invoices, private AuditService $audit) {}
+    public function __construct(private InvoiceService $invoices, private AuditService $audit, private CreditPolicy $credit) {}
 
     /** filters: q (name, phone, shop, reference), status, type */
     public function search(array $filters, User $by, int $perPage = 25): LengthAwarePaginator
@@ -90,8 +91,10 @@ class RequestInbox
     public function toOrder(int $requestId, InvoiceData $d, User $by): Invoice
     {
         $this->authorize($by); // before the transaction: the lock must be its first read, or a parallel click sees old data
+        $this->credit->mode();
 
         return DB::transaction(function () use ($requestId, $d, $by): Invoice {
+            $this->credit->lock($d->retailerId);
             $r = WebsiteRequest::lockForUpdate()->findOrFail($requestId);
             if ($r->invoice && $d->token && $r->invoice->idempotency_token === $d->token) {
                 return $r->invoice; // double submit

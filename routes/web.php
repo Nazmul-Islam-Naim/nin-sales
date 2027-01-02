@@ -15,6 +15,7 @@ use App\Http\Middleware\NoStore;
 use App\Http\Middleware\ShopOpen;
 use App\Livewire\Accounts;
 use App\Livewire\CashBook;
+use App\Livewire\CreditApprovals;
 use App\Livewire\CreditNotes;
 use App\Livewire\Dashboard;
 use App\Livewire\Deliveries;
@@ -90,6 +91,7 @@ Route::middleware(['auth', NoStore::class])->group(function () {
     Route::get('/settings', Settings\Hub::class)->name('settings.index')->middleware(CanAny::class.':settings.view,settings.manage');
     Route::middleware('can:settings.manage')->group(function () {
         Route::get('/settings/company', Settings\Company::class)->name('settings.company');
+        Route::get('/settings/credit', Settings\Credit::class)->name('settings.credit');
         Route::get('/settings/website', Settings\Website::class)->name('settings.website');
         Route::get('/settings/security', Settings\Security::class)->name('settings.security');
     });
@@ -168,6 +170,9 @@ Route::middleware(['auth', NoStore::class])->group(function () {
     Route::get('/quotations/create', Quotations\Form::class)->name('quotations.create')->middleware('can:quotation.create');
     Route::get('/quotations/{quotation}', Quotations\Show::class)->name('quotations.show')->middleware('can:quotation.view')->whereNumber('quotation');
     Route::get('/quotations/{quotation}/print', [PrintController::class, 'quotation'])->name('quotations.print')->middleware('can:quotation.view')->whereNumber('quotation');
+
+    // Credit approvals (spec 031): approvers see all, others their own.
+    Route::get('/credit-approvals', CreditApprovals\Index::class)->name('credit-approvals.index')->middleware(CanAny::class.':credit.approve,invoice.create');
 
     // Invoices (spec 012). No edit/delete route exists on purpose; orders/create is a fixed path. Livewire actions re-check permissions.
     Route::get('/invoices', Invoices\Index::class)->name('invoices.index')->middleware('can:invoice.view');

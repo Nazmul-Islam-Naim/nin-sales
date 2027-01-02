@@ -58,6 +58,7 @@ Role ও permission **dynamic**: Admin নিজে role বানাবে এ�
 
 ### 3.6 Order ও Invoice
 - Retailer বেছে item তোলা; screen-এ limit, due, available credit দেখাবে।
+- (spec 031 থেকে মালিক সেটিংসে নিয়ম বাছতে পারেন: শুধু warning (default), অনুমোদন লাগবে, বা বন্ধ।)
 - Credit limit পার হলে **শুধু warning** (লাল), staff confirm করলে order হবে। Invoice-এ **over-limit flag** থাকবে।
 - Invoice number ক্রমিক (INV-000123), ফাঁক বা ডুপ্লিকেট নেই। VAT registered mode-এ ক্রম ফিসক্যাল বছর অনুযায়ী।
 - Discount: প্রতি item-এ ও পুরো invoice-এ (টাকা বা শতাংশ)।
@@ -146,7 +147,7 @@ Purchase Entry → Stock বাড়ে → Order/POS (দাম, credit warnin
 ## 6. Business Rules
 
 1. Price: default wholesale price আসে, staff বদলাতে পারে, বদল log-এ। (Price tier ও Special price নেই, দরকার হলে পরে যোগ হবে)
-2. Credit: available = limit − due; পার হলে warning ও flag, order আটকাবে না।
+2. Credit: available = limit − due; পার হলে warning ও flag, order আটকাবে না (default; সেটিংসে অনুমোদন বা বন্ধ বাছা যায়, spec 031)।
 3. Stock base unit-এ; unit রূপান্তর স্বয়ংক্রিয়।
 4. Cost = average cost, প্রতি purchase-এ আপডেট।
 5. Invoice/Payment/Purchase edit বা delete নেই; void, reverse বা return ব্যবহার।
@@ -187,4 +188,4 @@ Purchase Entry → Stock বাড়ে → Order/POS (দাম, credit warnin
 2. **VAT:** আপনি VAT registered, Turnover Tax, নাকি এখনো কোনোটাই নয়, তা একজন VAT consultant বা NBR থেকে নিশ্চিত হওয়া। রেট ও Mushak ফরম্যাট তখন ঠিক হবে। (System এর জন্য অপেক্ষা করতে হবে না, সব configurable।)
 3. **Excel template:** [import-templates/](import-templates/) এর নমুনা আপনার আসল তথ্যের সাথে মিলিয়ে column ঠিক করা।
 
-**সিদ্ধান্ত হয়ে গেছে:** দাম শুধু default wholesale (tier ও special price নেই)। Credit limit শুধু warning। Payment Cash বা Bank account থেকে; Accounts সরল ও নগদ-ভিত্তিক (খরচ, বারবার খরচ, রসিদ সংযুক্তি, Cash Book, Bank transfer)। Audit log application দিয়ে, স্থায়ী। UI বাংলা ও English দুটোই। Hosting shared। Print browser-based ও configurable। Expiry ঐচ্ছিক, batch নেই। Opening data Excel import। VAT configurable, history ও log সহ।
+**সিদ্ধান্ত হয়ে গেছে:** দাম শুধু default wholesale (tier ও special price নেই)। Credit limit default-এ শুধু warning (spec 031-এ বাছাইযোগ্য)। Payment Cash বা Bank account থেকে; Accounts সরল ও নগদ-ভিত্তিক (খরচ, বারবার খরচ, রসিদ সংযুক্তি, Cash Book, Bank transfer)। Audit log application দিয়ে, স্থায়ী। UI বাংলা ও English দুটোই। Hosting shared। Print browser-based ও configurable। Expiry ঐচ্ছিক, batch নেই। Opening data Excel import। VAT configurable, history ও log সহ।

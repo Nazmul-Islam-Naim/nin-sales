@@ -58,6 +58,8 @@ return [
         'password_reset' => 'Password reset',
     ],
     'modules' => [
+        'credit' => 'Credit approval',
+        'credit_approval' => 'Credit approval',
         'quotation' => 'Quotation',
         'website_request' => 'Website request',
         'invoice' => 'Invoice',
@@ -95,6 +97,8 @@ return [
         'report' => 'Report',
     ],
     'actions' => [
+        'credit.approved' => 'Credit over limit approved',
+        'credit.rejected' => 'Credit over limit rejected',
         'quotation.cancelled' => 'Quotation cancelled',
         'website_request.updated' => 'Website request updated',
         'invoice.price_changed' => 'Invoice price changed',

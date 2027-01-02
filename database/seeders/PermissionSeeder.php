@@ -16,6 +16,7 @@ class PermissionSeeder extends Seeder
         'account.view' => ['অ্যাকাউন্ট দেখা', 'View accounts'],
         'audit.view' => ['অডিট লগ দেখা', 'View audit log'],
         'cashbook.view' => ['ক্যাশবুক দেখা', 'View cashbook'],
+        'credit.approve' => ['লিমিটের বেশি বাকি অনুমোদন', 'Approve credit over the limit'],
         'credit_note.create' => ['ক্রেডিট নোট বানানো', 'Create credit notes'],
         'credit_note.view' => ['ক্রেডিট নোট দেখা', 'View credit notes'],
         'credit_note.void' => ['ক্রেডিট নোট বাতিল', 'Void credit notes'],

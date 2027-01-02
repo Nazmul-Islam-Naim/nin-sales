@@ -5,7 +5,7 @@
   $lbl = 'text-[12.5px] text-text-2 md:sr-only';
   $pn = fn ($n) => \App\Support\Numeric::format(rtrim(rtrim((string) $n, '0'), '.') ?: '0');
 @endphp
-<div x-data="{ busy: false, go() { if (this.busy || $wire.confirmOpen || $wire.leaveOpen) return; this.busy = true; $wire.save().finally(() => this.busy = false) } }"
+<div x-data="{ busy: false, go() { if (this.busy || $wire.confirmOpen || $wire.leaveOpen || $wire.approvalOpen) return; this.busy = true; $wire.save().finally(() => this.busy = false) } }"
      x-on:keydown.window="if (event.key === 'F2' || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's')) { event.preventDefault(); go() }
        else if (event.key === 'Escape' && !document.querySelector('[role=dialog]')) { $wire.askLeave() }"
      x-on:focus-field.window="setTimeout(() => document.querySelector($event.detail.selector)?.focus(), 60)">
@@ -38,7 +38,7 @@
           <div @class(['rounded-md border px-4 py-3', 'border-bad bg-bad-soft text-bad' => $overLimit, 'border-line bg-surface-2' => ! $overLimit])><dt class="text-[13px] {{ $overLimit ? '' : 'text-text-2' }}">{{ __('invoices.fields.available_credit') }}</dt><dd class="text-lg font-semibold tnum text-right">{{ $money($bal['available_credit']) }}</dd></div>
         </dl>
         @if ($overLimit)
-          <p role="alert" class="mt-3 flex items-start gap-2 text-bad font-medium"><x-icon name="alert" class="mt-0.5 shrink-0" />{{ __('invoices.warnings.over_limit') }}</p>
+          <p role="alert" class="mt-3 flex items-start gap-2 text-bad font-medium"><x-icon name="alert" class="mt-0.5 shrink-0" />{{ __($preview && in_array($preview->creditRule, ['approval', 'approved', 'block'], true) ? 'credit.hint.'.$preview->creditRule : 'invoices.warnings.over_limit') }}</p>
         @endif
       @endif
     </x-card>
@@ -85,6 +85,10 @@
       </div>
     </x-card>
 
+    @if ($approval)
+      {{-- keeps asking only while there is an answer to wait for --}}
+      <div @if ($approval->state() === 'pending') wire:poll.5s @endif class="mb-4" data-approval="{{ $approval->state() }}"><x-credit-approval-note :approval="$approval" /></div>
+    @endif
     @if ($anyShort)<p role="alert" class="mb-3 text-[13.5px] text-bad flex items-center gap-1.5"><x-icon name="alert" sm />{{ __('invoices.warnings.save_blocked_short') }}</p>@endif
     <div class="flex flex-wrap items-center gap-3">
       <x-button type="submit" variant="primary" kbd="F2" x-bind:disabled="busy || {{ $anyShort ? 'true' : 'false' }}" wire:loading.attr="disabled" wire:target="save,confirmAndSave"><x-icon name="check" /><span x-text="busy ? @js(__('invoices.actions.saving')) : @js(__('invoices.actions.save'))">{{ __('invoices.actions.save') }}</span></x-button>
@@ -105,6 +109,26 @@
       <x-slot:footer>
         <x-button wire:click="closeConfirm">{{ __('invoices.actions.go_back') }}</x-button>
         <x-button variant="danger" wire:click="confirmAndSave" wire:loading.attr="disabled" wire:target="confirmAndSave">{{ __('invoices.actions.confirm_save') }}</x-button>
+      </x-slot:footer>
+    </x-dialog>
+  @endif
+
+  @if ($approvalOpen)
+    <x-dialog :title="__('credit.ask_title')" close="closeApproval">
+      <p class="flex items-start gap-2 text-bad font-medium"><x-icon name="alert" class="mt-0.5 shrink-0" />{{ __('credit.needed') }}</p>
+      @if ($preview)
+        <dl class="mt-4 text-[14.5px]">
+          <div class="flex justify-between gap-3 py-1"><dt class="text-text-2">{{ __('invoices.fields.credit_limit') }}</dt><dd class="tnum">{{ $money($preview->creditLimit) }}</dd></div>
+          <div class="flex justify-between gap-3 py-1"><dt class="text-text-2">{{ __('credit.credit_amount') }}</dt><dd class="tnum">{{ $money($preview->creditAmount()) }}</dd></div>
+          <div class="flex justify-between gap-3 py-1 font-semibold border-t border-line"><dt>{{ __('invoices.fields.due_after') }}</dt><dd class="tnum text-bad">{{ $money($preview->dueAfter) }}</dd></div>
+        </dl>
+      @endif
+      <x-field :label="__('credit.note')" name="approvalNote" :error="$errors->first('approvalNote')" :helper="__('credit.note_hint')" class="mt-4 !mb-0">
+        <x-input name="approvalNote" wire:model="approvalNote" maxlength="255" autocomplete="off" :error="$errors->first('approvalNote')" />
+      </x-field>
+      <x-slot:footer>
+        <x-button wire:click="closeApproval">{{ __('invoices.actions.go_back') }}</x-button>
+        <x-button variant="primary" wire:click="askApproval" wire:loading.attr="disabled" wire:target="askApproval">{{ __('credit.ask') }}</x-button>
       </x-slot:footer>
     </x-dialog>
   @endif

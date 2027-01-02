@@ -42,13 +42,14 @@
         @continue($visible->isEmpty())
         @if ($glabel)<div class="text-[11.5px] uppercase tracking-[.08em] text-side-grp mt-5 mb-2 mx-3" :class="collapsed && 'min-[1100px]:hidden'">{{ __($glabel) }}</div>@endif
         @foreach ($visible as $item)
+          @continue($item['key'] === 'credit' && app(\App\Domain\Credit\CreditPolicy::class)->mode() !== 'approval')
           @php($on = $item['url'] !== '#' && request()->is(trim($item['url'], '/') ?: '/'))
           <a href="{{ $item['url'] }}" title="{{ __($item['label']) }}" data-permission="{{ $item['permission'] }}" @if($on) aria-current="page" @endif
              class="relative flex items-center gap-3 px-3 py-[9px] mb-0.5 rounded-sm font-medium transition-colors duration-150 {{ $on ? 'bg-side-on-bg text-side-on font-semibold before:absolute before:-left-3 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-[3px] before:bg-accent' : 'hover:bg-side-hover hover:text-side-hover-text' }}">
             <x-icon :name="$item['icon']" />
             <span class="truncate" :class="collapsed && 'min-[1100px]:hidden'">{{ __($item['label']) }}</span>
-            @if ($item['key'] === 'inbox' && ($newRequests = \App\Domain\Shop\RequestInbox::newCount()))
-              <span class="tnum ml-auto grid min-w-6 place-items-center rounded-full bg-accent px-1.5 text-[12.5px] font-semibold text-[#1f1300]" :class="collapsed && 'min-[1100px]:hidden'" data-new-requests>{{ \App\Support\Numeric::format($newRequests) }}<span class="sr-only"> {{ __('inbox.new_count') }}</span></span>
+            @if ($waiting = match ($item['key']) { 'inbox' => \App\Domain\Shop\RequestInbox::newCount(), 'credit' => \App\Domain\Credit\CreditApprovalService::pendingCount(), default => 0 })
+              <span class="tnum ml-auto grid min-w-6 place-items-center rounded-full bg-accent px-1.5 text-[12.5px] font-semibold text-[#1f1300]" :class="collapsed && 'min-[1100px]:hidden'" data-waiting="{{ $item['key'] }}">{{ \App\Support\Numeric::format($waiting) }}<span class="sr-only"> {{ __($item['key'].'.new_count') }}</span></span>
             @endif
           </a>
         @endforeach

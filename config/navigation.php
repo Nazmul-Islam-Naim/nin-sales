@@ -9,6 +9,7 @@ return [
         ['key' => 'order', 'label' => 'nav.order', 'url' => '/orders/create', 'icon' => 'doc', 'group' => 'main', 'permission' => 'invoice.create'],
         ['key' => 'inbox', 'label' => 'nav.inbox', 'url' => '/inbox', 'icon' => 'inbox', 'group' => 'main', 'permission' => 'inbox.manage'],
         ['key' => 'quotation', 'label' => 'nav.quotation', 'url' => '/quotations', 'icon' => 'doc', 'group' => 'main', 'permission' => 'quotation.view'],
+        ['key' => 'credit', 'label' => 'nav.credit', 'url' => '/credit-approvals', 'icon' => 'shield', 'group' => 'main', 'permission' => 'credit.approve'], // shown only while the rule is "approval"
         ['key' => 'invoice', 'label' => 'nav.invoice', 'url' => '/invoices', 'icon' => 'rows', 'group' => 'main', 'permission' => 'invoice.view'],
         ['key' => 'pos', 'label' => 'nav.pos', 'url' => '/pos', 'icon' => 'cart', 'group' => 'main', 'permission' => 'pos.use'],
         ['key' => 'deposit', 'label' => 'nav.deposit', 'url' => '#', 'icon' => 'cash', 'group' => 'main', 'permission' => 'deposit.view'],

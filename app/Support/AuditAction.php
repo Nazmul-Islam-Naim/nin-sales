@@ -107,6 +107,10 @@ final class AuditAction
 
     public const VAT_SETTINGS_CHANGED = 'vat.settings_changed';
 
+    public const CREDIT_APPROVED = 'credit.approved';
+
+    public const CREDIT_REJECTED = 'credit.rejected';
+
     public const QUOTATION_CANCELLED = 'quotation.cancelled';
 
     public const WEBSITE_REQUEST_UPDATED = 'website_request.updated';

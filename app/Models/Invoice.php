@@ -5,10 +5,17 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /** Written only by InvoiceService: created, then at most voided. Never edited or deleted (no such method exists). */
 class Invoice extends Model
 {
+    /** The approval this sale was saved with (spec 031). */
+    public function creditApproval(): HasOne
+    {
+        return $this->hasOne(CreditApproval::class);
+    }
+
     protected $fillable = [
         'invoice_no', 'fiscal_year', 'serial', 'retailer_id', 'invoice_date', 'source', 'subtotal', 'discount_type', 'discount_value',
         'discount_total', 'vat_total', 'total', 'paid_amount', 'due_before', 'credit_limit_snapshot', 'over_limit', 'vat_mode_snapshot',

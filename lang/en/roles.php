@@ -20,6 +20,7 @@ return [
         'account' => 'Accounts (cash/bank)',
         'audit' => 'Audit log',
         'cashbook' => 'Cash book',
+        'credit' => 'Credit approval',
         'credit_note' => 'Credit note',
         'damage' => 'Damage',
         'dashboard' => 'Dashboard',

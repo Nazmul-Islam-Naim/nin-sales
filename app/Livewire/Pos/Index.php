@@ -4,6 +4,8 @@ namespace App\Livewire\Pos;
 
 // contract: 016-pos v2
 
+use App\Domain\Credit\CreditApprovalNeeded;
+use App\Domain\Credit\CreditApprovalService;
 use App\Domain\Invoices\InvoiceData;
 use App\Domain\Invoices\InvoiceRuleException;
 use App\Domain\Invoices\InvoiceService;
@@ -15,6 +17,7 @@ use App\Domain\Retailers\RetailerService;
 use App\Domain\Vat\TaxSettings;
 use App\Livewire\Invoices\UiHelpers;
 use App\Models\Area;
+use App\Models\CreditApproval;
 use App\Models\Retailer;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Str;
@@ -94,41 +97,14 @@ class Index extends Component
     public function save(array $cart, InvoiceService $svc): array
     {
         $this->guard();
-        $text = fn (mixed $v): string => is_scalar($v) ? $this->num((string) $v) : '';
-
-        $items = [];
-        foreach (is_array($cart['items'] ?? null) ? $cart['items'] : [] as $i) {
-            $items[] = [
-                'product_unit_id' => (int) $text($i['unit_id'] ?? ''),
-                'quantity' => $text($i['quantity'] ?? ''),
-                'unit_price' => $text($i['unit_price'] ?? ''),
-                'discount_amount' => $text($i['discount'] ?? '') ?: '0',
-            ];
-        }
-        $discount = $text($cart['discount_value'] ?? '') ?: '0';
-        $type = in_array($cart['discount_type'] ?? null, ['amount', 'percent'], true) ? $cart['discount_type'] : null;
-        $received = $text($cart['received'] ?? '') ?: '0';
-        if (! $this->isAmount($received)) {
-            return $this->failed(['received' => __('invoices.errors.paid_invalid')]);
-        }
-
-        $data = fn (string $paid) => new InvoiceData(
-            retailerId: (int) $text($cart['retailer_id'] ?? ''),
-            date: now()->toDateString(),
-            items: $items,
-            // an unparsable value still reaches the service, which rejects it
-            discountType: $discount === '0' ? null : $type,
-            discountValue: $discount,
-            paidAmount: $paid,
-            token: $text($cart['token'] ?? '') ?: null,
-            confirmedOverLimit: (bool) ($cart['confirmed'] ?? false),
-            source: 'pos',
-        );
-
         try {
-            // Change is never recorded as payment.
-            $total = $svc->preview($data('0'), auth()->user())->total;
-            $inv = $svc->create($data(bccomp($received, $total, 2) > 0 ? $total : $received), auth()->user());
+            $data = $this->data($cart, $svc);
+            if (! $data) {
+                return $this->failed(['received' => __('invoices.errors.paid_invalid')]);
+            }
+            $inv = $svc->create($data, auth()->user());
+        } catch (CreditApprovalNeeded $e) {
+            return ['status' => 'approval', 'message' => __($e->getMessage())];
         } catch (NeedsConfirmation $e) {
             return ['status' => 'confirm', 'message' => __($e->getMessage())];
         } catch (ValidationException $e) {
@@ -146,6 +122,80 @@ class Index extends Component
             'print_url' => auth()->user()->can('invoice.print') ? route('invoices.print', $inv->id) : null,
             'next_token' => (string) Str::uuid(),
         ];
+    }
+
+    /** Asks a manager to let this cart pass the credit limit (spec 031). The figures are worked out here, not taken from the browser. */
+    #[Renderless]
+    public function askApproval(array $cart, string $note, InvoiceService $svc, CreditApprovalService $approvals): array
+    {
+        $this->guard();
+        try {
+            $data = $this->data($cart, $svc);
+            if (! $data) {
+                return $this->failed(['received' => __('invoices.errors.paid_invalid')]);
+            }
+
+            return ['status' => 'ok', 'approval' => $this->approvalInfo($approvals->request($data->retailerId, $svc->preview($data, auth()->user()), $note, auth()->user()))];
+        } catch (ValidationException $e) {
+            return $this->failed(array_map(fn ($m) => (string) $m[0], $e->errors()));
+        } catch (InvoiceRuleException $e) {
+            return ['status' => 'error', 'message' => $this->ruleText($e), 'errors' => []];
+        }
+    }
+
+    /** @return array{id:int,state:string,reason:string}|null */
+    #[Renderless]
+    public function approvalStatus(int $id, CreditApprovalService $approvals): ?array
+    {
+        $this->guard();
+        $a = $approvals->own($id, auth()->user());
+
+        return $a ? $this->approvalInfo($a) : null;
+    }
+
+    private function approvalInfo(CreditApproval $a): array
+    {
+        return ['id' => $a->id, 'state' => $a->state(), 'reason' => (string) $a->decision_note];
+    }
+
+    /** The cart as the service wants it, or null when the received amount is not a number. */
+    private function data(array $cart, InvoiceService $svc): ?InvoiceData
+    {
+        $text = fn (mixed $v): string => is_scalar($v) ? $this->num((string) $v) : '';
+
+        $items = [];
+        foreach (is_array($cart['items'] ?? null) ? $cart['items'] : [] as $i) {
+            $items[] = [
+                'product_unit_id' => (int) $text($i['unit_id'] ?? ''),
+                'quantity' => $text($i['quantity'] ?? ''),
+                'unit_price' => $text($i['unit_price'] ?? ''),
+                'discount_amount' => $text($i['discount'] ?? '') ?: '0',
+            ];
+        }
+        $discount = $text($cart['discount_value'] ?? '') ?: '0';
+        $type = in_array($cart['discount_type'] ?? null, ['amount', 'percent'], true) ? $cart['discount_type'] : null;
+        $received = $text($cart['received'] ?? '') ?: '0';
+        if (! $this->isAmount($received)) {
+            return null;
+        }
+
+        $data = fn (string $paid) => new InvoiceData(
+            retailerId: (int) $text($cart['retailer_id'] ?? ''),
+            date: now()->toDateString(),
+            items: $items,
+            // an unparsable value still reaches the service, which rejects it
+            discountType: $discount === '0' ? null : $type,
+            discountValue: $discount,
+            paidAmount: $paid,
+            token: $text($cart['token'] ?? '') ?: null,
+            confirmedOverLimit: (bool) ($cart['confirmed'] ?? false),
+            source: 'pos',
+        );
+
+        // Change is never recorded as payment.
+        $total = $svc->preview($data('0'), auth()->user())->total;
+
+        return $data(bccomp($received, $total, 2) > 0 ? $total : $received);
     }
 
     public function render(PrinterProfileService $profiles, TaxSettings $tax): View

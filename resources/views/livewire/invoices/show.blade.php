@@ -31,7 +31,7 @@
     </div>
   @endif
   @if ($inv->over_limit)
-    <p class="mb-5 rounded-md border border-warn bg-warn-soft text-warn px-4 py-3 flex items-start gap-2"><x-icon name="alert" class="mt-0.5 shrink-0" />{{ __('invoices.warnings.over_limit_note', ['limit' => \App\Support\Money::format($inv->credit_limit_snapshot)]) }}</p>
+    <p class="mb-5 rounded-md border border-warn bg-warn-soft text-warn px-4 py-3 flex items-start gap-2"><x-icon name="alert" class="mt-0.5 shrink-0" />{{ __('invoices.warnings.over_limit_note', ['limit' => \App\Support\Money::format($inv->credit_limit_snapshot)]) }}@if ($inv->creditApproval) {{ __('credit.approved_by', ['name' => $inv->creditApproval->decider?->name ?? '—']) }}@endif</p>
   @endif
 
   <div class="mb-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

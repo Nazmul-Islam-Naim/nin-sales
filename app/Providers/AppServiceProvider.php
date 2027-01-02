@@ -40,6 +40,7 @@ use App\Models\AuditLog;
 use App\Models\Brand;
 use App\Models\CashCount;
 use App\Models\Category;
+use App\Models\CreditApproval;
 use App\Models\CreditNote;
 use App\Models\CreditNoteItem;
 use App\Models\Damage;
@@ -60,6 +61,7 @@ use App\Models\Product;
 use App\Models\ProductUnit;
 use App\Models\Purchase;
 use App\Models\PurchaseItem;
+use App\Models\Quotation;
 use App\Models\RecurringExpense;
 use App\Models\Retailer;
 use App\Models\Role;
@@ -75,6 +77,7 @@ use App\Models\SupplierReturnItem;
 use App\Models\User;
 use App\Models\VatCategory;
 use App\Models\VatRateHistory;
+use App\Models\WebsiteRequest;
 use App\Support\Numeric;
 use App\Support\Permissions;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -151,6 +154,7 @@ class AppServiceProvider extends ServiceProvider
             'staff' => Staff::class, 'salary_payment' => SalaryPayment::class,
             'purchase' => Purchase::class, 'purchase_item' => PurchaseItem::class, 'stock_lot' => StockLot::class, 'stock_count' => StockCount::class, 'damage' => Damage::class, 'supplier_payment' => SupplierPayment::class,
             'invoice' => Invoice::class, 'invoice_item' => InvoiceItem::class, 'payment' => Payment::class,
+            'quotation' => Quotation::class, 'website_request' => WebsiteRequest::class, 'credit_approval' => CreditApproval::class,
             'credit_note' => CreditNote::class, 'credit_note_item' => CreditNoteItem::class,
             'delivery' => Delivery::class, 'delivery_trip' => DeliveryTrip::class, 'delivery_status_log' => DeliveryStatusLog::class,
             'vat_category' => VatCategory::class, 'vat_rate_history' => VatRateHistory::class,

@@ -51,6 +51,10 @@ document.addEventListener('alpine:init', () => {
             error: '',
             errors: {},
             confirmText: '',
+            approval: null, // {id, state, reason} of the request sent for this cart (spec 031)
+            approvalNote: '',
+            approvalError: '',
+            asking: false,
             profile: config.profile,
 
             init() {
@@ -61,11 +65,13 @@ document.addEventListener('alpine:init', () => {
                     const json = JSON.stringify(cart);
                     if (!this.pending) write(keys.cart, cart.rows.length || cart.retailerId ? JSON.parse(json) : null);
                 });
+                this.timer = setInterval(() => this.checkApproval(), 5000);
                 this.focusScan();
             },
+            destroy() { clearInterval(this.timer); },
 
             snapshot() {
-                return { token: this.token, rows: this.rows, retailerId: this.retailer?.id ?? null, discountType: this.discountType, discountValue: this.discountValue, received: this.received };
+                return { token: this.token, rows: this.rows, retailerId: this.retailer?.id ?? null, discountType: this.discountType, discountValue: this.discountValue, received: this.received, approval: this.approval };
             },
 
             // ---- display ----
@@ -224,6 +230,7 @@ document.addEventListener('alpine:init', () => {
                 this.discountType = saved.discountType;
                 this.discountValue = saved.discountValue;
                 this.received = saved.received;
+                this.approval = saved.approval ?? null;
                 if (saved.retailerId) await this.selectRetailer(saved.retailerId);
                 this.pending = null;
                 this.focusScan();
@@ -238,7 +245,7 @@ document.addEventListener('alpine:init', () => {
                 this.focusScan();
             },
             reset(token) {
-                Object.assign(this, { rows: [], selected: -1, retailer: null, discountType: 'amount', discountValue: '', received: null, token, error: '', errors: {}, q: '', found: [], rq: '', rfound: [], prefixQty: null });
+                Object.assign(this, { rows: [], selected: -1, retailer: null, discountType: 'amount', discountValue: '', received: null, token, error: '', errors: {}, q: '', found: [], rq: '', rfound: [], prefixQty: null, approval: null, approvalNote: '' });
             },
 
             // ---- retailer ----
@@ -279,14 +286,32 @@ document.addEventListener('alpine:init', () => {
                 this.focusScan();
             },
 
+            // ---- credit approval (spec 031) ----
+            async askApproval() {
+                if (this.asking) return;
+                this.asking = true;
+                this.approvalError = '';
+                const res = await this.call('askApproval', this.payload(false), this.approvalNote);
+                this.asking = false;
+                if (!res) return;
+                if (res.status === 'ok') {
+                    this.approval = res.approval;
+                    this.$dispatch('close-modal');
+                } else {
+                    this.approvalError = Object.values(res.errors || {})[0] ?? res.message;
+                }
+            },
+            async checkApproval() {
+                if (this.approval?.state !== 'pending' || this.pending) return;
+                const id = this.approval.id;
+                let now;
+                try { now = await this.$wire.call('approvalStatus', id); } catch (e) { return; } // silent: the next round asks again
+                if (this.approval?.id === id) this.approval = now;
+            },
+
             // ---- save and print ----
-            async save(confirmed = false) {
-                if (!this.canSave) return;
-                this.saving = true;
-                this.error = '';
-                this.errors = {};
-                await this.queue; // a scan still being looked up belongs to this sale
-                const res = await this.call('save', {
+            payload(confirmed) {
+                return {
                     retailer_id: this.retailer.id,
                     token: this.token,
                     items: this.rows.map((r) => ({ unit_id: r.unit_id, quantity: r.qty, unit_price: r.unit_price, discount: r.discount })),
@@ -294,12 +319,23 @@ document.addEventListener('alpine:init', () => {
                     discount_value: this.discountValue,
                     received: this.receivedText,
                     confirmed,
-                });
+                };
+            },
+            async save(confirmed = false) {
+                if (!this.canSave) return;
+                this.saving = true;
+                this.error = '';
+                this.errors = {};
+                await this.queue; // a scan still being looked up belongs to this sale
+                const res = await this.call('save', this.payload(confirmed));
                 this.saving = false;
                 if (!res) return;
                 if (res.status === 'confirm') {
                     this.confirmText = res.message;
                     this.$dispatch('open-modal', 'pos-confirm');
+                } else if (res.status === 'approval') {
+                    this.approvalError = '';
+                    this.$dispatch('open-modal', 'pos-approval');
                 } else if (res.status === 'error') {
                     this.error = res.message;
                     this.errors = res.errors || {};

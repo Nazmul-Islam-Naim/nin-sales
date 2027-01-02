@@ -2,6 +2,7 @@
 
 namespace App\Domain\Quotations;
 
+use App\Domain\Credit\CreditPolicy;
 use App\Domain\Invoices\InvoiceData;
 use App\Domain\Invoices\InvoiceService;
 use App\Domain\Invoices\NumberAllocator;
@@ -26,7 +27,7 @@ class QuotationService
 {
     public const VALID_DAYS = 7;
 
-    public function __construct(private InvoiceService $invoices, private RequestInbox $inbox, private AuditService $audit) {}
+    public function __construct(private InvoiceService $invoices, private RequestInbox $inbox, private AuditService $audit, private CreditPolicy $credit) {}
 
     public function create(InvoiceData $d, string $validUntil, ?int $requestId, User $by): Quotation
     {
@@ -81,7 +82,10 @@ class QuotationService
     {
         Gate::forUser($by)->authorize('quotation.view');
 
+        $this->credit->mode(); // read before the transaction, see CreditPolicy::lock
+
         return DB::transaction(function () use ($quotationId, $d, $by): Invoice {
+            $this->credit->lock($d->retailerId);
             $q = Quotation::lockForUpdate()->findOrFail($quotationId);
             if ($q->invoice && $d->token && $q->invoice->idempotency_token === $d->token) {
                 return $q->invoice; // double submit

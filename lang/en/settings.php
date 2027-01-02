@@ -14,6 +14,7 @@ return [
         'users' => 'Users', 'users_text' => 'Add staff and control access',
         'roles' => 'Roles', 'roles_text' => 'Define roles and permissions',
         'vat' => 'VAT', 'vat_text' => 'VAT rates and rules', 'tax_mode' => 'Tax mode: :mode',
+        'credit' => 'Credit limit', 'credit_text' => 'What happens when a sale passes the limit',
         'website' => 'Website', 'website_text' => 'Public product list and requests', 'website_on' => 'On', 'website_off' => 'Off',
         'printer' => 'Printer profiles', 'printer_text' => 'Receipt and invoice printers',
     ],
@@ -27,6 +28,16 @@ return [
         'logo_file' => 'Logo file', 'logo_hint' => 'JPG, PNG or WebP, up to 1 MB. Resized to 400 px wide.',
         'logo_preview' => 'New logo preview', 'logo_current' => 'Current logo', 'no_logo' => 'No logo',
         'remove_logo' => 'Remove logo', 'will_remove' => 'The logo will be removed when you save.', 'undo' => 'Undo',
+    ],
+    'credit' => [
+        'title' => 'Credit limit', 'subtitle' => 'Choose what happens when a sale takes a shop over its limit', 'saved' => 'Rule saved.', 'legend' => 'Over the limit',
+        'modes' => ['warn' => 'Warning only', 'approval' => 'Approval needed', 'block' => 'No sale'],
+        'hints' => [
+            'warn' => 'Staff see a warning and may continue themselves.',
+            'approval' => 'Staff send a request. Whoever may approve says yes or no, and can also sell directly.',
+            'block' => 'Nobody can give credit over the limit. Collect first or raise the shop\'s limit.',
+        ],
+        'note' => 'A sale paid in full is never stopped. For a shop with limit 0, any credit is over the limit.',
     ],
     'website' => [
         'title' => 'Website', 'subtitle' => 'Anyone can see products and MRP without logging in, and send a request',
