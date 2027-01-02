@@ -13,6 +13,7 @@ use App\Models\Invoice;
 use App\Models\User;
 use App\Support\AuditAction;
 use App\Support\AuditService;
+use App\Support\Numeric;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -90,7 +91,7 @@ class DeliveryService
                     throw ValidationException::withMessages(['reason' => __('deliveries.errors.reason_required')]);
                 }
                 if (mb_strlen($reason) > 255) {
-                    throw ValidationException::withMessages(['reason' => __('deliveries.errors.too_long', ['max' => 255])]);
+                    throw ValidationException::withMessages(['reason' => __('deliveries.errors.too_long', ['max' => Numeric::format(255)])]);
                 }
             }
 
@@ -200,7 +201,7 @@ class DeliveryService
         }
         foreach (['courier_name' => ['courierName', 100], 'tracking_no' => ['trackingNo', 60], 'note' => ['note', 255]] as $column => [$field, $max]) {
             if (mb_strlen((string) $values[$column]) > $max) {
-                $err[$field] = __('deliveries.errors.too_long', ['max' => $max]);
+                $err[$field] = __('deliveries.errors.too_long', ['max' => Numeric::format($max)]);
             }
         }
         if (! preg_match('/^\d{1,12}(\.\d{1,2})?$/', $values['courier_fee'])) {

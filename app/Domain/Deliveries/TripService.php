@@ -6,6 +6,7 @@ use App\Domain\Invoices\NumberAllocator;
 use App\Models\Delivery;
 use App\Models\DeliveryTrip;
 use App\Models\User;
+use App\Support\Numeric;
 use Closure;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -59,7 +60,7 @@ class TripService
                 throw new DeliveryRuleException('deliveries.errors.trip_empty');
             }
             if ($open->contains('status', 'pending')) {
-                throw new DeliveryRuleException('deliveries.errors.not_packed', ['count' => $open->where('status', 'pending')->count()]);
+                throw new DeliveryRuleException('deliveries.errors.not_packed', ['count' => Numeric::format($open->where('status', 'pending')->count())]);
             }
             foreach ($open->where('status', 'packed') as $delivery) {
                 $this->deliveries->apply($delivery, 'on_the_way', $by);
@@ -74,7 +75,7 @@ class TripService
         $this->locked($trip, 'on_the_way', function (DeliveryTrip $fresh) {
             $open = $this->lockedDeliveries($fresh)->whereNotIn('status', ['delivered', 'cancelled'])->count();
             if ($open > 0) {
-                throw new DeliveryRuleException('deliveries.errors.not_finished', ['count' => $open]);
+                throw new DeliveryRuleException('deliveries.errors.not_finished', ['count' => Numeric::format($open)]);
             }
             $fresh->update(['status' => 'completed']);
         });
@@ -176,7 +177,7 @@ class TripService
         }
         foreach (['driver_name' => ['driverName', 100], 'vehicle_name' => ['vehicleName', 60], 'vehicle_no' => ['vehicleNo', 30], 'note' => ['note', 255]] as $column => [$field, $max]) {
             if (mb_strlen((string) $values[$column]) > $max) {
-                $err[$field] = __('deliveries.errors.too_long', ['max' => $max]);
+                $err[$field] = __('deliveries.errors.too_long', ['max' => Numeric::format($max)]);
             }
         }
         if ($err) {

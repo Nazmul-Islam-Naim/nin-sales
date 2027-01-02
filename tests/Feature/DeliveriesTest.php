@@ -275,6 +275,28 @@ class DeliveriesTest extends TestCase
         $this->assertSame('completed', $trip->fresh()->status);
     }
 
+    public function test_bangla_messages_use_bangla_digits(): void
+    {
+        app()->setLocale('bn');
+        $text = function (callable $work): string {
+            try {
+                $work();
+            } catch (DeliveryRuleException $e) {
+                return __($e->key, $e->params);
+            } catch (ValidationException $e) {
+                return implode(' ', $e->validator->errors()->all());
+            }
+            $this->fail('an error was expected');
+        };
+        $a = $this->delivery();
+        $trip = $this->trip([$a]);
+        $this->assertStringContainsString('১টি', $text(fn () => $this->trips()->start($trip, $this->boss)));
+        $this->assertStringContainsString('২৫৫', $text(fn () => $this->svc()->changeStatus($a, 'cancelled', $this->boss, str_repeat('x', 256))));
+        $this->svc()->changeStatus($a, 'packed', $this->boss);
+        $this->trips()->start($trip, $this->boss);
+        $this->assertStringContainsString('১টি', $text(fn () => $this->trips()->complete($trip, $this->boss)));
+    }
+
     // 7, 8, 12
     public function test_a_driver_sees_only_own_trips_and_never_money(): void
     {
