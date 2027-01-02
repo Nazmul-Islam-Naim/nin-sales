@@ -10,6 +10,7 @@ use App\Domain\Salary\SalaryRuleException;
 use App\Domain\Salary\SalaryService;
 use App\Domain\Salary\StaffData;
 use App\Domain\Salary\StaffService;
+use App\Livewire\Audit\Activity;
 use App\Livewire\Salary\Entry;
 use App\Livewire\Salary\History;
 use App\Livewire\Salary\StaffForm;
@@ -301,5 +302,19 @@ class SalaryTest extends TestCase
     {
         $keys = fn (string $l) => array_keys(Arr::dot(require lang_path("$l/salary.php")));
         $this->assertSame($keys('en'), $keys('bn'));
+    }
+
+    public function test_the_audit_log_hides_salary_entries_from_readers_without_salary_view(): void
+    {
+        app(SalaryService::class)->pay(new SalaryData($this->karim->id, 'salary', '2026-12', '15321', $this->cash->id, '2026-12-20'), $this->boss);
+        app(StaffService::class)->update($this->karim, new StaffData('Karim', '21987', '01711000000', 'Salesman'), $this->boss);
+        $manager = User::factory()->create(); // the default Manager reads the audit log but has no salary.*
+        $manager->roles()->sync([Role::where('name', 'Manager')->value('id')]);
+
+        foreach ([[], ['action' => 'salary.*'], ['action' => 'salary.paid'], ['entity_type' => 'salary_payment']] as $filters) {
+            Livewire::withQueryParams($filters)->actingAs($manager)->test(Activity::class)->assertOk()
+                ->assertDontSee('15321')->assertDontSee('21987')->assertDontSee('SAL-000001')->assertDontSee('salary.paid', false)->assertDontSee('salary_payment"', false);
+        }
+        Livewire::withQueryParams([])->actingAs($this->userWith(['audit.view', 'salary.view']))->test(Activity::class)->assertSee('15321')->assertSee('21987')->assertSee('SAL-000001');
     }
 }

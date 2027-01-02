@@ -9,6 +9,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
 
 /** Read-only queries for the Activity Log and Login History pages. */
 class AuditQuery
@@ -16,7 +17,7 @@ class AuditQuery
     /** @param array{user_id?:mixed,from?:?string,to?:?string,action?:?string,entity_type?:?string,entity_id?:mixed,q?:?string} $filters */
     public function activity(array $filters, int $perPage = 100): LengthAwarePaginator
     {
-        $q = AuditLog::with('user');
+        $q = $this->readable()->with('user');
         $this->when($filters, 'user_id', fn ($v) => $q->where('user_id', (int) $v));
         $this->when($filters, 'entity_type', fn ($v) => $q->where('entity_type', $v));
         $this->when($filters, 'entity_id', fn ($v) => $q->where('entity_id', (int) $v));
@@ -55,7 +56,13 @@ class AuditQuery
     /** @return list<string> */
     public function entityTypes(): array
     {
-        return AuditLog::query()->distinct()->orderBy('entity_type')->pluck('entity_type')->all();
+        return $this->readable()->distinct()->orderBy('entity_type')->pluck('entity_type')->all();
+    }
+
+    /** Salary entries carry names and amounts, so only readers with salary.view get them (spec 022, item 10). */
+    private function readable(): Builder
+    {
+        return AuditLog::query()->unless(Gate::allows('salary.view'), fn (Builder $q) => $q->where('action', 'not like', 'salary.%'));
     }
 
     private function when(array $filters, string $key, callable $apply): void

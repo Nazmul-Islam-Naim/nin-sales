@@ -6,6 +6,7 @@ namespace App\Livewire\Audit;
 
 use App\Domain\Audit\AuditQuery;
 use App\Support\AuditAction;
+use Illuminate\Support\Arr;
 use Illuminate\View\View;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -51,7 +52,7 @@ class Activity extends Component
             'logs' => $query->activity($filters, 100),
             'users' => $query->users(),
             'entityTypes' => $query->entityTypes(),
-            'groups' => AuditAction::grouped(),
+            'groups' => Arr::except(AuditAction::grouped(), auth()->user()->can('salary.view') ? [] : ['salary']),
             'filtered' => $filters !== [],
         ]);
     }
