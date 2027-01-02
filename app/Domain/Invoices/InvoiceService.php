@@ -43,12 +43,22 @@ class InvoiceService
     ) {}
 
     /** Pure calculation for the order screen: writes nothing, never touches a counter. */
-    public function preview(InvoiceData $d, User $by): InvoicePreview
+    public function preview(InvoiceData $d, User $by, string $ability = 'invoice.create'): InvoicePreview
     {
-        Gate::forUser($by)->authorize('invoice.create');
+        Gate::forUser($by)->authorize($ability);
         $v = $this->validated($d, $by, false);
 
         return $this->buildPreview($d, $v, $this->snapshot($d->retailerId, $v['total'], $v['paid']), $this->stockCheck($v['rows']), $by);
+    }
+
+    /**
+     * Every figure an invoice would get, strictly validated, nothing written. For quotations (spec 030); the caller authorizes.
+     *
+     * @return array<string, mixed>
+     */
+    public function calculate(InvoiceData $d, User $by): array
+    {
+        return $this->validated($d, $by, true);
     }
 
     public function create(InvoiceData $d, User $by): Invoice

@@ -10,7 +10,7 @@ namespace App\Domain\Printing;
 final readonly class PrintDocumentView
 {
     /**
-     * @param  'invoice'|'receipt'|'credit_note'|'debit_note'|'test'  $kind
+     * @param  'invoice'|'receipt'|'credit_note'|'debit_note'|'quotation'|'test'  $kind
      * @param  array{name:string, address:string, phone:string, logo_url:?string}  $company
      * @param  array{name:string, phone:string}  $party
      * @param  list<array{name:string, qty:string, mrp:?string, price:string, total:string}>  $lines
@@ -31,5 +31,6 @@ final readonly class PrintDocumentView
         public int $copy_no,
         public bool $is_reprint,
         public ?array $vat = null,
+        public ?string $valid_until = null, // quotation only (spec 030)
     ) {}
 }

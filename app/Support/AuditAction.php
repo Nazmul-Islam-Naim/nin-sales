@@ -107,6 +107,10 @@ final class AuditAction
 
     public const VAT_SETTINGS_CHANGED = 'vat.settings_changed';
 
+    public const QUOTATION_CANCELLED = 'quotation.cancelled';
+
+    public const WEBSITE_REQUEST_UPDATED = 'website_request.updated';
+
     public const SETTINGS_CHANGED = 'settings.changed';
 
     public const IMPORT_COMPLETED = 'import.completed';

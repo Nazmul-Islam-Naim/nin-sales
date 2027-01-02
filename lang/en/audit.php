@@ -58,6 +58,8 @@ return [
         'password_reset' => 'Password reset',
     ],
     'modules' => [
+        'quotation' => 'Quotation',
+        'website_request' => 'Website request',
         'invoice' => 'Invoice',
         'product' => 'Product',
         'product_unit' => 'Product unit',
@@ -93,6 +95,8 @@ return [
         'report' => 'Report',
     ],
     'actions' => [
+        'quotation.cancelled' => 'Quotation cancelled',
+        'website_request.updated' => 'Website request updated',
         'invoice.price_changed' => 'Invoice price changed',
         'invoice.voided' => 'Invoice voided',
         'invoice.printed' => 'Invoice printed',

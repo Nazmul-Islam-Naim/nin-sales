@@ -33,7 +33,6 @@ return [
         'enabled' => 'Keep the website on', 'enabled_hint' => 'While it is off, visitors cannot open the page.',
         'address' => 'Address', 'products' => 'Shown on the website', 'products_count' => ':n products',
         'products_hint' => 'New products appear on the website by default. To hide one, turn off "Show on website" on its edit page.',
-        'inbox_note' => 'The inbox for reading requests is not built yet. Do not switch this on for real customers until it is.',
         'preview' => 'Check the list', 'saved_on' => 'The website is on.', 'saved_off' => 'The website is off.',
     ],
     'security' => [

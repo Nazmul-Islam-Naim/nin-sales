@@ -12,6 +12,7 @@ return [
     'Sales' => [
         'retailer.view', 'retailer.update', 'product.view', 'stock.view', 'invoice.view', 'invoice.create',
         'invoice.print', 'invoice.change_price', 'pos.use', 'credit_note.view', 'payment.view', 'dashboard.view',
+        'inbox.manage', 'quotation.view', 'quotation.create', // spec 030
         'order.create', // nav "order" item needs it
     ],
     'Accountant' => [

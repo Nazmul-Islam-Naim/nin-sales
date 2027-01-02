@@ -31,3 +31,4 @@
 | 027 | Reports | instructions/027-reports.md | specs/027-reports.md | creates | 2026-12-10 (built 2027-01-01) |
 | 028 | Dashboard | instructions/028-dashboard.md | specs/028-dashboard.md | creates | 2026-12-10 (built 2027-01-01) |
 | 029 | Public catalog website | instructions/029-public-catalog-website.md | specs/029-public-catalog-website.md | creates | 2027-01-02 (built 2027-01-02) |
+| 030 | Inbox and quotation | instructions/030-inbox-and-quotation.md | specs/030-inbox-and-quotation.md | creates | 2027-01-02 (built 2027-01-02) |

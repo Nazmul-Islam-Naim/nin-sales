@@ -58,6 +58,8 @@ return [
         'password_reset' => 'পাসওয়ার্ড রিসেট',
     ],
     'modules' => [
+        'quotation' => 'কোটেশন',
+        'website_request' => 'ওয়েবসাইটের অনুরোধ',
         'invoice' => 'ইনভয়েস',
         'product' => 'পণ্য',
         'product_unit' => 'পণ্যের ইউনিট',
@@ -93,6 +95,8 @@ return [
         'report' => 'রিপোর্ট',
     ],
     'actions' => [
+        'quotation.cancelled' => 'কোটেশন বাতিল',
+        'website_request.updated' => 'ওয়েবসাইটের অনুরোধ বদল',
         'invoice.price_changed' => 'ইনভয়েসে দাম বদল',
         'invoice.voided' => 'ইনভয়েস বাতিল',
         'invoice.printed' => 'ইনভয়েস প্রিন্ট',

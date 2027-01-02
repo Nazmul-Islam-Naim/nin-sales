@@ -33,7 +33,7 @@ return [
         'test' => 'On a new printer, run a test print first and check the ruler and text.',
     ],
     'print' => [
-        'debit_note' => 'Debit note', 'invoice' => 'Invoice', 'receipt' => 'Collection receipt', 'credit_note' => 'Credit note', 'test' => 'Test print',
+        'quotation' => 'Quotation', 'valid_until' => 'Valid until', 'debit_note' => 'Debit note', 'invoice' => 'Invoice', 'receipt' => 'Collection receipt', 'credit_note' => 'Credit note', 'test' => 'Test print',
         'number' => 'No.', 'date' => 'Date', 'retailer' => 'Retailer', 'phone' => 'Phone', 'item' => 'Item', 'qty' => 'Qty',
         'mrp' => 'MRP', 'price' => 'Price', 'line_total' => 'Total', 'account' => 'Account',
         'reprint' => 'REPRINT', 'void' => 'VOID', 'thanks' => 'Thank you', 'copy' => 'Copy :n',

@@ -24,6 +24,7 @@
     <div><dt>{{ $doc->kind === 'debit_note' ? __('vat.print.supplier') : __('printing.print.retailer') }}</dt><dd>{{ $doc->party['name'] ?? '' }}</dd></div>
     @if (! empty($doc->party['phone']))<div><dt>{{ __('printing.print.phone') }}</dt><dd>{{ $doc->party['phone'] }}</dd></div>@endif
     @if ($doc->vat && $doc->vat['party_bin'] !== '')<div><dt>{{ __('vat.print.retailer_bin') }}</dt><dd>{{ \App\Support\Numeric::format($doc->vat['party_bin']) }}</dd></div>@endif
+    @if ($doc->valid_until)<div><dt>{{ __('printing.print.valid_until') }}</dt><dd>{{ \App\Support\Numeric::format($doc->valid_until, 'date') }}</dd></div>@endif
     @if ($doc->account)<div><dt>{{ __('printing.print.account') }}</dt><dd>{{ $doc->account }}</dd></div>@endif
   </dl>
 

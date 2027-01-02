@@ -6,6 +6,7 @@ namespace App\Livewire\Retailers;
 
 use App\Domain\Retailers\RetailerRuleException;
 use App\Domain\Retailers\RetailerService;
+use App\Domain\Shop\RequestInbox;
 use App\Domain\Vat\TaxSettings;
 use App\Models\Area;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -59,11 +60,22 @@ class Form extends Component
     #[Locked]
     public string $origDue = '0';
 
+    /** Website request this retailer is made from (spec 030); after saving, the two are linked. */
+    #[Locked]
+    public ?int $requestId = null;
+
     public function mount(mixed $retailer = null): void
     {
         $this->authorize('retailer.update');
         if ($retailer !== null) {
             $this->load((int) (is_object($retailer) ? $retailer->getKey() : $retailer));
+        } elseif (is_string($id = request()->query('request')) && ctype_digit($id)) {
+            $r = app(RequestInbox::class)->find((int) $id, auth()->user());
+            $this->requestId = $r->id;
+            $this->shopName = $r->shop_name ?: $r->name;
+            $this->ownerName = $r->name;
+            $this->phone = $r->phone;
+            $this->address = mb_substr((string) $r->address, 0, 255);
         }
     }
 
@@ -184,6 +196,13 @@ class Form extends Component
             return;
         }
 
+        if ($created && $this->requestId !== null) {
+            $inbox = app(RequestInbox::class);
+            $inbox->linkRetailer($inbox->find($this->requestId, $user), $r->id, $user);
+            $this->redirect('/inbox/'.$this->requestId);
+
+            return;
+        }
         $this->load((int) $r->id);
         if ($created) {
             $this->js("history.replaceState(null, '', '/retailers/{$this->retailerId}/edit')");

@@ -10,6 +10,7 @@ use App\Domain\Invoices\InvoiceService;
 use App\Domain\Payments\PaymentService;
 use App\Domain\Printing\PrinterProfileService;
 use App\Domain\Printing\PrintService;
+use App\Domain\Quotations\QuotationService;
 use App\Domain\Reports\ReportRegistry;
 use App\Domain\Settings\SettingService;
 use App\Domain\SupplierReturns\SupplierReturnService;
@@ -57,6 +58,14 @@ class PrintController extends Controller
         $profile = $this->profile($request);
 
         return view('print.debit_note', ['doc' => $this->print->debitNoteView($returns->find($supplier_return, $request->user()), $profile, $request->user()), 'profile' => $profile]);
+    }
+
+    /** Quotation (spec 030): nothing recorded. */
+    public function quotation(int $quotation, Request $request, QuotationService $quotations): View
+    {
+        $profile = $this->profile($request);
+
+        return view('print.quotation', ['doc' => $this->print->quotationView($quotations->find($quotation, $request->user()), $profile, $request->user()), 'profile' => $profile]);
     }
 
     /** Trip sheet (spec 019, P4): always A4, no prices, nothing recorded. */

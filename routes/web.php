@@ -20,12 +20,14 @@ use App\Livewire\Dashboard;
 use App\Livewire\Deliveries;
 use App\Livewire\Expenses;
 use App\Livewire\Imports;
+use App\Livewire\Inbox;
 use App\Livewire\Invoices;
 use App\Livewire\OtherMoney;
 use App\Livewire\Payments;
 use App\Livewire\Pos;
 use App\Livewire\Products;
 use App\Livewire\Purchases;
+use App\Livewire\Quotations;
 use App\Livewire\Reports;
 use App\Livewire\Retailers;
 use App\Livewire\Salary;
@@ -156,6 +158,16 @@ Route::middleware(['auth', NoStore::class])->group(function () {
     Route::get('/stock/movements', Stock\Movements::class)->name('stock.movements')->middleware('can:stock.view');
     Route::get('/stock/counts', Stock\Counts::class)->name('stock.counts')->middleware('can:stock.adjust');
     Route::get('/stock/damages', Stock\Damages::class)->name('stock.damages')->middleware('can:damage.create');
+
+    // Website requests and quotations (spec 030). Livewire actions re-check permissions.
+    Route::middleware('can:inbox.manage')->group(function () {
+        Route::get('/inbox', Inbox\Index::class)->name('inbox.index');
+        Route::get('/inbox/{request}', Inbox\Show::class)->name('inbox.show')->whereNumber('request');
+    });
+    Route::get('/quotations', Quotations\Index::class)->name('quotations.index')->middleware('can:quotation.view');
+    Route::get('/quotations/create', Quotations\Form::class)->name('quotations.create')->middleware('can:quotation.create');
+    Route::get('/quotations/{quotation}', Quotations\Show::class)->name('quotations.show')->middleware('can:quotation.view')->whereNumber('quotation');
+    Route::get('/quotations/{quotation}/print', [PrintController::class, 'quotation'])->name('quotations.print')->middleware('can:quotation.view')->whereNumber('quotation');
 
     // Invoices (spec 012). No edit/delete route exists on purpose; orders/create is a fixed path. Livewire actions re-check permissions.
     Route::get('/invoices', Invoices\Index::class)->name('invoices.index')->middleware('can:invoice.view');

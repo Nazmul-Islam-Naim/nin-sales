@@ -31,7 +31,7 @@ trait UiHelpers
     /** Put a service ValidationException into the error bag; contract field names become component fields. */
     protected function addServiceErrors(ValidationException $e): void
     {
-        $map = ['retailer_id' => 'retailerId', 'discount_value' => 'discountValue', 'paid_amount' => 'paidNow', 'account_id' => 'accountId', 'date' => 'date', 'items' => 'items'];
+        $map = ['retailer_id' => 'retailerId', 'discount_value' => 'discountValue', 'paid_amount' => 'paidNow', 'account_id' => 'accountId', 'date' => 'date', 'valid_until' => 'validUntil', 'items' => 'items'];
         foreach ($e->errors() as $key => $msgs) {
             $to = $map[$key] ?? (preg_match('/^items\.(\d+)\.(\w+)$/', $key, $m)
                 ? 'rows.'.$m[1].'.'.(['product_unit_id' => 'unit_id', 'discount_amount' => 'discount'][$m[2]] ?? $m[2])

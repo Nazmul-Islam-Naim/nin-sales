@@ -47,6 +47,9 @@
              class="relative flex items-center gap-3 px-3 py-[9px] mb-0.5 rounded-sm font-medium transition-colors duration-150 {{ $on ? 'bg-side-on-bg text-side-on font-semibold before:absolute before:-left-3 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-[3px] before:bg-accent' : 'hover:bg-side-hover hover:text-side-hover-text' }}">
             <x-icon :name="$item['icon']" />
             <span class="truncate" :class="collapsed && 'min-[1100px]:hidden'">{{ __($item['label']) }}</span>
+            @if ($item['key'] === 'inbox' && ($newRequests = \App\Domain\Shop\RequestInbox::newCount()))
+              <span class="tnum ml-auto grid min-w-6 place-items-center rounded-full bg-accent px-1.5 text-[12.5px] font-semibold text-[#1f1300]" :class="collapsed && 'min-[1100px]:hidden'" data-new-requests>{{ \App\Support\Numeric::format($newRequests) }}<span class="sr-only"> {{ __('inbox.new_count') }}</span></span>
+            @endif
           </a>
         @endforeach
       @endforeach

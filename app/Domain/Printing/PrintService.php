@@ -9,6 +9,7 @@ use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\PrinterProfile;
 use App\Models\Product;
+use App\Models\Quotation;
 use App\Models\SupplierReturn;
 use App\Models\User;
 use App\Support\AuditAction;
@@ -87,6 +88,22 @@ class PrintService
             $this->withVat($vat, $n->vat_total, ['key' => 'total', 'amount' => $this->m($n->total)]), null, $n->reason, $n->status === 'void', $p, 1, $vat);
     }
 
+    /** A price offer (spec 030): no Mushak layout or BIN, because it is not a tax document. Nothing is recorded. */
+    public function quotationView(Quotation $q, PrinterProfile $p, User $by): PrintDocumentView
+    {
+        Gate::forUser($by)->authorize('quotation.view');
+        $lines = [];
+        foreach ($q->items as $it) {
+            $lines[] = $this->line($it->unit?->product, $it->quantity, $it->unit?->unit_name, $it->mrp, $it->unit_price, $it->line_total);
+        }
+        $totals = [['key' => 'subtotal', 'amount' => $this->m($q->subtotal)]];
+        bccomp((string) $q->discount_total, '0', 2) > 0 && $totals[] = ['key' => 'discount', 'amount' => $this->m($q->discount_total)];
+        $vat = bccomp((string) $q->vat_total, '0', 2) > 0 ? ['included' => $q->prices_include_vat] : null;
+        array_push($totals, ...$this->withVat($vat, $q->vat_total, ['key' => 'total', 'amount' => $this->m($q->total)]));
+
+        return $this->make('quotation', $q->quotation_no, $q->quotation_date->toDateString(), [$q->retailer->shop_name, $q->retailer->phone], $lines, $totals, null, $q->note, $q->status === 'cancelled', $p, 1, null, $q->valid_until->toDateString());
+    }
+
     /** A fixed sample so the profile preview and the test print look like a real, busy document. */
     public function testView(PrinterProfile $p): PrintDocumentView
     {
@@ -131,7 +148,7 @@ class PrintService
     }
 
     /** @param array{0:string, 1:?string} $party shop name, phone */
-    private function make(string $kind, string $number, string $date, array $party, array $lines, array $totals, ?string $account, ?string $note, bool $void, PrinterProfile $p, int $copyNo, ?array $vat = null): PrintDocumentView
+    private function make(string $kind, string $number, string $date, array $party, array $lines, array $totals, ?string $account, ?string $note, bool $void, PrinterProfile $p, int $copyNo, ?array $vat = null, ?string $validUntil = null): PrintDocumentView
     {
         if (! $p->shows('mrp')) {
             $lines = array_map(fn ($l) => array_merge($l, ['mrp' => null]), $lines);
@@ -151,7 +168,7 @@ class PrintService
             ['name' => $party[0], 'phone' => (string) $party[1]],
             array_values($lines), $totals, $account, $notes ? implode("\n", $notes) : null,
             ($p->footer_text ?: $this->settings->string('invoice_footer')) ?: null,
-            $copyNo, $copyNo > 1, $vat,
+            $copyNo, $copyNo > 1, $vat, $validUntil,
         );
     }
 

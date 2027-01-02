@@ -187,4 +187,12 @@
 | W4 | ধন্যবাদ পাতা (login ছাড়া) | `/shop/request/done` |
 | W5 | ওয়েবসাইট সেটিংস | `/settings/website` |
 
-Admin Inbox (request) ও Quotation-এর স্ক্রিন পরে যোগ হবে।
+### অনুরোধ ও কোটেশন (spec 030)
+
+| # | স্ক্রিন | URL | অনুমতি |
+|---|---|---|---|
+| W6 | অনুরোধের তালিকা | `/inbox` | `inbox.manage` |
+| W7 | অনুরোধের বিস্তারিত | `/inbox/{id}` | `inbox.manage` |
+| W8 | কোটেশনের তালিকা | `/quotations` | `quotation.view` |
+| W9 | নতুন কোটেশন | `/quotations/create` | `quotation.create` |
+| W10 | কোটেশনের বিস্তারিত ও print | `/quotations/{id}` | `quotation.view` |

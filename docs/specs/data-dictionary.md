@@ -804,6 +804,11 @@ Unique: (`name`, `fiscal_year`)। ফাঁকহীন নম্বরের �
 | status | varchar(20) | no | no | new | — | |
 | submit_token | uuid | no | yes | — | — | double click ঠেকায় |
 | ip | varchar(45) | yes | no | — | — | |
+| retailer_id | bigint | yes | no | — | Retailer.id | spec 030 |
+| invoice_id | bigint | yes | no | — | Invoice.id | spec 030; সর্বশেষ অর্ডার |
+| staff_note | varchar(1000) | yes | no | — | — | spec 030; ক্রেতা দেখেন না |
+| handled_by | bigint | yes | no | — | User.id | spec 030 |
+| handled_at | timestamp | yes | no | — | — | spec 030 |
 
 ### WebsiteRequestItem
 | field | type | nullable | unique | default | references | notes |
@@ -817,6 +822,37 @@ Unique: (`name`, `fiscal_year`)। ফাঁকহীন নম্বরের �
 | qty | decimal(14,3) | no | no | — | — | |
 | mrp | decimal(14,2) | no | no | — | — | snapshot |
 
+### Quotation
+Spec 030। Stock, বাকি বা টাকা বদলায় না।
+
+| field | type | nullable | unique | default | references | notes |
+|---|---|---|---|---|---|---|
+| id | bigint | no | yes (pk) | — | — | |
+| quotation_no | varchar(20) | no | yes | — | — | QT-000001, ফাঁকহীন |
+| website_request_id | bigint | yes | no | — | WebsiteRequest.id | |
+| retailer_id | bigint | no | no | — | Retailer.id | |
+| quotation_date | date | no | no | — | — | |
+| valid_until | date | no | no | — | — | শুরুতে ৭ দিন পরে |
+| subtotal, discount_total, vat_total, total | decimal(14,2) | no | no | — | — | invoice-এর একই হিসাব |
+| discount_type | enum(amount,percent) | yes | no | — | — | |
+| discount_value | decimal(14,2) | no | no | 0 | — | |
+| prices_include_vat | boolean | no | no | false | — | |
+| note | varchar(255) | yes | no | — | — | |
+| status | enum(open,ordered,cancelled) | no | no | open | — | মেয়াদ শেষ হলো হিসাব করা অবস্থা |
+| invoice_id | bigint | yes | no | — | Invoice.id | সর্বশেষ অর্ডার |
+| idempotency_token | varchar(64) | yes | yes | — | — | double click ঠেকায় |
+| created_by | bigint | no | no | — | User.id | |
+
+### QuotationItem
+| field | type | nullable | unique | default | references | notes |
+|---|---|---|---|---|---|---|
+| id | bigint | no | yes (pk) | — | — | |
+| quotation_id | bigint | no | no | — | Quotation.id | |
+| product_unit_id | bigint | no | no | — | ProductUnit.id | |
+| quantity | decimal(14,3) | no | no | — | — | |
+| list_price, unit_price, mrp, line_total | decimal(14,2) | no | no | — | — | snapshot |
+| discount_amount, vat_amount | decimal(14,2) | no | no | 0 | — | |
+| vat_rate | decimal(5,2) | no | no | 0 | — | |
 
 ---
 
@@ -839,3 +875,4 @@ Unique: (`name`, `fiscal_year`)। ফাঁকহীন নম্বরের �
 - v4 (2026-12-10): Accounts যোগ: Account, AccountTransfer, ExpenseCategory, Expense, RecurringExpense, OtherIncome, OwnerTransaction, CashCount। Payment, SupplierPayment, SalaryPayment-এ `account_id`। বেতনের নিয়ম পরিষ্কার। ৪৬টি entity।
 - v5 (2026-12-10): ২৮টি spec থেকে জমা বদল প্রয়োগ: `users.density`, `remember_token`, `must_change_password`; `login_logs.event`; `retailers.bin`; `stock_movements.type`-এ `purchase_void`; `print_count` (Invoice, Payment, CreditNote); void কলামের পরিবার সম্পূর্ণ (CreditNote, SupplierReturn, OtherIncome, OwnerTransaction, AccountTransfer, Expense, SupplierPayment, SalaryPayment); `damages.credit_note_id`, `voided_at`; `salary_payments.entry_no`; `deliveries.cancelled` ও `cancel_reason`; `import_logs.file_path`; নতুন NumberCounter; AuditLog action তালিকা সম্পূর্ণ; নতুন Setting key। ৪৭টি entity।
 - v6 (2027-01-02): spec 029: নতুন WebsiteRequest ও WebsiteRequestItem, Setting key `website_enabled`।
+- v7 (2027-01-02): spec 030: নতুন Quotation ও QuotationItem, WebsiteRequest-এ retailer_id, invoice_id, staff_note, handled_by, handled_at।

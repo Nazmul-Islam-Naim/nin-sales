@@ -15,6 +15,8 @@ return [
     'select_module' => 'সব বাছুন', 'clear_module' => 'সব সরান', 'sensitive' => 'স্পর্শকাতর',
     'selected_count' => ':n টি অনুমতি বাছা হয়েছে',
     'modules' => [
+        'inbox' => 'ওয়েবসাইটের অনুরোধ',
+        'quotation' => 'কোটেশন',
         'account' => 'অ্যাকাউন্ট (ক্যাশ/ব্যাংক)',
         'audit' => 'অডিট লগ',
         'cashbook' => 'ক্যাশ বুক',

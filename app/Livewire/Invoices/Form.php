@@ -12,14 +12,20 @@ use App\Domain\Invoices\InvoiceService;
 use App\Domain\Invoices\NeedsConfirmation;
 use App\Domain\Invoices\PaymentRecorder;
 use App\Domain\Products\ProductLookup;
+use App\Domain\Quotations\QuotationService;
 use App\Domain\Retailers\RetailerBalance;
 use App\Domain\Retailers\RetailerService;
+use App\Domain\Shop\RequestInbox;
+use App\Livewire\Products\Names;
 use App\Models\Product;
 use App\Models\ProductUnit;
+use App\Models\Quotation;
+use App\Support\Money;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class Form extends Component
@@ -59,9 +65,45 @@ class Form extends Component
 
     public bool $leaveOpen = false;
 
+    /** Website request or quotation this document is made from (spec 030). */
+    #[Locked]
+    public ?int $requestId = null;
+
+    #[Locked]
+    public ?int $quotationId = null;
+
+    /** What the source is called, and what changed since it was written. */
+    #[Locked]
+    public string $sourceLabel = '';
+
+    /** @var list<string> */
+    #[Locked]
+    public array $sourceNotes = [];
+
+    /** Shared with the quotation form (spec 030), which overrides these four. */
+    protected function ability(): string
+    {
+        return 'invoice.create';
+    }
+
+    protected function home(): string
+    {
+        return '/invoices';
+    }
+
+    protected function viewName(): string
+    {
+        return 'livewire.invoices.form';
+    }
+
+    protected function pageTitle(): string
+    {
+        return __('invoices.title.create');
+    }
+
     public function mount(): void
     {
-        $this->authorize('invoice.create');
+        $this->authorize($this->ability());
         $this->date = now()->toDateString();
         $this->token = (string) Str::uuid();
         $this->accountId = (string) (app(AccountService::class)->picker()->first()->id ?? '');
@@ -69,6 +111,86 @@ class Form extends Component
         if (is_scalar($pre) && ctype_digit((string) $pre)) {
             $this->pickRetailer((int) $pre);
         }
+        $this->fillFromSource();
+    }
+
+    /** ?request=ID or ?quotation=ID fills the form; the source is checked again when the document is saved. */
+    protected function fillFromSource(): void
+    {
+        if ($id = $this->queryId('quotation')) {
+            $q = app(QuotationService::class)->find($id, auth()->user());
+            abort_unless($q->canBeOrdered(), 404);
+            $this->quotationId = $q->id;
+            $this->sourceLabel = __('quotations.from', ['no' => $q->quotation_no]);
+            $this->fillFromQuotation($q);
+        } elseif ($id = $this->queryId('request')) {
+            $inbox = app(RequestInbox::class);
+            $r = $inbox->find($id, auth()->user());
+            abort_unless($r->canBeUsed(), 404);
+            $this->requestId = $r->id;
+            $this->sourceLabel = __('inbox.from', ['ref' => $r->reference, 'name' => $r->name]);
+            if ($retailer = $inbox->retailerFor($r)) {
+                $this->pickRetailer($retailer->id);
+            }
+            foreach ($r->items as $it) {
+                $this->addLine((int) $it->product_unit_id, $it->product_name.' ('.$it->unit_name.')', (string) $it->qty);
+            }
+        }
+    }
+
+    protected function fillFromQuotation(Quotation $q): void
+    {
+        $this->pickRetailer($q->retailer_id);
+        $keep = $q->state() !== 'expired' && $this->canChangePrice();
+        if ($q->state() === 'expired') {
+            $this->sourceNotes[] = __('quotations.notes.expired');
+        }
+        foreach ($q->items as $it) {
+            $product = $it->unit?->product;
+            $name = Names::pick($product?->name_bn, $product?->name_en).' ('.$it->unit?->unit_name.')';
+            $i = $this->addLine($it->product_unit_id, $name, (string) $it->quantity, (string) $it->discount_amount);
+            if ($i === null) {
+                continue;
+            }
+            $now = (string) $this->rows[$i]['unit_price'];
+            if ($keep) {
+                $this->rows[$i]['unit_price'] = (string) $it->unit_price;
+            }
+            // Said when today's list price is not the one the offer was based on, or when the offered price cannot be kept.
+            if (bccomp($now, (string) $it->list_price, 2) !== 0 || (! $keep && bccomp($now, (string) $it->unit_price, 2) !== 0)) {
+                $this->sourceNotes[] = __('quotations.notes.price_moved', ['name' => $name, 'quoted' => Money::format($it->unit_price), 'now' => Money::format($now)]);
+            }
+        }
+        $this->discountType = $q->discount_type ?? 'amount';
+        $this->discountValue = bccomp((string) $q->discount_value, '0', 2) > 0 ? (string) $q->discount_value : '';
+        $this->note = (string) $q->note;
+    }
+
+    /** Row index, or null when the product can no longer be sold (then it is named in a notice). */
+    protected function addLine(int $unitId, string $name, string $quantity, string $discount = '0'): ?int
+    {
+        $others = $this->rows; // set aside, so two source lines of one unit stay two lines with their own prices
+        $this->rows = [];
+        $this->addProduct($unitId);
+        $added = $this->rows[0] ?? null;
+        $this->rows = $added ? [...$others, $added] : $others;
+        if (! $added) {
+            $this->sourceNotes[] = __('quotations.notes.unavailable', ['name' => $name]);
+
+            return null;
+        }
+        $i = array_key_last($this->rows);
+        $this->rows[$i]['quantity'] = rtrim(rtrim($quantity, '0'), '.');
+        $this->rows[$i]['discount'] = bccomp($discount, '0', 2) > 0 ? $discount : '';
+
+        return $i;
+    }
+
+    protected function queryId(string $key): ?int
+    {
+        $v = request()->query($key);
+
+        return is_string($v) && ctype_digit($v) ? (int) $v : null;
     }
 
     /** Any change after a confirmation needs a fresh confirmation. */
@@ -90,7 +212,7 @@ class Form extends Component
 
     public function pickRetailer(int $id): void
     {
-        $this->authorize('invoice.create');
+        $this->authorize($this->ability());
         $r = app(RetailerService::class)->find($id);
         if (! $r->is_active) {
             return;
@@ -111,7 +233,7 @@ class Form extends Component
 
     public function addProduct(int $unitId): void
     {
-        $this->authorize('invoice.create');
+        $this->authorize($this->ability());
         $u = ProductUnit::with(['product' => fn ($q) => $q->select(Product::PUBLIC_COLUMNS)])->find($unitId);
         if (! $u || ! $u->product || ! $u->product->is_active) {
             return;
@@ -158,7 +280,7 @@ class Form extends Component
         $this->resetErrorBag();
     }
 
-    private function canChangePrice(): bool
+    protected function canChangePrice(): bool
     {
         return (bool) auth()->user()?->can('invoice.change_price');
     }
@@ -227,7 +349,7 @@ class Form extends Component
 
     public function save(InvoiceService $svc): mixed
     {
-        $this->authorize('invoice.create');
+        $this->authorize($this->ability());
         $this->resetErrorBag();
         $this->confirmOpen = false;
         if (! ctype_digit($this->retailerId)) {
@@ -244,7 +366,7 @@ class Form extends Component
         }
 
         try {
-            $inv = $svc->create($data, auth()->user());
+            $url = $this->store($data, $svc);
         } catch (NeedsConfirmation) {
             $this->confirmOpen = true;
 
@@ -264,15 +386,27 @@ class Form extends Component
             return null;
         }
 
+        return $this->redirect($url);
+    }
+
+    /** Saves the document and returns where to go next. */
+    protected function store(InvoiceData $data, InvoiceService $svc): string
+    {
+        $by = auth()->user();
+        $inv = match (true) {
+            $this->quotationId !== null => app(QuotationService::class)->toOrder($this->quotationId, $data, $by),
+            $this->requestId !== null => app(RequestInbox::class)->toOrder($this->requestId, $data, $by),
+            default => $svc->create($data, $by),
+        };
         session()->flash('invoice_saved', true);
 
-        return $this->redirect('/invoices/'.$inv->invoice_no);
+        return '/invoices/'.$inv->invoice_no;
     }
 
     /** The user accepted the over-limit warning: save again with the confirmation flag. */
     public function confirmAndSave(InvoiceService $svc): mixed
     {
-        $this->authorize('invoice.create');
+        $this->authorize($this->ability());
         $this->confirmedOverLimit = true;
 
         return $this->save($svc);
@@ -289,7 +423,7 @@ class Form extends Component
             return null;
         }
         if ($this->retailerId === '' && count($this->rows) === 0) {
-            return $this->redirect('/invoices');
+            return $this->redirect($this->home());
         }
         $this->leaveOpen = true;
 
@@ -303,7 +437,7 @@ class Form extends Component
 
     public function leave(): mixed
     {
-        return $this->redirect('/invoices');
+        return $this->redirect($this->home());
     }
 
     private function previewOrNull(InvoiceService $svc): ?InvoicePreview
@@ -316,7 +450,7 @@ class Form extends Component
             return null;
         }
         try {
-            return $svc->preview($data, auth()->user());
+            return $svc->preview($data, auth()->user(), $this->ability());
         } catch (ValidationException|InvoiceRuleException) {
             return null;
         }
@@ -324,7 +458,7 @@ class Form extends Component
 
     public function render(ProductLookup $lookup, AccountService $accounts, RetailerService $retailers, InvoiceService $svc, RetailerBalance $balance): View
     {
-        $this->authorize('invoice.create');
+        $this->authorize($this->ability());
         $preview = $this->previewOrNull($svc);
         $bal = ctype_digit($this->retailerId) ? ($balance->for([(int) $this->retailerId])[(int) $this->retailerId] ?? null) : null;
 
@@ -351,7 +485,7 @@ class Form extends Component
             }
         }
 
-        return view('livewire.invoices.form', [
+        return view($this->viewName(), [
             'retailers' => trim($this->retailerSearch) === '' ? collect() : $retailers->picker(trim($this->retailerSearch), 8),
             'found' => trim($this->productSearch) === '' ? collect() : $lookup->search($this->productSearch, 8),
             'accountList' => $canPay ? $accounts->list(['active' => true]) : collect(),
@@ -369,6 +503,6 @@ class Form extends Component
             'dueAfter' => $preview?->dueAfter ?? ($bal ? bcsub(bcadd($bal['due'], $sub, 2), $paid, 2) : null),
             'overLimit' => $preview ? $preview->overLimit : ($bal['over_limit'] ?? false),
             'anyShort' => $anyShort,
-        ])->extends('layouts.app')->layoutData(['title' => __('invoices.title.create')]);
+        ])->extends('layouts.app')->layoutData(['title' => $this->pageTitle()]);
     }
 }

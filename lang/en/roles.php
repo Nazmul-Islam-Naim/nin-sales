@@ -15,6 +15,8 @@ return [
     'select_module' => 'Select all', 'clear_module' => 'Clear', 'sensitive' => 'Sensitive',
     'selected_count' => ':n permissions selected',
     'modules' => [
+        'inbox' => 'Website request',
+        'quotation' => 'Quotation',
         'account' => 'Accounts (cash/bank)',
         'audit' => 'Audit log',
         'cashbook' => 'Cash book',
