@@ -134,7 +134,7 @@ class TransferService
     private function nextNo(): string
     {
         if (DB::table('counters')->where('name', 'transfer')->doesntExist()) { // see NumberAllocator: INSERT IGNORE on an existing row invites a deadlock
-            DB::table('counters')->insertOrIgnore(['name' => 'transfer', 'value' => 0]);
+            DB::table('counters')->upsert(['name' => 'transfer', 'value' => 0], ['name'], ['name']);
         }
         $v = DB::table('counters')->where('name', 'transfer')->lockForUpdate()->value('value') + 1;
         DB::table('counters')->where('name', 'transfer')->update(['value' => $v]);

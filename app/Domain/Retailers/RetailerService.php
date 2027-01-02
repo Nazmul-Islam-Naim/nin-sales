@@ -247,7 +247,7 @@ class RetailerService
     private function nextCode(): string
     {
         if (DB::table('counters')->where('name', 'retailer')->doesntExist()) { // see NumberAllocator: INSERT IGNORE on an existing row invites a deadlock
-            DB::table('counters')->insertOrIgnore(['name' => 'retailer', 'value' => 0]);
+            DB::table('counters')->upsert(['name' => 'retailer', 'value' => 0], ['name'], ['name']);
         }
         $v = (int) DB::table('counters')->where('name', 'retailer')->lockForUpdate()->value('value');
         do { // an imported code may already hold this number
